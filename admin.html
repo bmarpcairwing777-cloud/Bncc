@@ -689,6 +689,83 @@
       align-items: center;
     }
 
+    /* === REGISTRATION REQUESTS TABLE === */
+    /* Desktop: keep all 10 columns inside a scroll-safe width, no off-screen clip */
+    #cadetRegContainer { overflow-x: auto; }
+    #cadetRegContainer .data-table { min-width: 1050px; }
+    #cadetRegContainer .addr-cell {
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #cadetRegContainer .actions-cell { min-width: 210px; }
+    #cadetRegContainer .table-actions { gap: 0.3rem; }
+    #cadetRegContainer .table-actions .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.72rem;
+      min-height: 28px;
+      white-space: nowrap;
+    }
+    #cadetRegContainer .status-badge { white-space: nowrap; }
+
+    /* Mobile: convert each row into a stacked card with data-label headers */
+    @media (max-width: 768px) {
+      #cadetRegContainer .data-table { min-width: 0; width: 100%; }
+      #cadetRegContainer .data-table thead { display: none; }
+      #cadetRegContainer .data-table tbody { display: block; }
+      #cadetRegContainer .data-table tbody tr {
+        display: block;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        background: #fff;
+        overflow: hidden;
+      }
+      #cadetRegContainer .data-table tbody tr:nth-child(odd) { background: #fff; }
+      #cadetRegContainer .data-table tbody tr:nth-child(even) { background: #fff; }
+      #cadetRegContainer .data-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.6rem 0.75rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: right;
+      }
+      #cadetRegContainer .data-table tbody td:last-child { border-bottom: none; }
+      #cadetRegContainer .data-table tbody td::before {
+        content: attr(data-label);
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        text-align: left;
+        padding-top: 0.1rem;
+      }
+      #cadetRegContainer .addr-cell {
+        max-width: none;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      #cadetRegContainer .actions-cell {
+        min-width: 0;
+        border-bottom: none;
+        background: var(--workspace);
+      }
+      #cadetRegContainer .actions-cell::before { padding-top: 0; }
+      #cadetRegContainer .actions-cell .table-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
     /* === STATUS BADGES === */
     .status-badge {
       display: inline-block;
@@ -854,6 +931,36 @@
     .desktop-only { display: table; }
 
     .cadet-mobile-list .cadet-item { min-height: 40px; }
+
+    /* Desktop: cap the Manage Cadets table so the Edit button doesn't float far right */
+    .desktop-only.cadet-table {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .desktop-only.cadet-table td { white-space: nowrap; }
+    .desktop-only.cadet-table td:nth-child(2) { white-space: normal; }
+
+    /* Edit button: square icon tile, centered glyph, no box-in-a-box */
+    .cadet-edit-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #c7ddf4;
+      background: #eaf4ff;
+      color: var(--primary-air-dark);
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .cadet-edit-btn:hover { background: #dcecff; border-color: var(--sky-accent); }
+    .cadet-edit-btn:active { background: #cde1fa; transform: scale(0.96); }
+    .cadet-item .cadet-info { flex: 1; min-width: 0; }
+    .cadet-item .cadet-info h4 { overflow-wrap: anywhere; }
 
     @media (max-width: 767px) {
       .desktop-only { display: none !important; }
@@ -2201,7 +2308,7 @@
                 '<td>' + (c.rollSec || '—') + '</td>' +
                 '<td>' + (c.batch || '—') + '</td>' +
                 '<td class="col-center">' + (c.shift || '—') + '</td>' +
-                '<td class="col-center"><button class="btn btn-sm btn-outline" style="width:30px;height:30px;padding:0;" title="Edit" onclick="openEdit(\'' + c.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button></td>' +
+                '<td class="col-center"><button type="button" class="cadet-edit-btn" title="Edit" aria-label="Edit cadet" onclick="openEdit(\'' + c.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button></td>' +
               '</tr>';
             }).join('');
           }
@@ -2212,7 +2319,7 @@
                 '<h4>' + c.cadetNo + ' &middot; ' + c.name + '</h4>' +
                 '<div>' + (c.rank || '—') + ' &middot; ' + (c.rollSec || '—') + ' &middot; ' + (c.batch || '—') + ' &middot; ' + (c.shift || '—') + '</div>' +
               '</div>' +
-              '<button class="btn btn-sm btn-outline" style="width:40px;height:40px;padding:0;" title="Edit" onclick="openEdit(\'' + c.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button>' +
+              '<button type="button" class="cadet-edit-btn" title="Edit" aria-label="Edit cadet" onclick="openEdit(\'' + c.cadetNo + '\')"><i class="fa-solid fa-pen"></i></button>' +
             '</div>';
           }).join('');
 
@@ -2659,16 +2766,16 @@
             if (req.status === 'approved') { statusClass = 'status-resolved'; statusLabel = 'Approved'; }
             else if (req.status === 'rejected') { statusClass = 'status-rejected'; statusLabel = 'Rejected'; }
             return '<tr id="cr-' + req.id + '">' +
-              '<td style="font-variant-numeric: tabular-nums; white-space: nowrap;">' + (req.cadet_no || '') + '</td>' +
-              '<td>' + (req.full_name_en || req.full_name_bn || '') + '</td>' +
-              '<td>' + (req.batch || '') + '</td>' +
-              '<td>' + (req.roll_sec || '') + '</td>' +
-              '<td>' + (req.shift || '') + '</td>' +
-              '<td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="' + (req.present_address || '').replace(/"/g, '&quot;') + '">' + (req.present_address || '') + '</td>' +
-              '<td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="' + (req.permanent_address || '').replace(/"/g, '&quot;') + '">' + (req.permanent_address || '') + '</td>' +
-              '<td><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td>' + new Date(req.createdAt).toLocaleString() + '</td>' +
-              '<td class="col-center"><div class="table-actions">' +
+              '<td data-label="Cadet No" style="font-variant-numeric: tabular-nums; white-space: nowrap;">' + (req.cadet_no || '') + '</td>' +
+              '<td data-label="Name (EN)">' + (req.full_name_en || req.full_name_bn || '') + '</td>' +
+              '<td data-label="Batch">' + (req.batch || '') + '</td>' +
+              '<td data-label="Roll/Sec">' + (req.roll_sec || '') + '</td>' +
+              '<td data-label="Shift">' + (req.shift || '') + '</td>' +
+              '<td data-label="Present Address" class="addr-cell" title="' + (req.present_address || '').replace(/"/g, '&quot;') + '">' + (req.present_address || '') + '</td>' +
+              '<td data-label="Permanent Address" class="addr-cell" title="' + (req.permanent_address || '').replace(/"/g, '&quot;') + '">' + (req.permanent_address || '') + '</td>' +
+              '<td data-label="Status"><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
+              '<td data-label="Requested At">' + new Date(req.createdAt).toLocaleString() + '</td>' +
+              '<td data-label="Actions" class="actions-cell col-center"><div class="table-actions">' +
                 '<button class="btn btn-sm btn-outline" onclick="openRegDetails(' + req.id + ')"><i class="fa-solid fa-eye"></i> Details</button>' +
                 (req.status === 'pending' ?
                   '<button class="btn btn-sm btn-success" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
