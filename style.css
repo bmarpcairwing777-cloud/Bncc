@@ -1502,19 +1502,34 @@ img {
 
 @media (max-width: 768px) {
   .top-bar {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+    padding: 0;
+  }
+  .top-bar-flex {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.45rem 1rem !important;
   }
   .contact-info {
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.35rem;
+    gap: 2px;
+    font-size: 0.78rem;
+    line-height: 1.25;
   }
   .social-links {
-    gap: 0.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    align-self: center;
   }
   .social-links a {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     font-size: 0.75rem;
   }
   .brand {
@@ -1630,20 +1645,58 @@ img {
   .features-list {
     grid-template-columns: 1fr;
   }
+  .hero {
+    padding: 1.5rem 1rem 2rem !important;
+  }
   .hero-content {
-    padding: 2.5rem 1.25rem;
+    padding: 0 !important;
+  }
+  .hero-logo {
+    width: 68px !important;
+    height: 68px !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: contain !important;
+    border-radius: 50% !important;
+    margin: 0 auto 0.6rem auto !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
   }
   .hero h1 {
-    font-size: 1.9rem;
+    font-size: 1.55rem !important;
+    line-height: 1.18 !important;
+    margin-bottom: 0.35rem !important;
+  }
+  .hero-bengali {
+    font-size: 0.95rem !important;
+    margin-bottom: 0.55rem !important;
+    color: #7dd3fc !important;
+  }
+  .hero-description {
+    font-size: 0.86rem !important;
+    line-height: 1.4 !important;
+    margin-bottom: 0.85rem !important;
+    max-width: 92% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }
   .hero-buttons {
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+    margin-top: 0.4rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+    max-width: 280px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }
   .hero-buttons .btn {
-    width: 90%;
-    max-width: 280px;
+    width: 100% !important;
+    max-width: 280px !important;
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 10px;
   }
   .nav-container {
     padding: 0 15px;
@@ -1695,33 +1748,10 @@ img {
     overflow-wrap: break-word;
     word-break: break-word;
   }
-  .top-bar {
-    padding: 0.5rem 1rem;
-  }
-  .top-bar-flex {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  .contact-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-  }
-  .contact-info span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
   /* Hide In-Charge + Unit designation on mobile */
   .top-bar .contact-info span:has(.fa-user-shield),
   .top-bar .contact-info span:has(.fa-plane) {
-    display: none;
-  }
-  .top-bar .social-links {
-    gap: 0.45rem;
+    display: none !important;
   }
 }
 
@@ -1732,6 +1762,12 @@ img {
    The stagger margin is already reset at 1024px, so no
    additional reset is needed here. */
 @media (max-width: 480px) {
+  html, body {
+    margin: 0;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    overflow-x: hidden;
+  }
   .goals-grid,
   .benefits-grid {
     display: flex;

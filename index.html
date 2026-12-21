@@ -81,54 +81,59 @@
       letter-spacing: -0.3px;
     }
 
-    /* hCaptcha - centered, no forced iframe width (avoids clipping internal ~303px layout) */
+    /* hCaptcha - centered, native ~304px width (no forced iframe width, no invalid data-size) */
     .h-captcha {
       display: flex !important;
       justify-content: center !important;
       align-items: center !important;
       width: 100% !important;
       max-width: 100% !important;
+      min-width: 0 !important;
       margin: 1rem auto !important;
       padding: 0 !important;
       box-sizing: border-box !important;
-      text-align: center !important;
       overflow: visible !important;
       clear: both !important;
+      transform: none !important;
     }
+    .h-captcha > div,
     .h-captcha iframe {
+      display: block !important;
       margin-left: auto !important;
       margin-right: auto !important;
-      display: block !important;
-      max-width: 100% !important;
-      border: 0 !important;
+      transform: none !important;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 480px) {
+      .register-card,
+      .login-card,
+      .forgot-card,
+      .verify-card,
+      .enroll-form,
+      .contact-info-box,
+      .contact-grid > div,
+      form {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+      }
       .h-captcha {
         width: 100% !important;
         max-width: 100% !important;
-        margin: 0.9rem auto 1rem auto !important;
+        margin: 0.9rem auto !important;
         justify-content: center !important;
       }
-      .h-captcha iframe {
-        margin-left: auto !important;
-        margin-right: auto !important;
-        max-width: 100% !important;
-      }
+    }
+    @media (max-width: 340px) {
       .register-card,
+      .login-card,
       .forgot-card,
       .verify-card,
-      .login-card,
-      .login-form-container,
-      .verify-form-container,
       .enroll-form,
-      .contact-info-box,
-      .contact-grid > div {
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
-        overflow-x: visible !important;
-      }
-      body {
-        overflow-x: hidden;
+      form {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
       }
     }
   </style>
@@ -537,7 +542,7 @@
             <textarea id="message" name="motivation" rows="4" placeholder="Why do you want to join BMARPC BNCC Air Wing?" required style="resize:none;"></textarea>
           </div>
           <div style="margin: 1rem 0;">
-            <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c" data-size="flexible"></div>
+            <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c"></div>
           </div>
           <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
           <p id="formResponse" class="form-response"></p>
