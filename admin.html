@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Admin Panel | BNCC Air Wing</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-bncc.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-bncc.png?v=3">
+  <link rel="shortcut icon" href="favicon.ico?v=3">
+  <link rel="apple-touch-icon" href="images/favicon-bncc.png?v=3">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
@@ -689,165 +693,108 @@
       align-items: center;
     }
 
-    /* === REGISTRATION REQUESTS TABLE === */
-    /* Desktop: all 10 columns fit wide viewports (≥1366px); narrow laptops get a horizontal-scroll fallback with a sticky Actions column */
-    #cadetRegContainer {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    #cadetRegContainer .data-table {
+    /* === REGISTRATION REQUESTS LIST === */
+    /* Desktop: compact 7-column table that fits wide viewports with no horizontal scroll */
+    .reg-table {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      min-width: 980px;
     }
-    /* Column widths (sum 100%): Cadet 9 · Name 13 · Batch 7 · Roll/Sec 8 · Shift 5 · Present 13 · Permanent 13 · Status 8 · Requested 11 · Actions 13 */
-    #cadetRegContainer .data-table th:nth-child(1) { width: 9%; }
-    #cadetRegContainer .data-table th:nth-child(2) { width: 13%; }
-    #cadetRegContainer .data-table th:nth-child(3) { width: 7%; }
-    #cadetRegContainer .data-table th:nth-child(4) { width: 8%; }
-    #cadetRegContainer .data-table th:nth-child(5) { width: 5%; }
-    #cadetRegContainer .data-table th:nth-child(6) { width: 13%; }
-    #cadetRegContainer .data-table th:nth-child(7) { width: 13%; }
-    #cadetRegContainer .data-table th:nth-child(8) { width: 8%; }
-    #cadetRegContainer .data-table th:nth-child(9) { width: 11%; }
-    #cadetRegContainer .data-table th:nth-child(10) { width: 13%; }
-    #cadetRegContainer .data-table td {
+    /* Column widths (sum 100%): Cadet 10 · Name 26 · Batch 12 · Roll/Sec 14 · Shift 10 · Status 14 · Actions 14 */
+    .reg-table th:nth-child(1) { width: 10%; }
+    .reg-table th:nth-child(2) { width: 26%; }
+    .reg-table th:nth-child(3) { width: 12%; }
+    .reg-table th:nth-child(4) { width: 14%; }
+    .reg-table th:nth-child(5) { width: 10%; }
+    .reg-table th:nth-child(6) { width: 14%; }
+    .reg-table th:nth-child(7) { width: 14%; }
+    .reg-table td {
       padding: 0.6rem 0.55rem;
       font-size: 0.82rem;
       word-break: break-word;
       overflow-wrap: anywhere;
     }
-    #cadetRegContainer .data-table th {
-      padding: 0.6rem 0.55rem;
-      font-size: 0.72rem;
-      white-space: normal;
-      line-height: 1.3;
-    }
-    /* Sticky Actions column so it stays visible during horizontal scroll */
-    #cadetRegContainer .data-table td.actions-cell {
-      position: sticky;
-      right: 0;
-      z-index: 2;
-      background: #fff;
-      border-left: 1px solid var(--border);
-      box-shadow: -10px 0 14px -10px rgba(15, 23, 42, 0.2);
-    }
-    #cadetRegContainer .data-table tbody tr:nth-child(odd) td.actions-cell { background: #fafbfc; }
-    #cadetRegContainer .data-table tbody tr:hover td.actions-cell { background: #eef4fb; }
-    /* Compact action buttons */
-    #cadetRegContainer .table-actions { gap: 0.3rem; flex-wrap: nowrap; }
-    #cadetRegContainer .table-actions .btn-sm {
-      padding: 0.32rem 0.55rem;
-      font-size: 0.75rem;
-      min-height: 0;
-      border-radius: 7px;
-      white-space: nowrap;
-    }
-    #cadetRegContainer .table-actions .btn-sm i { font-size: 0.7rem; }
-    #cadetRegContainer .status-badge { white-space: nowrap; }
+    .reg-table td:nth-child(1) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .reg-table td:nth-child(7) { text-align: center; }
+    .reg-table .status-badge { white-space: nowrap; }
 
-    /* Mobile: one clean white card per request, 2x2 action grid, no box-in-a-box */
+    /* Single eye "view" icon button */
+    .reg-view-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: #eaf4ff;
+      color: var(--primary-air, #2c5282);
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+    .reg-view-btn:hover { background: var(--primary-air, #2c5282); color: #fff; }
+    .reg-view-btn:active { transform: scale(0.96); }
+
+    /* Mobile cards: mirror Manage Cadets cards */
+    .reg-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 0.6rem;
+      background: #fff;
+      transition: border-color 0.2s;
+      min-height: 40px;
+    }
+    .reg-item:hover { border-color: var(--sky-accent); }
+    .reg-item .reg-info { flex: 1; min-width: 0; }
+    .reg-item .reg-info h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-air-dark);
+      margin-bottom: 0.2rem;
+      overflow-wrap: anywhere;
+    }
+    .reg-item .reg-info .reg-meta {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      overflow-wrap: anywhere;
+    }
+    .reg-item .status-badge { margin-left: 0.35rem; }
+
+    /* === DELETE OUTLINE BUTTON === */
+    .btn-delete-outline {
+      background: #fff;
+      color: #dc2626;
+      border: 1.5px solid #fca5a5;
+    }
+    .btn-delete-outline:hover { background: #fef2f2; border-color: #f87171; }
+
+    /* === REGISTRATION DETAILS MODAL FOOTER === */
+    .reg-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .reg-action-grid .btn {
+      width: 100%;
+      min-height: 44px;
+      white-space: nowrap;
+      justify-content: center;
+      padding: 0.6rem 0.75rem;
+    }
+
     @media (max-width: 768px) {
-      /* Wrapper: transparent — no shadow/border/padding of its own */
-      #cadetRegContainer {
-        border: none;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-      }
-      #cadetRegContainer .data-table { min-width: 0; width: 100%; table-layout: auto; }
-      #cadetRegContainer .data-table thead { display: none; }
-      #cadetRegContainer .data-table tbody { display: block; }
-      /* Each request = one clean white card */
-      #cadetRegContainer .data-table tbody tr {
-        display: block;
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 0.9rem 1rem;
-        margin-bottom: 0.9rem;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-        overflow: hidden;
-      }
-      #cadetRegContainer .data-table tbody tr:nth-child(odd) { background: #fff; }
-      #cadetRegContainer .data-table tbody tr:nth-child(even) { background: #fff; }
-      #cadetRegContainer .data-table tbody td {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 0.75rem;
-        border-right: none;
-        border-bottom: 1px dashed #e2e8f0;
-        padding: 0.55rem 0;
-        white-space: normal;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-        text-align: right;
-      }
-      #cadetRegContainer .data-table tbody td:last-child { border-bottom: none; }
-      #cadetRegContainer .data-table tbody td::before {
-        content: attr(data-label);
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 600;
-        font-size: 0.68rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-        flex-shrink: 0;
-        text-align: left;
-        padding-top: 0.1rem;
-      }
-      #cadetRegContainer .addr-cell {
-        max-width: none;
-        overflow: visible;
-        text-overflow: clip;
-      }
-      /* ACTIONS: 2x2 grid, label spans full width, no grey background */
-      #cadetRegContainer .actions-cell {
-        min-width: 0;
-        display: block;
-        text-align: left;
-        border-bottom: none;
-        background: transparent;
-      }
-      #cadetRegContainer .actions-cell::before {
-        display: block;
-        margin-bottom: 0.5rem;
-        padding-top: 0;
-      }
-      #cadetRegContainer .actions-cell .table-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
-        width: 100%;
-        padding-top: 0.75rem;
-        border-top: 1px solid #e2e8f0;
-        justify-content: stretch;
-      }
-      #cadetRegContainer .actions-cell .table-actions .btn-sm {
-        min-height: 40px;
-        width: 100%;
-        font-weight: 600;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.35rem;
-      }
-      /* Details = neutral slate outline */
-      #cadetRegContainer .actions-cell .table-actions .btn-outline {
-        background: #fff;
-        color: var(--gunmetal);
-        border: 1px solid #cbd5e1;
-      }
-      /* Delete = red outline, icon-forward */
-      #cadetRegContainer .actions-cell .table-actions .btn-delete-outline {
-        background: #fff;
-        color: #dc2626;
-        border: 1px solid #fca5a5;
-      }
-      #cadetRegContainer .actions-cell .table-actions .btn-delete-outline i { font-size: 0.9rem; }
+      .reg-details-fields { grid-template-columns: 1fr; }
     }
 
     /* === STATUS BADGES === */
@@ -1865,26 +1812,30 @@
 
           <p id="cadetRegMsg" class="msg"></p>
           <div class="card">
-            <div id="cadetRegContainer" class="table-wrap">
-              <table class="data-table">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-user-plus"></i> Requests</h2>
+              <span id="regCount" style="color: var(--text-muted); font-size: 0.82rem;"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table reg-table desktop-only">
                 <thead>
                   <tr>
                     <th>Cadet No</th>
-                    <th>Name (EN)</th>
+                    <th>Full Name</th>
                     <th>Batch</th>
                     <th>Roll/Sec</th>
                     <th>Shift</th>
-                    <th>Present Address</th>
-                    <th>Permanent Address</th>
                     <th>Status</th>
-                    <th>Requested At</th>
                     <th class="col-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="cadetRegBody">
-                  <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
+                  <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading requests...</td></tr>
                 </tbody>
               </table>
+            </div>
+            <div id="regMobileList" class="cadet-mobile-list">
+              <p style="color: var(--text-muted);">Loading requests...</p>
             </div>
           </div>
 
@@ -1892,10 +1843,11 @@
           <div id="regDetailsModal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeRegDetails();">
             <div class="modal-box">
               <div class="modal-header">
-                <h3><i class="fa-solid fa-user-check"></i> Registration Details</h3>
+                <h3><i class="fa-solid fa-user-check"></i> Registration Request Details</h3>
                 <button class="modal-close" onclick="closeRegDetails()">&times;</button>
               </div>
               <div id="regDetailsBody" class="modal-body"></div>
+              <div id="regDetailsFooter" class="reg-action-grid"></div>
             </div>
           </div>
         </div>
@@ -2951,8 +2903,20 @@
     }
 
     // ==================== CADET REGISTRATION REQUESTS ====================
+    function regStatusBadge(req) {
+      let cls = 'status-pending', label = 'Pending';
+      if (req.status === 'approved') { cls = 'status-resolved'; label = 'Approved'; }
+      else if (req.status === 'rejected') { cls = 'status-rejected'; label = 'Rejected'; }
+      return '<span class="status-badge ' + cls + '">' + label + '</span>';
+    }
+
+    function regViewBtn(id) {
+      return '<button type="button" class="reg-view-btn" title="View details" aria-label="View registration request details" onclick="openRegDetails(\'' + id + '\')"><i class="fa-solid fa-eye"></i></button>';
+    }
+
     async function loadCadetRegistrationRequests() {
       const body = document.getElementById('cadetRegBody');
+      const mobileList = document.getElementById('regMobileList');
       if (!body) return;
       try {
         const res = await fetch(API_URL + '/api/admin/cadet-registration-requests', { headers: authHeaders() });
@@ -2963,40 +2927,41 @@
           createdAt: r.createdAt || r.created_at
         })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         window.registrationsData = normalizedREG;
+        const regCountEl = document.getElementById('regCount');
+        if (regCountEl) regCountEl.textContent = normalizedREG.length ? normalizedREG.length + (normalizedREG.length === 1 ? ' request' : ' requests') : '';
         if (data.requests && data.requests.length > 0) {
           body.innerHTML = normalizedREG.map(function(req) {
-            let statusClass = 'status-pending';
-            let statusLabel = 'Pending';
-            if (req.status === 'approved') { statusClass = 'status-resolved'; statusLabel = 'Approved'; }
-            else if (req.status === 'rejected') { statusClass = 'status-rejected'; statusLabel = 'Rejected'; }
             return '<tr id="cr-' + req.id + '">' +
-              '<td data-label="Cadet No" style="font-variant-numeric: tabular-nums; white-space: nowrap;">' + (req.cadet_no || '') + '</td>' +
-              '<td data-label="Name (EN)">' + (req.full_name_en || req.full_name_bn || '') + '</td>' +
-              '<td data-label="Batch">' + (req.batch || '') + '</td>' +
-              '<td data-label="Roll/Sec">' + (req.roll_sec || '') + '</td>' +
-              '<td data-label="Shift">' + (req.shift || '') + '</td>' +
-              '<td data-label="Present Address" class="addr-cell" title="' + (req.present_address || '').replace(/"/g, '&quot;') + '">' + (req.present_address || '') + '</td>' +
-              '<td data-label="Permanent Address" class="addr-cell" title="' + (req.permanent_address || '').replace(/"/g, '&quot;') + '">' + (req.permanent_address || '') + '</td>' +
-              '<td data-label="Status"><span class="status-badge ' + statusClass + '">' + statusLabel + '</span></td>' +
-              '<td data-label="Requested At">' + new Date(req.createdAt).toLocaleString() + '</td>' +
-              '<td data-label="Actions" class="actions-cell col-center"><div class="table-actions">' +
-                '<button class="btn btn-sm btn-outline" onclick="openRegDetails(' + req.id + ')"><i class="fa-solid fa-eye"></i> Details</button>' +
-                (req.status === 'pending' ?
-                  '<button class="btn btn-sm btn-success" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
-                  '<button class="btn btn-sm btn-danger" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' :
-                  ''
-                ) +
-                '<button class="btn btn-sm btn-danger btn-delete-outline" onclick="deleteRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i></button>' +
-              '</div></td>' +
+              '<td>' + (req.cadet_no || '—') + '</td>' +
+              '<td>' + (req.full_name_en || req.full_name_bn || '—') + '</td>' +
+              '<td>' + (req.batch || '—') + '</td>' +
+              '<td>' + (req.roll_sec || '—') + '</td>' +
+              '<td>' + (req.shift || '—') + '</td>' +
+              '<td>' + regStatusBadge(req) + '</td>' +
+              '<td class="col-center">' + regViewBtn(req.id) + '</td>' +
             '</tr>';
           }).join('');
+          if (mobileList) {
+            mobileList.innerHTML = normalizedREG.map(function(req) {
+              const meta = [req.batch, req.roll_sec, req.shift].filter(Boolean).join(' · ');
+              return '<div class="reg-item" id="cm-cr-' + req.id + '">' +
+                '<div class="reg-info">' +
+                  '<h4>' + (req.cadet_no || '—') + ' · ' + (req.full_name_en || req.full_name_bn || '—') + '</h4>' +
+                  '<div class="reg-meta">' + (meta ? meta + ' ' : '') + regStatusBadge(req) + '</div>' +
+                '</div>' +
+                regViewBtn(req.id) +
+              '</div>';
+            }).join('');
+          }
           updateBadge('regBadge', normalizedREG.filter(r => r.status === 'pending' || !r.status).length);
         } else {
-          body.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No requests found</td></tr>';
+          if (mobileList) mobileList.innerHTML = '<p style="color: var(--text-muted);">No requests found</p>';
           updateBadge('regBadge', 0);
         }
       } catch(e) {
-        body.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
+        body.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Error loading requests</td></tr>';
+        if (mobileList) mobileList.innerHTML = '<p style="color: var(--text-muted);">Error loading requests</p>';
       }
     }
 
@@ -3019,7 +2984,9 @@
       const fields = [
         ['Cadet No', req.cadet_no || '—'],
         ['Name (EN)', req.full_name_en || '—'],
-        ['Name (BN)', req.full_name_bn || '—'],
+      ];
+      if (req.full_name_bn) fields.push(['Name (BN)', req.full_name_bn]);
+      fields.push(
         ['Batch', req.batch || '—'],
         ['Roll / Sec', req.roll_sec || '—'],
         ['Rank', req.rank || '—'],
@@ -3030,8 +2997,9 @@
         ["Father's Name", req.father_name || '—'],
         ["Mother's Name", req.mother_name || '—'],
         ['WhatsApp / Mobile', req.mobile_whatsapp || '—'],
+        ['Email', req.personal_email || '—'],
         ['Status', statusBadge]
-      ];
+      );
 
       body.innerHTML = avatar +
         '<div class="reg-details-fields">' +
@@ -3048,6 +3016,15 @@
             '<div class="reg-value">' + (req.createdAt ? new Date(req.createdAt).toLocaleString() : '—') + '</div>' +
           '</div>' +
         '</div>';
+
+      const footer = document.getElementById('regDetailsFooter');
+      if (footer) {
+        footer.innerHTML =
+          '<button type="button" class="btn btn-success" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
+          '<button type="button" class="btn btn-danger" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' +
+          '<button type="button" class="btn btn-delete-outline" onclick="deleteRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i> Delete</button>' +
+          '<button type="button" class="btn btn-outline" onclick="closeRegDetails()"><i class="fa-solid fa-xmark"></i> Close</button>';
+      }
 
       document.getElementById('regDetailsModal').style.display = 'flex';
     }
@@ -3072,6 +3049,7 @@
         });
         const result = await res.json();
         if (res.ok) {
+          closeRegDetails();
           loadCadetRegistrationRequests();
           loadOverviewKPIs();
         } else {
@@ -3093,6 +3071,7 @@
         });
         const result = await res.json();
         if (res.ok) {
+          closeRegDetails();
           loadCadetRegistrationRequests();
           loadOverviewKPIs();
         } else {
@@ -3112,8 +3091,11 @@
         });
         const result = await res.json();
         if (res.ok) {
+          closeRegDetails();
           const row = document.getElementById('cr-' + id);
           if (row) row.remove();
+          const card = document.getElementById('cm-cr-' + id);
+          if (card) card.remove();
           loadCadetRegistrationRequests();
           loadOverviewKPIs();
         } else {
