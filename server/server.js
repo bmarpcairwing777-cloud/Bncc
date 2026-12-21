@@ -14,6 +14,10 @@ const emailjs = require('@emailjs/nodejs');
 
 const app = express();
 
+// Render sits behind a proxy; trust it so req.ip is the real client IP
+// (used to bind reset tickets and per-IP rate limits).
+app.set('trust proxy', 1);
+
 const allowedOrigins = [
   process.env.FRONTEND_URL,
   'https://bmarpc-bncc-air-wing.netlify.app',
@@ -308,11 +312,51 @@ function verifyAdmin(req, res, next) {
 // Attach the decoded JWT (if any) to every request.
 app.use(attachUser);
 
+// Verify an hCaptcha token with the hCaptcha siteverify API.
+// The secret is read only from the environment — never hardcoded in the frontend.
+async function verifyHCaptcha(token, remoteip) {
+  const secret = process.env.HCAPTCHA_SECRET;
+  const sitekey = process.env.HCAPTCHA_SITEKEY || 'e4ae16c2-7b84-46bc-88f8-929204504e8c';
+
+  // If the secret is not configured, or no token was sent, fail closed.
+  if (!token || !secret || !sitekey) return false;
+
+  try {
+    const body = new URLSearchParams({
+      secret,
+      sitekey,
+      response: token
+    });
+    if (remoteip) body.set('remoteip', remoteip);
+
+    const response = await fetch('https://api.hcaptcha.com/siteverify', {
+      method: 'POST',
+      body,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) return false;
+
+    const result = await response.json();
+    return result && result.success === true;
+  } catch (err) {
+    console.error('hCaptcha verification error:', err.message);
+    return false;
+  }
+}
+
 app.post('/login', async (req, res) => {
   const { name, cadetNo, password } = req.body;
 
   if (!name || !cadetNo || !password) {
     return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
+  }
+
+  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
+  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
+  if (!captchaOk) {
+    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   const { data: rows, error } = await supabase
@@ -772,6 +816,12 @@ app.post('/api/password-reset-requests', async (req, res) => {
     return res.status(400).json({ error: 'All fields are required' });
   }
 
+  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
+  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
+  if (!captchaOk) {
+    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+  }
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(contact_email)) {
     return res.status(400).json({ error: 'Invalid email format' });
@@ -889,6 +939,13 @@ app.post('/api/enlistment-inquiries', async (req, res) => {
   if (!full_name || !class_section || !email || !whatsapp || !motivation) {
     return res.status(400).json({ error: 'All fields are required' });
   }
+
+  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
+  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
+  if (!captchaOk) {
+    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+  }
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Invalid email format' });
   }
@@ -1040,6 +1097,12 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
   // Validate required fields (full_name_bn and personal_email are optional per schema)
   if (!full_name_en || !cadet_no || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
     return res.status(400).json({ error: 'All required fields must be provided' });
+  }
+
+  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
+  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
+  if (!captchaOk) {
+    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   // Check if cadet_no already exists in cadets table
@@ -1474,6 +1537,87 @@ async function hashOtp(otp) {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// ---- Password-reset OTP tickets (stateless, HMAC-signed, 10-min TTL) ----
+// Issued by /email/check after the hCaptcha gate, consumed by /email/send-otp.
+// Tickets survive Render restarts because nothing is stored — the server signs
+// the payload with RESET_TICKET_SECRET and verifies it on consumption.
+const RESET_TICKET_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const checkRate = new Map(); // key -> [timestamps]
+const CHECK_RATE_LIMIT = 10; // per key per 10 min
+
+const resetTicketSecret = process.env.RESET_TICKET_SECRET || nodeCrypto.randomBytes(32).toString('hex');
+if (!process.env.RESET_TICKET_SECRET) {
+  console.warn('RESET_TICKET_SECRET is not set; using an ephemeral in-memory secret. ' +
+    'Reset tickets will not survive a process restart. Set RESET_TICKET_SECRET in your environment.');
+}
+
+function base64urlEncode(buf) {
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function issueResetTicket(cadetNo, personalEmail, ip) {
+  const payload = {
+    cadet_no: cadetNo,
+    personal_email: personalEmail,
+    ip,
+    exp: Date.now() + RESET_TICKET_TTL_MS,
+    jti: nodeCrypto.randomBytes(8).toString('hex'),
+  };
+  const data = base64urlEncode(Buffer.from(JSON.stringify(payload), 'utf8'));
+  const sig = base64urlEncode(nodeCrypto.createHmac('sha256', resetTicketSecret).update(data).digest());
+  return data + '.' + sig;
+}
+
+// Stateless check: verify HMAC signature (constant-time), expiry, and that the
+// embedded cadet_no / personal_email / ip match the current request. No used-
+// state to track; the 3-per-10-min send-otp rate limit caps replay within the
+// window, and a fresh /check mints a new ticket per cycle.
+function consumeResetTicket(token, cadetNo, personalEmail, ip) {
+  const mismatch = { ok: false, status: 403, error: 'Verification ticket does not match this request. Please re-enter your details and continue.' };
+  if (!token) return { ok: false, status: 400, error: 'Verification ticket missing. Please re-verify your details.' };
+  const parts = String(token).trim().split('.');
+  if (parts.length !== 2) return mismatch;
+  const [data, sig] = parts;
+  const expected = nodeCrypto.createHmac('sha256', resetTicketSecret).update(data).digest();
+  let provided;
+  try {
+    provided = Buffer.from(sig, 'base64url');
+  } catch (e) {
+    return mismatch;
+  }
+  if (provided.length !== expected.length || !nodeCrypto.timingSafeEqual(provided, expected)) {
+    return mismatch;
+  }
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+  } catch (e) {
+    return mismatch;
+  }
+  if (typeof payload.exp !== 'number' || Date.now() > payload.exp) {
+    return { ok: false, status: 403, error: 'Verification ticket expired. Please re-enter your details and continue.' };
+  }
+  if (payload.cadet_no !== cadetNo || payload.personal_email !== personalEmail || payload.ip !== ip) {
+    return mismatch;
+  }
+  return { ok: true };
+}
+
+function checkRateLimited(key, limit = CHECK_RATE_LIMIT) {
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const recent = (checkRate.get(key) || []).filter(t => now - t < windowMs);
+  if (recent.length >= limit) {
+    checkRate.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  checkRate.set(key, recent);
+  // Cap stored timestamps so a hostile client can't inflate memory.
+  if (recent.length > limit * 2) checkRate.set(key, recent.slice(-limit));
+  return false;
+}
+
 // A. POST /api/password-reset/email/check
 // Verify cadet exists and personal_email matches
 app.post('/api/password-reset/email/check', async (req, res) => {
@@ -1481,6 +1625,19 @@ app.post('/api/password-reset/email/check', async (req, res) => {
 
   if (!cadet_no || !personal_email) {
     return res.status(400).json({ error: 'Cadet No. and registered email are required' });
+  }
+
+  // Per-IP + per-email rate limit (before the captcha call so an abusive
+  // client can't burn hCaptcha verification quota unbounded).
+  const rawEmail = String(personal_email).trim().toLowerCase();
+  if (checkRateLimited(`check:ip:${req.ip}`) || checkRateLimited(`check:email:${rawEmail}`)) {
+    return res.status(429).json({ error: 'Too many requests. Please wait a few minutes and try again.' });
+  }
+
+  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
+  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
+  if (!captchaOk) {
+    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   const normalizedCadetNo = String(cadet_no).trim();
@@ -1513,9 +1670,15 @@ app.post('/api/password-reset/email/check', async (req, res) => {
       return res.status(400).json({ error: 'Cadet No. or registered email does not match our records.' });
     }
 
+    // Issue a short-lived, HMAC-signed reset ticket bound to this
+    // cadet/email/IP so /send-otp can be called without a fresh
+    // (single-use) hCaptcha token. Stateless: survives process restarts.
+    const otpTicket = issueResetTicket(normalizedCadetNo, registeredEmail, req.ip);
+
     return res.json({
       success: true,
       name: cadet.name,
+      otp_ticket: otpTicket,
       message: 'Details verified. Proceed to verification page.',
     });
   } catch (err) {
@@ -1527,7 +1690,7 @@ app.post('/api/password-reset/email/check', async (req, res) => {
 // B. POST /api/password-reset/email/send-otp
 // Re-validate cadet + name match, rate-limit 3/15min, generate OTP, hash & store, send via GAS
 app.post('/api/password-reset/email/send-otp', async (req, res) => {
-  const { cadet_no, full_name } = req.body;
+  const { cadet_no, full_name, otp_ticket } = req.body;
 
   if (!cadet_no || !full_name) {
     return res.status(400).json({ error: 'Cadet No. and full name are required' });
@@ -1563,18 +1726,24 @@ app.post('/api/password-reset/email/send-otp', async (req, res) => {
       return res.status(400).json({ error: 'No registered email on file. Use manual reset or contact Admin at 01897268303.' });
     }
 
-    // Rate limit: 3 sends per cadet_no per 15 minutes
-    const fifteenMinAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    // Require a valid, unexpired reset ticket minted by /check.
+    const ticket = consumeResetTicket(String(otp_ticket || '').trim(), normalizedCadetNo, registeredEmail, req.ip);
+    if (!ticket.ok) {
+      return res.status(ticket.status).json({ error: ticket.error });
+    }
+
+    // Rate limit: 3 sends per cadet_no per 10 minutes (matches ticket TTL)
+    const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     const { data: recentOtps, error: rateErr } = await supabase
       .from('password_reset_otps')
       .select('id', { count: 'exact' })
       .eq('cadet_no', normalizedCadetNo)
-      .gte('created_at', fifteenMinAgo);
+      .gte('created_at', tenMinAgo);
 
     if (rateErr) {
       console.error('Rate limit check error:', rateErr.message);
     } else if (recentOtps && recentOtps.length >= 3) {
-      return res.status(429).json({ error: 'Too many requests. Please wait 15 minutes before requesting another code.' });
+      return res.status(429).json({ error: 'Too many requests. Please wait 10 minutes before requesting another code.' });
     }
 
     // Generate 6-digit OTP

@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="images/favicon-bncc.png?v=3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://js.hcaptcha.com/1/api.js" defer></script>
   <style>
     :root {
       --primary: #0a2540;
@@ -263,8 +264,9 @@
         padding: 1rem 0.75rem;
       }
       .register-card {
-        padding: 1.25rem 1rem;
+        padding: 1rem 0.9rem;
         border-radius: 12px;
+        overflow: visible;
       }
       .register-header img {
         width: 64px;
@@ -288,6 +290,56 @@
         font-size: 16px;
         min-height: 44px;
         padding: 0.7rem 0.85rem;
+      }
+    }
+    /* hCaptcha - centered, no forced iframe width (avoids clipping internal ~303px layout) */
+    .h-captcha {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 1rem auto !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      text-align: center !important;
+      overflow: visible !important;
+      clear: both !important;
+    }
+    .h-captcha iframe {
+      margin-left: auto !important;
+      margin-right: auto !important;
+      display: block !important;
+      max-width: 100% !important;
+      border: 0 !important;
+    }
+    @media (max-width: 768px) {
+      .h-captcha {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0.9rem auto 1rem auto !important;
+        justify-content: center !important;
+      }
+      .h-captcha iframe {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        max-width: 100% !important;
+      }
+      .register-card,
+      .forgot-card,
+      .verify-card,
+      .login-card,
+      .login-form-container,
+      .verify-form-container,
+      .enroll-form,
+      .contact-info-box,
+      .contact-grid > div {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+        overflow-x: visible !important;
+      }
+      body {
+        overflow-x: hidden;
       }
     }
   </style>
@@ -446,6 +498,7 @@
         </div>
       </div>
 
+      <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c" data-size="flexible"></div>
       <button type="submit" class="submit-btn" id="submitBtn">Submit Registration Request</button>
       <div class="success-msg" id="successMsg"></div>
       <div class="error-msg" id="errorMsg"></div>
@@ -543,6 +596,13 @@
         return;
       }
 
+      const captchaResponse = window.hcaptcha ? window.hcaptcha.getResponse() : '';
+      if (!captchaResponse) {
+        errorMsg.textContent = 'Please complete the captcha verification.';
+        errorMsg.style.display = 'block';
+        return;
+      }
+
       const payload = {
         full_name_en: document.getElementById('full_name_en').value.trim(),
         full_name_bn: document.getElementById('full_name_bn').value.trim(),
@@ -561,7 +621,8 @@
         personal_email: document.getElementById('personal_email').value.trim(),
         present_address: document.getElementById('present_address').value.trim(),
         permanent_address: document.getElementById('permanent_address').value.trim(),
-        password: document.getElementById('password').value
+        password: document.getElementById('password').value,
+        'h-captcha-response': captchaResponse
       };
 
       submitBtn.disabled = true;
@@ -580,13 +641,16 @@
           form.reset();
           document.getElementById('rank').value = 'Cadet';
           document.getElementById('nationality').value = 'Bangladesh';
+          window.hcaptcha?.reset();
         } else {
           errorMsg.textContent = data.error || 'Submission failed. Please try again.';
           errorMsg.style.display = 'block';
+          window.hcaptcha?.reset();
         }
       } catch (err) {
         errorMsg.textContent = 'Server unavailable. Please try again later.';
         errorMsg.style.display = 'block';
+        window.hcaptcha?.reset();
       }
 
       submitBtn.disabled = false;

@@ -80,7 +80,59 @@
       line-height: 1.1;
       letter-spacing: -0.3px;
     }
+
+    /* hCaptcha - centered, no forced iframe width (avoids clipping internal ~303px layout) */
+    .h-captcha {
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 1rem auto !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      text-align: center !important;
+      overflow: visible !important;
+      clear: both !important;
+    }
+    .h-captcha iframe {
+      margin-left: auto !important;
+      margin-right: auto !important;
+      display: block !important;
+      max-width: 100% !important;
+      border: 0 !important;
+    }
+    @media (max-width: 768px) {
+      .h-captcha {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0.9rem auto 1rem auto !important;
+        justify-content: center !important;
+      }
+      .h-captcha iframe {
+        margin-left: auto !important;
+        margin-right: auto !important;
+        max-width: 100% !important;
+      }
+      .register-card,
+      .forgot-card,
+      .verify-card,
+      .login-card,
+      .login-form-container,
+      .verify-form-container,
+      .enroll-form,
+      .contact-info-box,
+      .contact-grid > div {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+        overflow-x: visible !important;
+      }
+      body {
+        overflow-x: hidden;
+      }
+    }
   </style>
+  <script src="https://js.hcaptcha.com/1/api.js" defer></script>
 </head>
 <body>
 
@@ -483,6 +535,9 @@
           </div>
           <div class="form-group">
             <textarea id="message" name="motivation" rows="4" placeholder="Why do you want to join BMARPC BNCC Air Wing?" required style="resize:none;"></textarea>
+          </div>
+          <div style="margin: 1rem 0;">
+            <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c" data-size="flexible"></div>
           </div>
           <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
           <p id="formResponse" class="form-response"></p>

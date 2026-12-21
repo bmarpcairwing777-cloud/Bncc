@@ -1671,19 +1671,23 @@ img {
   }
   /* Form + contact cards: never exceed the viewport on mobile */
   .enroll-form,
-  .contact-info-box {
+  .contact-info-box,
+  .contact-grid > div {
     width: 100%;
-    padding: 1rem;
-    overflow: hidden;
+    padding: 1rem 0.9rem;
+    overflow-x: visible;
+  }
+  .enroll-form {
+    overflow: visible;
+  }
+  .contact-info-box {
+    overflow: visible;
   }
   .enroll-form input,
   .enroll-form textarea,
   .enroll-form button {
     width: 100%;
     max-width: 100%;
-  }
-  .contact-info-box {
-    padding: 1.5rem;
   }
   .contact-info-box p,
   .contact-info-box h3,
