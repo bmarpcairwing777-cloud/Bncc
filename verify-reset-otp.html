@@ -570,6 +570,23 @@
         font-size: 0.95rem;
       }
     }
+    @media (max-width: 360px) {
+      .verify-page {
+        max-width: 100%;
+        border-radius: 10px;
+      }
+      .verify-form-container {
+        padding: 0.9rem;
+        overflow: visible;
+      }
+      .form-group input {
+        padding: 1rem 1.2rem;
+      }
+      .btn {
+        padding: 0.9rem;
+        font-size: 0.95rem;
+      }
+    }
     /* hCaptcha - centered, no forced iframe width (avoids clipping internal ~303px layout) */
     .h-captcha {
       display: flex !important;
@@ -664,7 +681,7 @@
             <label for="email"><i class="fas fa-envelope"></i> Personal Email</label>
             <input type="email" id="email" placeholder="Enter your registered email" required autocomplete="email">
           </div>
-          <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c"></div>
+          <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c" data-theme="light"></div>
           <div id="step1Message" class="message"></div>
           <button type="submit" class="btn btn-primary" id="step1Btn"><i class="fas fa-arrow-right"></i> Continue</button>
         </form>
