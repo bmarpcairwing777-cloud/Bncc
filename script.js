@@ -175,19 +175,11 @@ enrollForm?.addEventListener('submit', async (e) => {
     return;
   }
 
-  const captchaResponse = window.hcaptcha ? window.hcaptcha.getResponse() : '';
-  if (!captchaResponse) {
-    formResponse.innerHTML = '<span style="color:#c62828;">⚠️ Please complete the captcha verification.</span>';
-    submitBtn.textContent = originalText;
-    submitBtn.disabled = false;
-    return;
-  }
-
   try {
     const res = await fetch(API_URL + '/api/enlistment-inquiries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ full_name: fullName, class_section: classSection, email, whatsapp, motivation, 'h-captcha-response': captchaResponse }),
+      body: JSON.stringify({ full_name: fullName, class_section: classSection, email, whatsapp, motivation }),
     });
 
     const data = await res.json();
@@ -202,11 +194,9 @@ enrollForm?.addEventListener('submit', async (e) => {
       <small>For urgent queries, call <a href="tel:01897268303" style="color:#1565c0; text-decoration:underline;">01897268303</a> (Abrar Ahnaf Rhyme, In-Charge).</small>
     `;
     enrollForm.reset();
-    window.hcaptcha?.reset();
   } catch (err) {
     console.error('Form submission failed:', err);
     formResponse.innerHTML = `<span style="color:#c62828;">⚠️ ${err.message}</span>`;
-    window.hcaptcha?.reset();
   } finally {
     submitBtn.textContent = originalText;
     submitBtn.disabled = false;

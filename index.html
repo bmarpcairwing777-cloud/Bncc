@@ -81,46 +81,7 @@
       letter-spacing: -0.3px;
     }
 
-    /* hCaptcha - centered, native ~304px width (no forced iframe width, no invalid data-size) */
-    .h-captcha {
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      min-height: 78px !important;
-      height: auto !important;
-      margin: 1rem auto !important;
-      padding: 0 !important;
-      box-sizing: border-box !important;
-      overflow: visible !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      clear: both !important;
-      transform: none !important;
-    }
-    .h-captcha > div {
-      display: block !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      min-height: 78px !important;
-    }
-    .h-captcha iframe {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      width: auto !important;
-      max-width: none !important;
-      min-height: 78px !important;
-      border: 0 !important;
-    }
     @media (max-width: 480px) {
-      .h-captcha {
-        min-height: 78px !important;
-        margin: 0.9rem auto !important;
-      }
       .enroll-form,
       .register-card,
       .login-card,
@@ -139,7 +100,6 @@
       }
     }
   </style>
-  <script src="https://js.hcaptcha.com/1/api.js" defer></script>
 </head>
 <body>
 
@@ -543,7 +503,6 @@
           <div class="form-group">
             <textarea id="message" name="motivation" rows="4" placeholder="Why do you want to join BMARPC BNCC Air Wing?" required style="resize:none;"></textarea>
           </div>
-          <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c" data-theme="light"></div>
           <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
           <p id="formResponse" class="form-response"></p>
         </form>

@@ -11,7 +11,6 @@
   <link rel="apple-touch-icon" href="images/favicon-bncc.png?v=3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <script src="https://js.hcaptcha.com/1/api.js" defer></script>
   <style>
     :root {
       --primary: #2c3e50;
@@ -423,56 +422,6 @@
         font-size: 0.95rem;
       }
     }
-    /* hCaptcha - centered, no forced iframe width (avoids clipping internal ~303px layout) */
-    .h-captcha {
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      margin: 1rem auto !important;
-      padding: 0 !important;
-      box-sizing: border-box !important;
-      text-align: center !important;
-      overflow: visible !important;
-      clear: both !important;
-    }
-    .h-captcha iframe {
-      margin-left: auto !important;
-      margin-right: auto !important;
-      display: block !important;
-      max-width: 100% !important;
-      border: 0 !important;
-    }
-    @media (max-width: 768px) {
-      .h-captcha {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0.9rem auto 1rem auto !important;
-        justify-content: center !important;
-      }
-      .h-captcha iframe {
-        margin-left: auto !important;
-        margin-right: auto !important;
-        max-width: 100% !important;
-      }
-      .register-card,
-      .forgot-card,
-      .verify-card,
-      .login-card,
-      .login-form-container,
-      .verify-form-container,
-      .enroll-form,
-      .contact-info-box,
-      .contact-grid > div {
-        padding-left: 0.9rem !important;
-        padding-right: 0.9rem !important;
-        overflow-x: visible !important;
-      }
-      body {
-        overflow-x: hidden;
-      }
-    }
   </style>
 </head>
 <body>
@@ -504,7 +453,6 @@
           <label for="password"><i class="fas fa-lock"></i> Password</label>
           <input type="password" id="password" placeholder="Enter your password" required>
         </div>
-        <div class="h-captcha" data-sitekey="e4ae16c2-7b84-46bc-88f8-929204504e8c" data-theme="light"></div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
         <p id="response" class="response"></p>
@@ -535,20 +483,11 @@
       const cadetNo = document.getElementById('cadetNo').value;
       const password = document.getElementById('password').value;
 
-      const captchaResponse = window.hcaptcha ? window.hcaptcha.getResponse() : '';
-      if (!captchaResponse) {
-        response.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please complete the captcha verification.';
-        response.className = 'response error';
-        btn.innerHTML = '<i class="fas fa-arrow-right"></i> Login to Dashboard';
-        btn.disabled = false;
-        return;
-      }
-
       try {
         const res = await fetch(API_URL + '/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, cadetNo, password, 'h-captcha-response': captchaResponse })
+          body: JSON.stringify({ name, cadetNo, password })
         });
         const data = await res.json();
 
@@ -559,17 +498,14 @@
           localStorage.setItem('token', data.token);
           response.innerHTML = '<i class="fas fa-check-circle"></i> Login successful! Redirecting...';
           response.className = 'response success';
-          window.hcaptcha?.reset();
           setTimeout(() => window.location.href = 'profile.html', 1500);
         } else {
           response.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.error;
           response.className = 'response error';
-          window.hcaptcha?.reset();
         }
       } catch (err) {
         response.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Server unavailable. Using demo mode.';
         response.className = 'response error';
-        window.hcaptcha?.reset();
 
         const demoCadets = {
           '25561220': { name: 'Amor Ibne Hossain', cadetNo: '25561220', rollSec: '3279 H', batch: '2027', rank: 'Cadet Lance Corporal', shift: 'BV', nationality: 'Bangladeshi', sex: 'Male', is_admin: true },

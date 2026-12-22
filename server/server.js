@@ -312,51 +312,11 @@ function verifyAdmin(req, res, next) {
 // Attach the decoded JWT (if any) to every request.
 app.use(attachUser);
 
-// Verify an hCaptcha token with the hCaptcha siteverify API.
-// The secret is read only from the environment — never hardcoded in the frontend.
-async function verifyHCaptcha(token, remoteip) {
-  const secret = process.env.HCAPTCHA_SECRET;
-  const sitekey = process.env.HCAPTCHA_SITEKEY || 'e4ae16c2-7b84-46bc-88f8-929204504e8c';
-
-  // If the secret is not configured, or no token was sent, fail closed.
-  if (!token || !secret || !sitekey) return false;
-
-  try {
-    const body = new URLSearchParams({
-      secret,
-      sitekey,
-      response: token
-    });
-    if (remoteip) body.set('remoteip', remoteip);
-
-    const response = await fetch('https://api.hcaptcha.com/siteverify', {
-      method: 'POST',
-      body,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      signal: AbortSignal.timeout(10000)
-    });
-
-    if (!response.ok) return false;
-
-    const result = await response.json();
-    return result && result.success === true;
-  } catch (err) {
-    console.error('hCaptcha verification error:', err.message);
-    return false;
-  }
-}
-
 app.post('/login', async (req, res) => {
   const { name, cadetNo, password } = req.body;
 
   if (!name || !cadetNo || !password) {
     return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
-  }
-
-  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
-  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
-  if (!captchaOk) {
-    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   const { data: rows, error } = await supabase
@@ -816,12 +776,6 @@ app.post('/api/password-reset-requests', async (req, res) => {
     return res.status(400).json({ error: 'All fields are required' });
   }
 
-  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
-  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
-  if (!captchaOk) {
-    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
-  }
-
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(contact_email)) {
     return res.status(400).json({ error: 'Invalid email format' });
@@ -938,12 +892,6 @@ app.post('/api/enlistment-inquiries', async (req, res) => {
 
   if (!full_name || !class_section || !email || !whatsapp || !motivation) {
     return res.status(400).json({ error: 'All fields are required' });
-  }
-
-  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
-  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
-  if (!captchaOk) {
-    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -1097,12 +1045,6 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
   // Validate required fields (full_name_bn and personal_email are optional per schema)
   if (!full_name_en || !cadet_no || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
     return res.status(400).json({ error: 'All required fields must be provided' });
-  }
-
-  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
-  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
-  if (!captchaOk) {
-    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   // Check if cadet_no already exists in cadets table
@@ -1538,7 +1480,7 @@ async function hashOtp(otp) {
 }
 
 // ---- Password-reset OTP tickets (stateless, HMAC-signed, 10-min TTL) ----
-// Issued by /email/check after the hCaptcha gate, consumed by /email/send-otp.
+// Issued by /email/check, consumed by /email/send-otp.
 // Tickets survive Render restarts because nothing is stored — the server signs
 // the payload with RESET_TICKET_SECRET and verifies it on consumption.
 const RESET_TICKET_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -1627,17 +1569,10 @@ app.post('/api/password-reset/email/check', async (req, res) => {
     return res.status(400).json({ error: 'Cadet No. and registered email are required' });
   }
 
-  // Per-IP + per-email rate limit (before the captcha call so an abusive
-  // client can't burn hCaptcha verification quota unbounded).
+  // Per-IP + per-email rate limit
   const rawEmail = String(personal_email).trim().toLowerCase();
   if (checkRateLimited(`check:ip:${req.ip}`) || checkRateLimited(`check:email:${rawEmail}`)) {
     return res.status(429).json({ error: 'Too many requests. Please wait a few minutes and try again.' });
-  }
-
-  const captchaToken = req.body['h-captcha-response'] || req.body.captchaToken;
-  const captchaOk = await verifyHCaptcha(captchaToken, req.ip);
-  if (!captchaOk) {
-    return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
   }
 
   const normalizedCadetNo = String(cadet_no).trim();
@@ -1672,7 +1607,7 @@ app.post('/api/password-reset/email/check', async (req, res) => {
 
     // Issue a short-lived, HMAC-signed reset ticket bound to this
     // cadet/email/IP so /send-otp can be called without a fresh
-    // (single-use) hCaptcha token. Stateless: survives process restarts.
+    // reset ticket. Stateless: survives process restarts.
     const otpTicket = issueResetTicket(normalizedCadetNo, registeredEmail, req.ip);
 
     return res.json({
