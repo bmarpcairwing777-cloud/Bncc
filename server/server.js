@@ -810,8 +810,60 @@ app.get('/api/password-reset-requests', verifyAdmin, async (req, res) => {
 
 app.put('/api/password-reset-requests/:id', verifyAdmin, async (req, res) => {
   const { id } = req.params;
-  const { status } = req.body;
+  const { status, default_password } = req.body;
 
+  // If resolving with a default password, reset the cadet's password
+  if (status === 'resolved' && default_password) {
+    // First fetch the request to get cadet_no and contact_email
+    const { data: request, error: fetchError } = await supabase
+      .from('password_reset_requests')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (fetchError || !request) {
+      return res.status(404).json({ error: 'Request not found' });
+    }
+
+    const cadetNo = request.cadet_no;
+    const requestEmail = (request.contact_email || '').trim().toLowerCase();
+
+    if (!cadetNo) {
+      return res.status(400).json({ error: 'Request missing cadet number' });
+    }
+
+    // Find the cadet by cadet_no
+    const { data: cadet, error: cadetError } = await supabase
+      .from('cadets')
+      .select('*')
+      .eq('cadet_no', cadetNo)
+      .single();
+
+    if (cadetError || !cadet) {
+      return res.status(404).json({ error: 'No matching cadet found for this request' });
+    }
+
+    // Verify email matches (case-insensitive, trimmed) - match against personal_email or email
+    const cadetEmail = (cadet.personal_email || cadet.email || '').trim().toLowerCase();
+    if (requestEmail !== cadetEmail) {
+      return res.status(400).json({ error: 'Cadet email does not match request email' });
+    }
+
+    // Hash the default password using the same method as /login
+    const passwordHash = await bcrypt.hash(default_password, BCRYPT_SALT_ROUNDS);
+
+    // Update the cadet's password_hash and last_updated
+    const { error: updateError } = await supabase
+      .from('cadets')
+      .update({ password_hash: passwordHash, last_updated: new Date().toISOString() })
+      .eq('cadet_no', cadetNo);
+
+    if (updateError) {
+      return res.status(500).json({ error: 'Failed to update cadet password' });
+    }
+  }
+
+  // Update the request status
   const { data, error } = await supabase
     .from('password_reset_requests')
     .update({ status })

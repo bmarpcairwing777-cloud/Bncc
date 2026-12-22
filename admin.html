@@ -1903,6 +1903,17 @@
 
           <p id="prlMsg" class="msg"></p>
           <div class="card">
+            <div class="card-header"><h2>Default Reset Password</h2></div>
+            <div class="form-group">
+              <label for="defaultResetPassword">Default Password</label>
+              <input type="password" id="defaultResetPassword" class="form-control" placeholder="Enter default password for resets">
+              <div class="form-hint">This password will be used when resolving password reset requests. Stored locally in your browser.</div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-accent" onclick="saveDefaultPassword()"><i class="fa-solid fa-save"></i> Save Default Password</button>
+            </div>
+          </div>
+          <div class="card">
             <div id="prlContainer" class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -2646,6 +2657,45 @@
     });
 
     // ==================== PASSWORD RESET REQUESTS ====================
+    // Default Reset Password helpers
+    const DEFAULT_PASSWORD_KEY = 'bncc_default_reset_password';
+    const DEFAULT_PASSWORD_FALLBACK = 'BNCC@2026';
+
+    function loadDefaultPassword() {
+      const input = document.getElementById('defaultResetPassword');
+      if (input) {
+        input.value = localStorage.getItem(DEFAULT_PASSWORD_KEY) || DEFAULT_PASSWORD_FALLBACK;
+      }
+    }
+
+    function saveDefaultPassword() {
+      const input = document.getElementById('defaultResetPassword');
+      if (!input) return;
+      const value = input.value.trim();
+      if (!value) {
+        alert('Please enter a default password');
+        return;
+      }
+      if (!confirm('Save this as the default reset password? It will be used for all future password reset resolutions.')) {
+        return;
+      }
+      localStorage.setItem(DEFAULT_PASSWORD_KEY, value);
+      const msg = document.getElementById('prlMsg');
+      if (msg) {
+        msg.innerHTML = '<div class="success">Default password saved</div>';
+        setTimeout(() => { msg.innerHTML = ''; }, 3000);
+      }
+    }
+
+    // Load default password on view switch
+    const originalSwitchView = window.switchView;
+    window.switchView = function(viewName, navEl) {
+      if (viewName === 'password-resets') {
+        loadDefaultPassword();
+      }
+      return originalSwitchView(viewName, navEl);
+    };
+
     async function loadPasswordResetRequests() {
       const body = document.getElementById('prlBody');
       if (!body) return;
@@ -2689,12 +2739,13 @@
     }
 
     async function resolveRequest(id, btn) {
-      if (!confirm('Mark this request as resolved?')) return;
+      const defaultPassword = localStorage.getItem(DEFAULT_PASSWORD_KEY) || DEFAULT_PASSWORD_FALLBACK;
+      if (!confirm('Resolve this request? This will reset the cadet\'s password to the default password: "' + defaultPassword + '"')) return;
       try {
         const res = await fetch(API_URL + '/api/password-reset-requests/' + id, {
           method: 'PUT',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ status: 'resolved' })
+          body: JSON.stringify({ status: 'resolved', default_password: defaultPassword })
         });
         const result = await res.json();
         if (res.ok) {
