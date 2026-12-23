@@ -1426,13 +1426,18 @@ app.patch('/api/admin/cadet-registration-requests/:id', verifyAdmin, async (req,
     if (existingReq && existingReq.length > 0) {
       return res.status(409).json({ error: 'Cadet No is already assigned to another registration request' });
     }
-    const { data: existingCadet } = await supabase
-      .from('cadets')
-      .select('id')
-      .eq('cadet_no', update.cadet_no)
-      .limit(1);
-    if (existingCadet && existingCadet.length > 0) {
-      return res.status(409).json({ error: 'Cadet No already exists in cadets' });
+    // Only check cadets table if the cadet_no is actually changing (different from current request)
+    const currentCadetNo = request.cadet_no ? String(request.cadet_no).trim() : '';
+    const newCadetNo = String(update.cadet_no).trim();
+    if (newCadetNo !== currentCadetNo) {
+      const { data: existingCadet } = await supabase
+        .from('cadets')
+        .select('id')
+        .eq('cadet_no', update.cadet_no)
+        .limit(1);
+      if (existingCadet && existingCadet.length > 0) {
+        return res.status(409).json({ error: 'Cadet No already exists in cadets' });
+      }
     }
   }
 

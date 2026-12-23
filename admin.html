@@ -3293,11 +3293,19 @@
     }
 
     async function sendRegistrationRequestMail(id, type, btn) {
+      const originalHTML = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner"></i> Sending…'; }
       try {
+        // Get the stored request data to compare against current modal values
+        const storedReq = (window.registrationsData || []).find(r => String(r.id) === String(id));
         // Auto-save any pending edits first to ensure cadet_no and other data are current
         const payload = regCollectEditValues();
-        const hasEdits = Object.values(payload).some(v => v !== '' && v !== null);
+        // Check if any field actually changed from stored data
+        const normalize = (v) => (v === undefined || v === null || v === '') ? null : String(v);
+        const hasEdits = !!storedReq && Object.keys(payload).some((key) =>
+          normalize(payload[key]) !== normalize(storedReq[key])
+        );
+
         if (hasEdits) {
           const saveRes = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id, {
             method: 'PATCH',
@@ -3334,7 +3342,7 @@
       } catch(e) {
         alert('Server error');
       } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send ' + (type === 'account_created' ? 'Approval' : 'Rejection') + ' Mail'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = originalHTML || '<i class="fa-solid fa-paper-plane"></i> Send ' + (type === 'account_created' ? 'Approval' : 'Rejection') + ' Mail'; }
       }
     }
 
