@@ -317,8 +317,8 @@
             <span class="field-error"></span>
           </div>
           <div class="field-group">
-            <label for="cadet_no">Cadet No. <span class="req">*</span></label>
-            <input type="text" id="cadet_no" name="cadet_no" placeholder="e.g. 25561220" required>
+            <label for="cadet_no">Cadet No.</label>
+            <input type="text" id="cadet_no" name="cadet_no" placeholder="Optional – e.g. 25561220">
             <span class="field-error"></span>
           </div>
           <div class="field-group">
@@ -547,7 +547,7 @@
       const payload = {
         full_name_en: document.getElementById('full_name_en').value.trim(),
         full_name_bn: document.getElementById('full_name_bn').value.trim(),
-        cadet_no: document.getElementById('cadet_no').value.trim(),
+        cadet_no: document.getElementById('cadet_no').value.trim() || null,
         batch: document.getElementById('batch').value.trim(),
         roll_sec: document.getElementById('roll_sec').value.trim(),
         rank: document.getElementById('rank').value.trim(),

@@ -586,6 +586,22 @@
     .btn-sky:hover { background: #0284c7; }
     .btn-sky:disabled { background: #94a3b8; cursor: not-allowed; }
 
+    .btn-info {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-info:hover { background: #2563eb; }
+    .btn-info:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .btn-warning:hover { background: #d97706; }
+    .btn-warning:disabled { background: #94a3b8; cursor: not-allowed; }
+
     .btn-danger {
       background: #ef4444;
       color: #fff;
@@ -780,7 +796,7 @@
     /* === REGISTRATION DETAILS MODAL FOOTER === */
     .reg-action-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 0.75rem;
       padding: 1rem 1.5rem 1.5rem;
       border-top: 1px solid var(--border);
@@ -795,6 +811,15 @@
 
     @media (max-width: 768px) {
       .reg-details-fields { grid-template-columns: 1fr; }
+      .reg-action-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .reg-action-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     /* === STATUS BADGES === */
@@ -1232,6 +1257,37 @@
       color: var(--gunmetal);
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+    /* Editable inputs inside reg-field cards */
+    .reg-details-fields .reg-field .reg-editable-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.45rem 0.6rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--gunmetal);
+      outline: none;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .reg-details-fields .reg-field .reg-editable-input:focus {
+      border-color: var(--sky-accent);
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.15);
+    }
+    .reg-details-fields .reg-field .reg-editable-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .reg-details-fields .reg-field select.reg-editable-input {
+      cursor: pointer;
+      appearance: auto;
+    }
+    .reg-details-fields .reg-field textarea.reg-editable-input {
+      min-height: 52px;
+      line-height: 1.4;
     }
 
     /* === MOBILE SIDEBAR OVERLAY === */
@@ -3032,34 +3088,49 @@
         ? '<img class="reg-details-avatar" src="' + String(req.photo_url).replace(/"/g, '&quot;') + '" alt="Profile photo">'
         : '<div class="reg-details-avatar empty">' + initials + '</div>';
 
-      const fields = [
-        ['Cadet No', req.cadet_no || '—'],
-        ['Name (EN)', req.full_name_en || '—'],
-      ];
-      if (req.full_name_bn) fields.push(['Name (BN)', req.full_name_bn]);
-      fields.push(
-        ['Batch', req.batch || '—'],
-        ['Roll / Sec', req.roll_sec || '—'],
-        ['Rank', req.rank || '—'],
-        ['Shift', req.shift || '—'],
-        ['Nationality', req.nationality || '—'],
-        ['Present Address', req.present_address || '—', true],
-        ['Permanent Address', req.permanent_address || '—', true],
-        ["Father's Name", req.father_name || '—'],
-        ["Mother's Name", req.mother_name || '—'],
-        ['WhatsApp / Mobile', req.mobile_whatsapp || '—'],
-        ['Email', req.personal_email || '—'],
-        ['Status', statusBadge]
-      );
+      const val = function(v) { return v == null ? '' : String(v); };
+      const esc = function(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+      const textInput = function(name, value, placeholder) {
+        return '<input type="text" class="reg-editable-input" id="regEdit_' + name + '" value="' + esc(value) + '" placeholder="' + esc(placeholder || '') + '">';
+      };
+      const emailInput = function(name, value) {
+        return '<input type="email" class="reg-editable-input" id="regEdit_' + name + '" value="' + esc(value) + '" placeholder="email@example.com">';
+      };
+      const textArea = function(name, value, placeholder) {
+        return '<textarea class="reg-editable-input" id="regEdit_' + name + '" placeholder="' + esc(placeholder || '') + '">' + esc(value) + '</textarea>';
+      };
+      const selectInput = function(name, value, options) {
+        let opts = options.map(function(o) {
+          return '<option value="' + esc(o) + '"' + (o === value ? ' selected' : '') + '>' + esc(o) + '</option>';
+        }).join('');
+        if (value && options.indexOf(value) === -1) {
+          opts += '<option value="' + esc(value) + '" selected>' + esc(value) + '</option>';
+        }
+        return '<select class="reg-editable-input" id="regEdit_' + name + '">' + opts + '</select>';
+      };
 
       body.innerHTML = avatar +
         '<div class="reg-details-fields">' +
-        fields.map(function(f) {
-          return '<div class="reg-field' + (f[2] ? ' wide' : '') + '">' +
-            '<div class="reg-label">' + f[0] + '</div>' +
-            '<div class="reg-value">' + f[1] + '</div>' +
-          '</div>';
-        }).join('') +
+          '<div class="reg-field"><div class="reg-label">Cadet No</div>' + textInput('cadet_no', val(req.cadet_no), 'Optional – assign before approving') + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Name (EN)</div>' + textInput('full_name_en', val(req.full_name_en)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Name (BN)</div>' + textInput('full_name_bn', val(req.full_name_bn)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Batch</div>' + textInput('batch', val(req.batch)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Roll / Sec</div>' + textInput('roll_sec', val(req.roll_sec)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Rank</div>' + textInput('rank', val(req.rank)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Shift</div>' + selectInput('shift', val(req.shift), ['EV', 'BV']) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Nationality</div>' + textInput('nationality', val(req.nationality)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Sex</div>' + selectInput('sex', val(req.sex), ['Male', 'Female']) + '</div>' +
+          '<div class="reg-field wide"><div class="reg-label">Present Address</div>' + textArea('present_address', val(req.present_address), 'Present address') + '</div>' +
+          '<div class="reg-field wide"><div class="reg-label">Permanent Address</div>' + textArea('permanent_address', val(req.permanent_address), 'Permanent address') + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Father\'s Name</div>' + textInput('father_name', val(req.father_name)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Mother\'s Name</div>' + textInput('mother_name', val(req.mother_name)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Father\'s Mobile</div>' + textInput('father_mobile', val(req.father_mobile), '017XXXXXXXX') + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Mother\'s Mobile</div>' + textInput('mother_mobile', val(req.mother_mobile), '018XXXXXXXX') + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Mobile / WhatsApp</div>' + textInput('mobile_whatsapp', val(req.mobile_whatsapp), '01XXXXXXXXX') + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Email</div>' + emailInput('personal_email', val(req.personal_email)) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Status</div><div class="reg-value">' + statusBadge + '</div></div>' +
         '</div>' +
         '<div class="reg-details-fields" style="margin-top:0.9rem;">' +
           '<div class="reg-field wide">' +
@@ -3071,6 +3142,9 @@
       const footer = document.getElementById('regDetailsFooter');
       if (footer) {
         footer.innerHTML =
+          '<button type="button" class="btn btn-primary" onclick="saveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>' +
+          '<button type="button" class="btn btn-info" onclick="sendRegistrationRequestMail(\'' + req.id + '\', \'account_created\', this)"><i class="fa-solid fa-paper-plane"></i> Send Approval Mail</button>' +
+          '<button type="button" class="btn btn-warning" onclick="sendRegistrationRequestMail(\'' + req.id + '\', \'rejected\', this)"><i class="fa-solid fa-paper-plane"></i> Send Rejection Mail</button>' +
           '<button type="button" class="btn btn-success" onclick="approveRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-check"></i> Approve</button>' +
           '<button type="button" class="btn btn-danger" onclick="rejectRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-xmark"></i> Reject</button>' +
           '<button type="button" class="btn btn-delete-outline" onclick="deleteRegistrationRequest(\'' + req.id + '\', this)"><i class="fa-solid fa-trash"></i> Delete</button>' +
@@ -3078,6 +3152,54 @@
       }
 
       document.getElementById('regDetailsModal').style.display = 'flex';
+    }
+
+    function regCollectEditValues() {
+      const names = ['cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec', 'rank', 'shift', 'nationality', 'sex', 'present_address', 'permanent_address', 'father_name', 'mother_name', 'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email'];
+      const payload = {};
+      names.forEach(function(name) {
+        const el = document.getElementById('regEdit_' + name);
+        if (el) payload[name] = el.value;
+      });
+      return payload;
+    }
+
+    async function saveRegistrationRequest(id, btn) {
+      const payload = regCollectEditValues();
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner"></i> Saving…'; }
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id, {
+          method: 'PATCH',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (res.ok) {
+          loadCadetRegistrationRequests();
+          setTimeout(function() {
+            const req = (window.registrationsData || []).find(r => String(r.id) === String(id));
+            if (req) openRegDetails(id);
+            const m = document.getElementById('regDetailsModal');
+            if (m && m.style.display !== 'none') {
+              let note = document.getElementById('regSaveNote');
+              if (note && note.parentNode) note.remove();
+              note = document.createElement('div');
+              note.id = 'regSaveNote';
+              note.className = 'msg success';
+              note.textContent = result.message || 'Changes saved successfully';
+              const footer = document.getElementById('regDetailsFooter');
+              if (footer && footer.parentElement) footer.parentElement.insertBefore(note, footer);
+              setTimeout(function() { if (note.parentNode) note.remove(); }, 3000);
+            }
+          }, 400);
+        } else {
+          alert(result.error || 'Failed to save changes');
+        }
+      } catch(e) {
+        alert('Server error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes'; }
+      }
     }
 
     function closeRegDetails() {
@@ -3093,7 +3215,20 @@
 
     async function approveRegistrationRequest(id, btn) {
       if (!confirm('Approve this registration request? This will create a cadet account.')) return;
+      const payload = regCollectEditValues();
+      const cadetNoInput = document.getElementById('regEdit_cadet_no');
+      if (cadetNoInput && !cadetNoInput.value.trim()) {
+        alert('Please assign a Cadet No. before approving this registration request.');
+        return;
+      }
       try {
+        const saved = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id, {
+          method: 'PATCH',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload)
+        });
+        const saveResult = await saved.json();
+        if (!saved.ok) { alert(saveResult.error || 'Failed to save changes before approving'); return; }
         const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id + '/approve', {
           method: 'POST',
           headers: authHeaders({ 'Content-Type': 'application/json' })
@@ -3154,6 +3289,52 @@
         }
       } catch(e) {
         alert('Server error');
+      }
+    }
+
+    async function sendRegistrationRequestMail(id, type, btn) {
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner"></i> Sending…'; }
+      try {
+        // Auto-save any pending edits first to ensure cadet_no and other data are current
+        const payload = regCollectEditValues();
+        const hasEdits = Object.values(payload).some(v => v !== '' && v !== null);
+        if (hasEdits) {
+          const saveRes = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id, {
+            method: 'PATCH',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(payload)
+          });
+          const saveResult = await saveRes.json();
+          if (!saveRes.ok) {
+            alert('Failed to save changes before sending email: ' + (saveResult.error || 'Unknown error'));
+            return;
+          }
+          // Reload to get fresh data including cadet_no
+          const reqData = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id, {
+            headers: authHeaders()
+          });
+          if (reqData.ok) {
+            const freshReq = await reqData.json();
+            // Update the request object used for email
+            window.lastRegRequest = freshReq;
+          }
+        }
+
+        const res = await fetch(API_URL + '/api/admin/cadet-registration-requests/' + id + '/send-email', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ type })
+        });
+        const result = await res.json();
+        if (res.ok) {
+          alert(result.message || 'Email sent successfully');
+        } else {
+          alert(result.error || 'Failed to send email');
+        }
+      } catch(e) {
+        alert('Server error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send ' + (type === 'account_created' ? 'Approval' : 'Rejection') + ' Mail'; }
       }
     }
 

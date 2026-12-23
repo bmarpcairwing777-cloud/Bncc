@@ -1094,32 +1094,37 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     password
   } = req.body;
 
-  // Validate required fields (full_name_bn and personal_email are optional per schema)
-  if (!full_name_en || !cadet_no || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
+  // Validate required fields (cadet_no is now optional; full_name_bn and personal_email are optional per schema)
+  if (!full_name_en || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
     return res.status(400).json({ error: 'All required fields must be provided' });
   }
 
-  // Check if cadet_no already exists in cadets table
-  const { data: existingCadet } = await supabase
-    .from('cadets')
-    .select('id')
-    .eq('cadet_no', cadet_no)
-    .limit(1);
+  // Normalize cadet_no: empty string -> null
+  const normalizedCadetNo = cadet_no && cadet_no.trim() ? cadet_no.trim() : null;
 
-  if (existingCadet && existingCadet.length > 0) {
-    return res.status(409).json({ error: 'Cadet No already exists' });
-  }
+  // Check if cadet_no already exists in cadets table (only if provided)
+  if (normalizedCadetNo) {
+    const { data: existingCadet } = await supabase
+      .from('cadets')
+      .select('id')
+      .eq('cadet_no', normalizedCadetNo)
+      .limit(1);
 
-  // Check if cadet_no already has a pending request
-  const { data: existingRequest } = await supabase
-    .from('cadet_registration_requests')
-    .select('id')
-    .eq('cadet_no', cadet_no)
-    .eq('status', 'pending')
-    .limit(1);
+    if (existingCadet && existingCadet.length > 0) {
+      return res.status(409).json({ error: 'Cadet No already exists' });
+    }
 
-  if (existingRequest && existingRequest.length > 0) {
-    return res.status(409).json({ error: 'A pending registration request already exists for this Cadet No' });
+    // Check if cadet_no already has a pending request
+    const { data: existingRequest } = await supabase
+      .from('cadet_registration_requests')
+      .select('id')
+      .eq('cadet_no', normalizedCadetNo)
+      .eq('status', 'pending')
+      .limit(1);
+
+    if (existingRequest && existingRequest.length > 0) {
+      return res.status(409).json({ error: 'A pending registration request already exists for this Cadet No' });
+    }
   }
 
   // Hash password with bcrypt (10 rounds) - column is named `password` in the schema
@@ -1130,7 +1135,7 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     .insert({
       full_name_en,
       full_name_bn: full_name_bn || null,
-      cadet_no,
+      cadet_no: normalizedCadetNo,
       batch,
       roll_sec,
       rank,
@@ -1186,11 +1191,17 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
     return res.status(400).json({ error: 'Only pending requests can be approved' });
   }
 
+  // Block approval if cadet_no is empty — the cadets table requires a cadet_no
+  const trimmedCadetNo = request.cadet_no ? String(request.cadet_no).trim() : '';
+  if (!trimmedCadetNo) {
+    return res.status(400).json({ error: 'Please assign a Cadet No. before approving this registration request.' });
+  }
+
   // Check if cadet_no already exists in cadets table
   const { data: existingCadet } = await supabase
     .from('cadets')
     .select('id')
-    .eq('cadet_no', request.cadet_no)
+    .eq('cadet_no', trimmedCadetNo)
     .limit(1);
 
   if (existingCadet && existingCadet.length > 0) {
@@ -1205,7 +1216,7 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
     .from('cadets')
     .insert({
       name: request.full_name_en,
-      cadet_no: request.cadet_no,
+      cadet_no: trimmedCadetNo,
       password_hash: request.password, // cadet_registration_requests uses `password` column
       roll_sec: request.roll_sec,
       batch: request.batch,
@@ -1241,6 +1252,11 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
     .single();
 
   if (updateError) return res.status(500).json({ error: updateError.message });
+
+  // Send account_created email (non-failure path — don't block approval on email errors)
+  trySendRegistrationEmail({ request: updatedRequest, type: 'account_created' }).catch(err => {
+    console.error('Failed to send approval email:', err);
+  });
 
   res.json({
     message: 'Registration request approved and cadet created',
@@ -1279,7 +1295,64 @@ app.post('/api/admin/cadet-registration-requests/:id/reject', verifyAdmin, async
 
   if (updateError) return res.status(500).json({ error: updateError.message });
 
+  // Send rejected email (non-failure path — don't block rejection on email errors)
+  trySendRegistrationEmail({ request: updatedRequest, type: 'rejected' }).catch(err => {
+    console.error('Failed to send rejection email:', err);
+  });
+
   res.json({ message: 'Registration request rejected', request: updatedRequest });
+});
+
+// Admin: Send email for a cadet registration request (manual trigger)
+app.post('/api/admin/cadet-registration-requests/:id/send-email', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { type } = req.body; // 'account_created' | 'rejected'
+
+  if (!type || !['account_created', 'rejected'].includes(type)) {
+    return res.status(400).json({ error: 'Invalid or missing type. Must be "account_created" or "rejected"' });
+  }
+
+  const { data: request, error: fetchError } = await supabase
+    .from('cadet_registration_requests')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !request) {
+    return res.status(404).json({ error: 'Registration request not found' });
+  }
+
+  const personalEmail = request.personal_email;
+  if (!personalEmail) {
+    return res.status(400).json({ error: 'No personal email on this request' });
+  }
+
+  const cadetName = request.full_name_en;
+  const cadetNo = request.cadet_no;
+
+  let result;
+  if (type === 'account_created') {
+    result = await sendGasEmail({
+      type: 'account_created',
+      to: personalEmail,
+      cadetName,
+      cadetNo,
+      cadetNoAssigned: cadetNo,
+    });
+  } else if (type === 'rejected') {
+    result = await sendGasEmail({
+      type: 'rejected',
+      to: personalEmail,
+      cadetName,
+      cadetNo,
+    });
+  }
+
+  if (!result.ok) {
+    return res.status(500).json({ error: result.error || 'Failed to send email' });
+  }
+
+  res.json({ message: 'Email sent successfully' });
 });
 
 // Admin: Delete a cadet registration request
@@ -1296,6 +1369,83 @@ app.delete('/api/admin/cadet-registration-requests/:id', verifyAdmin, async (req
   if (!deleted || deleted.length === 0) return res.status(404).json({ error: 'Registration request not found' });
 
   res.json({ message: 'Registration request deleted successfully' });
+});
+
+// Admin: Edit a cadet registration request (all fields except status/reviewed_at/photo_url)
+app.patch('/api/admin/cadet-registration-requests/:id', verifyAdmin, async (req, res) => {
+  const { id } = req.params;
+
+  // Fetch the existing request
+  const { data: request, error: fetchError } = await supabase
+    .from('cadet_registration_requests')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !request) {
+    return res.status(404).json({ error: 'Registration request not found' });
+  }
+
+  // Allowed editable fields and their trim behavior
+  const editableFields = [
+    'cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec',
+    'rank', 'shift', 'nationality', 'sex', 'present_address',
+    'permanent_address', 'father_name', 'mother_name',
+    'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email'
+  ];
+
+  const update = {};
+  for (const field of editableFields) {
+    if (req.body[field] !== undefined) {
+      const value = req.body[field];
+      if (field === 'cadet_no' || field === 'personal_email') {
+        // Optional fields: allow null or empty string; normalize empty to null
+        update[field] = value && String(value).trim() ? String(value).trim() : null;
+      } else {
+        // Required fields: must be a non-empty string after trim
+        if (!value || !String(value).trim()) {
+          return res.status(400).json({ error: field + ' cannot be empty' });
+        }
+        update[field] = String(value).trim();
+      }
+    }
+  }
+
+  if (Object.keys(update).length === 0) {
+    return res.status(400).json({ error: 'No valid fields provided to update' });
+  }
+
+  // If cadet_no is being set, check it doesn't already exist in another request
+  if (update.cadet_no !== null && update.cadet_no !== undefined) {
+    const { data: existingReq } = await supabase
+      .from('cadet_registration_requests')
+      .select('id')
+      .eq('cadet_no', update.cadet_no)
+      .neq('id', id)
+      .limit(1);
+    if (existingReq && existingReq.length > 0) {
+      return res.status(409).json({ error: 'Cadet No is already assigned to another registration request' });
+    }
+    const { data: existingCadet } = await supabase
+      .from('cadets')
+      .select('id')
+      .eq('cadet_no', update.cadet_no)
+      .limit(1);
+    if (existingCadet && existingCadet.length > 0) {
+      return res.status(409).json({ error: 'Cadet No already exists in cadets' });
+    }
+  }
+
+  const { data: updatedRequest, error: updateError } = await supabase
+    .from('cadet_registration_requests')
+    .update(update)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (updateError) return res.status(500).json({ error: updateError.message });
+
+  res.json({ message: 'Registration request updated successfully', request: updatedRequest });
 });
 
 // Toggle a cadet's admin flag. Only admins may promote/demote.
@@ -1483,8 +1633,8 @@ app.get('/api/admin/attendance-summary', verifyAdmin, async (req, res) => {
 // AUTOMATED EMAIL-OTP PASSWORD RESET LANE (GAS relay)
 // ============================================================================
 
-// GAS Web App relay helper
-async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
+// GAS Web App relay helper - unified for OTP, account_created, and rejected emails
+async function sendGasEmail({ type, to, cadetName, cadetNo, otp, cadetNoAssigned }) {
   const gasUrl = process.env.GAS_WEBAPP_URL;
   const gasSecret = process.env.GAS_SHARED_SECRET;
 
@@ -1495,11 +1645,19 @@ async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
 
   const payload = {
     secret: gasSecret,
+    type, // 'otp' | 'account_created' | 'rejected'
     to,
     cadet_name: cadetName,
     cadet_no: cadetNo,
-    otp: String(otp),
   };
+
+  if (type === 'otp') {
+    payload.otp = String(otp);
+  } else if (type === 'account_created') {
+    payload.cadet_no_assigned = cadetNoAssigned;
+  } else if (type === 'rejected') {
+    // No extra fields needed for rejected type
+  }
 
   try {
     const res = await fetch(gasUrl, {
@@ -1520,6 +1678,43 @@ async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
     console.error('GAS relay network error:', err.message);
     return { ok: false, error: 'Network error sending email' };
   }
+}
+
+// Backward-compatible wrapper for existing OTP calls
+async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
+  return sendGasEmail({ type: 'otp', to, cadetName, cadetNo, otp });
+}
+
+// Non-fatal email sender for registration notifications (approve/reject)
+// Returns { ok: boolean, error?: string } but never throws
+async function trySendRegistrationEmail({ request, type }) {
+  const personalEmail = request.personal_email;
+  const cadetName = request.full_name_en;
+  const cadetNo = request.cadet_no;
+
+  if (!personalEmail) {
+    console.log('Registration email skipped: no personal_email on request', request.id);
+    return { ok: false, error: 'No personal_email' };
+  }
+
+  if (type === 'account_created') {
+    return sendGasEmail({
+      type: 'account_created',
+      to: personalEmail,
+      cadetName,
+      cadetNo,
+      cadetNoAssigned: cadetNo,
+    });
+  } else if (type === 'rejected') {
+    return sendGasEmail({
+      type: 'rejected',
+      to: personalEmail,
+      cadetName,
+      cadetNo,
+    });
+  }
+
+  return { ok: false, error: 'Unknown email type' };
 }
 
 // SHA-256 hash for OTP storage
