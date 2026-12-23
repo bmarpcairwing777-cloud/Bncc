@@ -1306,7 +1306,13 @@ app.post('/api/admin/cadet-registration-requests/:id/reject', verifyAdmin, async
 // Admin: Send email for a cadet registration request (manual trigger)
 app.post('/api/admin/cadet-registration-requests/:id/send-email', verifyAdmin, async (req, res) => {
   const { id } = req.params;
-  const { type } = req.body; // 'account_created' | 'rejected'
+  let { type } = req.body; // 'account_created' | 'rejected'
+
+  // Tolerate the "approved" alias so callers sending type:'approved' get the
+  // account_created email. Anything else is rejected below.
+  if (type === 'approved') {
+    type = 'account_created';
+  }
 
   if (!type || !['account_created', 'rejected'].includes(type)) {
     return res.status(400).json({ error: 'Invalid or missing type. Must be "account_created" or "rejected"' });
@@ -1322,7 +1328,7 @@ app.post('/api/admin/cadet-registration-requests/:id/send-email', verifyAdmin, a
     return res.status(404).json({ error: 'Registration request not found' });
   }
 
-  const personalEmail = request.personal_email;
+  const personalEmail = request.personal_email || request.email;
   if (!personalEmail) {
     return res.status(400).json({ error: 'No personal email on this request' });
   }
@@ -1337,9 +1343,8 @@ app.post('/api/admin/cadet-registration-requests/:id/send-email', verifyAdmin, a
       to: personalEmail,
       cadetName,
       cadetNo,
-      cadetNoAssigned: cadetNo,
     });
-  } else if (type === 'rejected') {
+  } else {
     result = await sendGasEmail({
       type: 'rejected',
       to: personalEmail,
@@ -1639,7 +1644,9 @@ app.get('/api/admin/attendance-summary', verifyAdmin, async (req, res) => {
 // ============================================================================
 
 // GAS Web App relay helper - unified for OTP, account_created, and rejected emails
-async function sendGasEmail({ type, to, cadetName, cadetNo, otp, cadetNoAssigned }) {
+// For non-OTP types the payload sent to GAS is EXACTLY:
+//   { secret, type: 'account_created' | 'rejected', to, cadet_name, cadet_no }
+async function sendGasEmail({ type, to, cadetName, cadetNo, otp }) {
   const gasUrl = process.env.GAS_WEBAPP_URL;
   const gasSecret = process.env.GAS_SHARED_SECRET;
 
@@ -1658,10 +1665,6 @@ async function sendGasEmail({ type, to, cadetName, cadetNo, otp, cadetNoAssigned
 
   if (type === 'otp') {
     payload.otp = String(otp);
-  } else if (type === 'account_created') {
-    payload.cadet_no_assigned = cadetNoAssigned;
-  } else if (type === 'rejected') {
-    // No extra fields needed for rejected type
   }
 
   try {
@@ -1674,13 +1677,16 @@ async function sendGasEmail({ type, to, cadetName, cadetNo, otp, cadetNoAssigned
     const result = await res.json().catch(() => ({}));
 
     if (!res.ok || result.ok !== true) {
-      console.error('GAS relay failed:', res.status, result);
-      return { ok: false, error: 'Failed to send email via relay' };
+      // Log the failure context but NEVER log the request payload (it holds the secret).
+      // The parsed result carries GAS's own error text, which is safe to log.
+      const gasErrorText = result.error || result.message || (typeof result === 'string' ? result : JSON.stringify(result));
+      console.error('GAS relay failed: HTTP', res.status, 'url', res.url || gasUrl, 'gas_error', gasErrorText);
+      return { ok: false, error: gasErrorText || 'Failed to send email via relay' };
     }
 
     return { ok: true };
   } catch (err) {
-    console.error('GAS relay network error:', err.message);
+    console.error('GAS relay network error:', err.message, 'url', gasUrl);
     return { ok: false, error: 'Network error sending email' };
   }
 }
@@ -1693,7 +1699,7 @@ async function sendOtpViaGAS({ to, cadetName, cadetNo, otp }) {
 // Non-fatal email sender for registration notifications (approve/reject)
 // Returns { ok: boolean, error?: string } but never throws
 async function trySendRegistrationEmail({ request, type }) {
-  const personalEmail = request.personal_email;
+  const personalEmail = request.personal_email || request.email;
   const cadetName = request.full_name_en;
   const cadetNo = request.cadet_no;
 
@@ -1708,7 +1714,6 @@ async function trySendRegistrationEmail({ request, type }) {
       to: personalEmail,
       cadetName,
       cadetNo,
-      cadetNoAssigned: cadetNo,
     });
   } else if (type === 'rejected') {
     return sendGasEmail({
