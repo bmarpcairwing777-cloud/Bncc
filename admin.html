@@ -1673,6 +1673,14 @@
                 <label>Email</label>
                 <input type="email" id="personalEmail" placeholder="cadet@example.com">
               </div>
+              <div class="form-group">
+                <label>Date of Birth (Birth Certificate)</label>
+                <input type="date" id="dateOfBirth">
+              </div>
+              <div class="form-group">
+                <label>Birth Registration Number</label>
+                <input type="text" id="birthRegistrationNumber" placeholder="e.g. 19901234567890123" maxlength="30">
+              </div>
               <div class="form-group full-width">
                 <label>Profile Photo (optional)</label>
                 <label class="file-upload">
@@ -2055,6 +2063,14 @@
           <label>Email</label>
           <input type="email" id="editPersonalEmail" placeholder="cadet@example.com">
         </div>
+        <div class="form-group">
+          <label>Date of Birth (Birth Certificate)</label>
+          <input type="date" id="editDateOfBirth">
+        </div>
+        <div class="form-group">
+          <label>Birth Registration Number</label>
+          <input type="text" id="editBirthRegistrationNumber" placeholder="e.g. 19901234567890123" maxlength="30">
+        </div>
       </div>
       <div class="form-group" style="margin-top: 0.75rem;">
         <label>Profile Photo (optional)</label>
@@ -2424,6 +2440,8 @@
         mothersName: document.getElementById('mothersName').value,
         mobileWhatsapp: document.getElementById('mobileWhatsapp').value,
         personalEmail: document.getElementById('personalEmail').value,
+        dateOfBirth: document.getElementById('dateOfBirth').value,
+        birthRegistrationNumber: document.getElementById('birthRegistrationNumber').value,
       };
 
       if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
@@ -2479,6 +2497,9 @@
           document.getElementById('fathersName').value = '';
           document.getElementById('mothersName').value = '';
           document.getElementById('mobileWhatsapp').value = '';
+          document.getElementById('personalEmail').value = '';
+          document.getElementById('dateOfBirth').value = '';
+          document.getElementById('birthRegistrationNumber').value = '';
           document.getElementById('photoInput').value = '';
           document.getElementById('cadetPhotoPreview').innerHTML = '';
           loadCadets();
@@ -2611,6 +2632,8 @@
         document.getElementById('editMothersName').value = cadet.mothersName || '';
         document.getElementById('editMobileWhatsapp').value = cadet.mobileWhatsapp || '';
         document.getElementById('editPersonalEmail').value = cadet.personal_email || '';
+        document.getElementById('editDateOfBirth').value = cadet.date_of_birth || '';
+        document.getElementById('editBirthRegistrationNumber').value = cadet.birth_registration_number || '';
 
         document.getElementById('editPhotoPreview').innerHTML = '';
         if (cadet.photoUrl) {
@@ -2633,6 +2656,8 @@
       document.getElementById('editFathersName').value = '';
       document.getElementById('editMothersName').value = '';
       document.getElementById('editMobileWhatsapp').value = '';
+      document.getElementById('editDateOfBirth').value = '';
+      document.getElementById('editBirthRegistrationNumber').value = '';
     }
 
     // === SAVE EDIT ===
@@ -2654,6 +2679,8 @@
         mothersName: document.getElementById('editMothersName').value,
         mobileWhatsapp: document.getElementById('editMobileWhatsapp').value,
         personalEmail: document.getElementById('editPersonalEmail').value,
+        dateOfBirth: document.getElementById('editDateOfBirth').value,
+        birthRegistrationNumber: document.getElementById('editBirthRegistrationNumber').value,
       };
 
       const newPass = document.getElementById('editPassword').value;
@@ -3122,6 +3149,8 @@
           '<div class="reg-field"><div class="reg-label">Shift</div>' + selectInput('shift', val(req.shift), ['EV', 'BV']) + '</div>' +
           '<div class="reg-field"><div class="reg-label">Nationality</div>' + textInput('nationality', val(req.nationality)) + '</div>' +
           '<div class="reg-field"><div class="reg-label">Sex</div>' + selectInput('sex', val(req.sex), ['Male', 'Female']) + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Date of Birth (Birth Certificate)</div><input type="date" class="reg-editable-input" id="regEdit_date_of_birth" value="' + esc(val(req.date_of_birth)) + '"></div>' +
+          '<div class="reg-field"><div class="reg-label">Birth Registration Number</div>' + textInput('birth_registration_number', val(req.birth_registration_number), '—') + '</div>' +
           '<div class="reg-field wide"><div class="reg-label">Present Address</div>' + textArea('present_address', val(req.present_address), 'Present address') + '</div>' +
           '<div class="reg-field wide"><div class="reg-label">Permanent Address</div>' + textArea('permanent_address', val(req.permanent_address), 'Permanent address') + '</div>' +
           '<div class="reg-field"><div class="reg-label">Father\'s Name</div>' + textInput('father_name', val(req.father_name)) + '</div>' +
@@ -3155,7 +3184,7 @@
     }
 
     function regCollectEditValues() {
-      const names = ['cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec', 'rank', 'shift', 'nationality', 'sex', 'present_address', 'permanent_address', 'father_name', 'mother_name', 'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email'];
+      const names = ['cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec', 'rank', 'shift', 'nationality', 'sex', 'present_address', 'permanent_address', 'father_name', 'mother_name', 'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email', 'date_of_birth', 'birth_registration_number'];
       const payload = {};
       names.forEach(function(name) {
         const el = document.getElementById('regEdit_' + name);

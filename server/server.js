@@ -372,7 +372,7 @@ app.post('/login', async (req, res) => {
 // ---------- Register ----------
 
 app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp } = req.body;
+  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, dateOfBirth, birthRegistrationNumber } = req.body;
 
   if (!name || !cadetNo || !password) {
     return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
@@ -414,6 +414,8 @@ app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
     fathers_name: fathersName || '',
     mothers_name: mothersName || '',
     mobile_whatsapp: mobileWhatsapp || '',
+    date_of_birth: dateOfBirth || null,
+    birth_registration_number: birthRegistrationNumber || '',
   });
 
   if (error) return res.status(500).json({ error: error.message });
@@ -594,7 +596,7 @@ app.get('/students/:cadetNo', async (req, res) => {
 });
 
 app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail, dateOfBirth, birthRegistrationNumber } = req.body;
 
   const updatePayload = {};
   if (name) updatePayload.name = name;
@@ -612,6 +614,8 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
   if (mothersName) updatePayload.mothers_name = mothersName;
   if (mobileWhatsapp) updatePayload.mobile_whatsapp = mobileWhatsapp;
   if (personalEmail) updatePayload.personal_email = personalEmail;
+  if (dateOfBirth) updatePayload.date_of_birth = dateOfBirth;
+  if (birthRegistrationNumber) updatePayload.birth_registration_number = birthRegistrationNumber;
   if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
   updatePayload.last_updated = new Date().toISOString();
@@ -687,7 +691,7 @@ app.get('/api/cadets', async (req, res) => {
 app.get('/api/cadets/:cadet_no', apiCadetsHandler);
 
 app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail } = req.body;
+  const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail, dateOfBirth, birthRegistrationNumber } = req.body;
   const updatePayload = {};
   if (name) updatePayload.name = name;
   if (rollSec) updatePayload.roll_sec = rollSec;
@@ -704,6 +708,8 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   if (mothersName) updatePayload.mothers_name = mothersName;
   if (mobileWhatsapp) updatePayload.mobile_whatsapp = mobileWhatsapp;
   if (personalEmail) updatePayload.personal_email = personalEmail;
+  if (dateOfBirth) updatePayload.date_of_birth = dateOfBirth;
+  if (birthRegistrationNumber) updatePayload.birth_registration_number = birthRegistrationNumber;
   if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
   updatePayload.last_updated = new Date().toISOString();
 
@@ -1083,6 +1089,8 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
     shift,
     nationality,
     sex,
+    date_of_birth,
+    birth_registration_number,
     father_name,
     mother_name,
     father_mobile,
@@ -1095,7 +1103,7 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
   } = req.body;
 
   // Validate required fields (cadet_no is now optional; full_name_bn and personal_email are optional per schema)
-  if (!full_name_en || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
+  if (!full_name_en || !password || !batch || !roll_sec || !rank || !shift || !nationality || !sex || !date_of_birth || !birth_registration_number || !father_name || !mother_name || !father_mobile || !mother_mobile || !mobile_whatsapp || !present_address || !permanent_address) {
     return res.status(400).json({ error: 'All required fields must be provided' });
   }
 
@@ -1142,6 +1150,8 @@ app.post('/api/cadet-registration-requests', async (req, res) => {
       shift,
       nationality,
       sex,
+      date_of_birth: date_of_birth || null,
+      birth_registration_number: birth_registration_number.trim(),
       father_name,
       mother_name,
       father_mobile,
@@ -1225,6 +1235,8 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
       nationality: request.nationality,
       sex: request.sex,
       photo_url: request.photo_url || '',
+      date_of_birth: request.date_of_birth || null,
+      birth_registration_number: request.birth_registration_number || null,
       fathers_name: request.father_name,
       mothers_name: request.mother_name,
       father_mobile: request.father_mobile,
@@ -1396,14 +1408,15 @@ app.patch('/api/admin/cadet-registration-requests/:id', verifyAdmin, async (req,
     'cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec',
     'rank', 'shift', 'nationality', 'sex', 'present_address',
     'permanent_address', 'father_name', 'mother_name',
-    'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email'
+    'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email',
+    'date_of_birth', 'birth_registration_number'
   ];
 
   const update = {};
   for (const field of editableFields) {
     if (req.body[field] !== undefined) {
       const value = req.body[field];
-      if (field === 'cadet_no' || field === 'personal_email') {
+      if (field === 'cadet_no' || field === 'personal_email' || field === 'date_of_birth' || field === 'birth_registration_number') {
         // Optional fields: allow null or empty string; normalize empty to null
         update[field] = value && String(value).trim() ? String(value).trim() : null;
       } else {

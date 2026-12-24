@@ -593,6 +593,14 @@
               <div class="cv-label">Nationality</div>
               <div class="cv-value" id="profileNationality">-</div>
             </div>
+            <div class="cv-item">
+              <div class="cv-label">Date of Birth (Birth Certificate)</div>
+              <div class="cv-value" id="profileDateOfBirth">-</div>
+            </div>
+            <div class="cv-item">
+              <div class="cv-label">Birth Registration Number</div>
+              <div class="cv-value" id="profileBirthRegistrationNumber">-</div>
+            </div>
           </div>
         </div>
         <div class="cv-section">
@@ -838,6 +846,8 @@
       document.getElementById('profileShift').textContent = cadet.shift || '-';
       document.getElementById('profileNationality').textContent = cadet.nationality || 'Bangladeshi';
       document.getElementById('profileSex').textContent = cadet.sex || '-';
+      document.getElementById('profileDateOfBirth').textContent = cadet.date_of_birth ? (new Date(cadet.date_of_birth).toLocaleDateString()) : '-';
+      document.getElementById('profileBirthRegistrationNumber').textContent = cadet.birth_registration_number || '-';
       document.getElementById('profileRank').textContent = cadet.rank || '-';
       document.getElementById('lastUpdated').innerHTML = '<p>Last updated: ' + new Date().toLocaleString() + '</p>';
       if (cadet.is_admin) {
