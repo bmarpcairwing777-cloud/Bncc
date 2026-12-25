@@ -1681,6 +1681,20 @@
                 <label>Birth Registration Number</label>
                 <input type="text" id="birthRegistrationNumber" placeholder="e.g. 19901234567890123" maxlength="30">
               </div>
+              <div class="form-group">
+                <label>Blood Group</label>
+                <select id="addBloodGroup" name="bloodGroup">
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
               <div class="form-group full-width">
                 <label>Profile Photo (optional)</label>
                 <label class="file-upload">
@@ -2071,6 +2085,20 @@
           <label>Birth Registration Number</label>
           <input type="text" id="editBirthRegistrationNumber" placeholder="e.g. 19901234567890123" maxlength="30">
         </div>
+        <div class="form-group">
+          <label>Blood Group</label>
+          <select id="editBloodGroup" name="bloodGroup">
+            <option value="">Select Blood Group</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
       </div>
       <div class="form-group" style="margin-top: 0.75rem;">
         <label>Profile Photo (optional)</label>
@@ -2442,6 +2470,7 @@
         personalEmail: document.getElementById('personalEmail').value,
         dateOfBirth: document.getElementById('dateOfBirth').value,
         birthRegistrationNumber: document.getElementById('birthRegistrationNumber').value,
+        bloodGroup: document.getElementById('addBloodGroup').value,
       };
 
       if (!cadetData.name || !cadetData.cadetNo || !cadetData.password) {
@@ -2500,6 +2529,7 @@
           document.getElementById('personalEmail').value = '';
           document.getElementById('dateOfBirth').value = '';
           document.getElementById('birthRegistrationNumber').value = '';
+          document.getElementById('addBloodGroup').value = '';
           document.getElementById('photoInput').value = '';
           document.getElementById('cadetPhotoPreview').innerHTML = '';
           loadCadets();
@@ -2634,6 +2664,7 @@
         document.getElementById('editPersonalEmail').value = cadet.personal_email || '';
         document.getElementById('editDateOfBirth').value = cadet.date_of_birth || '';
         document.getElementById('editBirthRegistrationNumber').value = cadet.birth_registration_number || '';
+        document.getElementById('editBloodGroup').value = cadet.blood_group || '';
 
         document.getElementById('editPhotoPreview').innerHTML = '';
         if (cadet.photoUrl) {
@@ -2658,6 +2689,7 @@
       document.getElementById('editMobileWhatsapp').value = '';
       document.getElementById('editDateOfBirth').value = '';
       document.getElementById('editBirthRegistrationNumber').value = '';
+      document.getElementById('editBloodGroup').value = '';
     }
 
     // === SAVE EDIT ===
@@ -2681,6 +2713,7 @@
         personalEmail: document.getElementById('editPersonalEmail').value,
         dateOfBirth: document.getElementById('editDateOfBirth').value,
         birthRegistrationNumber: document.getElementById('editBirthRegistrationNumber').value,
+        bloodGroup: document.getElementById('editBloodGroup').value,
       };
 
       const newPass = document.getElementById('editPassword').value;
@@ -3151,6 +3184,12 @@
           '<div class="reg-field"><div class="reg-label">Sex</div>' + selectInput('sex', val(req.sex), ['Male', 'Female']) + '</div>' +
           '<div class="reg-field"><div class="reg-label">Date of Birth (Birth Certificate)</div><input type="date" class="reg-editable-input" id="regEdit_date_of_birth" value="' + esc(val(req.date_of_birth)) + '"></div>' +
           '<div class="reg-field"><div class="reg-label">Birth Registration Number</div>' + textInput('birth_registration_number', val(req.birth_registration_number), '—') + '</div>' +
+          '<div class="reg-field"><div class="reg-label">Blood Group</div>' +
+          '<select class="reg-editable-input" id="regEdit_blood_group">' +
+          '<option value=""' + (val(req.blood_group) === '' ? ' selected' : '') + '>—</option>' +
+          ['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(function(g) {
+            return '<option value="' + esc(g) + '"' + (g === val(req.blood_group) ? ' selected' : '') + '>' + esc(g) + '</option>';
+          }).join('') + '</select></div>' +
           '<div class="reg-field wide"><div class="reg-label">Present Address</div>' + textArea('present_address', val(req.present_address), 'Present address') + '</div>' +
           '<div class="reg-field wide"><div class="reg-label">Permanent Address</div>' + textArea('permanent_address', val(req.permanent_address), 'Permanent address') + '</div>' +
           '<div class="reg-field"><div class="reg-label">Father\'s Name</div>' + textInput('father_name', val(req.father_name)) + '</div>' +
@@ -3184,7 +3223,7 @@
     }
 
     function regCollectEditValues() {
-      const names = ['cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec', 'rank', 'shift', 'nationality', 'sex', 'present_address', 'permanent_address', 'father_name', 'mother_name', 'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email', 'date_of_birth', 'birth_registration_number'];
+      const names = ['cadet_no', 'full_name_en', 'full_name_bn', 'batch', 'roll_sec', 'rank', 'shift', 'nationality', 'sex', 'present_address', 'permanent_address', 'father_name', 'mother_name', 'father_mobile', 'mother_mobile', 'mobile_whatsapp', 'personal_email', 'date_of_birth', 'birth_registration_number', 'blood_group'];
       const payload = {};
       names.forEach(function(name) {
         const el = document.getElementById('regEdit_' + name);

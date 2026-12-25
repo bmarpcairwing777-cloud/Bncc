@@ -601,6 +601,10 @@
               <div class="cv-label">Birth Registration Number</div>
               <div class="cv-value" id="profileBirthRegistrationNumber">-</div>
             </div>
+            <div class="cv-item">
+              <div class="cv-label">Blood Group</div>
+              <div class="cv-value" id="profileBloodGroup">-</div>
+            </div>
           </div>
         </div>
         <div class="cv-section">
@@ -848,6 +852,7 @@
       document.getElementById('profileSex').textContent = cadet.sex || '-';
       document.getElementById('profileDateOfBirth').textContent = cadet.date_of_birth ? (new Date(cadet.date_of_birth).toLocaleDateString()) : '-';
       document.getElementById('profileBirthRegistrationNumber').textContent = cadet.birth_registration_number || '-';
+      document.getElementById('profileBloodGroup').textContent = cadet.blood_group || '-';
       document.getElementById('profileRank').textContent = cadet.rank || '-';
       document.getElementById('lastUpdated').innerHTML = '<p>Last updated: ' + new Date().toLocaleString() + '</p>';
       if (cadet.is_admin) {
