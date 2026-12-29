@@ -4914,9 +4914,10 @@
       const sel = currentExamPaperSel();
       examPapersCache = [];
       if (sel.exam === 'drill') {
+        examPaperCurrentPaperId = null;
         list.innerHTML = '';
         document.getElementById('examPaperQuestionPicker').innerHTML = '';
-        document.getElementById('examPaperQuestionList').innerHTML = '';
+        document.getElementById('examPaperQuestionList').innerHTML = '<p style="color: var(--text-muted);">Drill is a practical exam and has no online paper.</p>';
         document.getElementById('examPaperQuestionMeta').textContent = '';
         return;
       }
@@ -4927,9 +4928,14 @@
         if (!res.ok) throw new Error(result.error || 'Failed to load papers');
         examPapersCache = result.papers || [];
         renderExamPapers(sel);
-        document.getElementById('examPaperQuestionPicker').innerHTML = '';
-        document.getElementById('examPaperQuestionList').innerHTML = '';
-        document.getElementById('examPaperQuestionMeta').textContent = '';
+        if (examPaperCurrentPaperId && examPapersCache.some(p => p.id === examPaperCurrentPaperId)) {
+          loadExamPaperQuestions(examPaperCurrentPaperId);
+        } else {
+          examPaperCurrentPaperId = null;
+          document.getElementById('examPaperQuestionPicker').innerHTML = '';
+          document.getElementById('examPaperQuestionList').innerHTML = '<p style="color: var(--text-muted);">' + (examPapersCache.length ? 'Select a paper above and click Manage Questions to edit its questions.' : 'Create a paper above to manage questions.') + '</p>';
+          document.getElementById('examPaperQuestionMeta').textContent = '';
+        }
       } catch (e) {
         examShowMsg('examPapersMsg', 'error', e.message);
         list.innerHTML = '';
@@ -4939,7 +4945,8 @@
     function renderExamPapers(sel) {
       const list = document.getElementById('examPapersList');
       if (!examPapersCache.length) {
-        list.innerHTML = '<p style="color: var(--text-muted);">No ' + examEsc(sel.part) + ' paper for ' + examEsc(examNameForCode(sel.exam)) + ' yet.</p>';
+        list.innerHTML = '<p style="color: var(--text-muted);">No ' + examEsc(sel.part) + ' paper for ' + examEsc(examNameForCode(sel.exam)) + ' yet.</p>' +
+          '<div style="margin-top: 0.75rem;"><button class="btn btn-primary" onclick="openExamPaperModal(null)"><i class="fa-solid fa-plus"></i> Create Paper</button></div>';
         return;
       }
       list.innerHTML = examPapersCache.map(p => {
@@ -4975,7 +4982,7 @@
       } else {
         title.innerHTML = '<i class="fa-solid fa-plus"></i> Create Paper';
         document.getElementById('examPaperTitleInput').value = '';
-        document.getElementById('examPaperTimeLimit').value = '';
+        document.getElementById('examPaperTimeLimit').value = '15';
         document.getElementById('examPaperInstructions').value = '';
         document.getElementById('examPaperIsActive').checked = true;
       }
@@ -5065,8 +5072,8 @@
         examPaperQuestionCache = result.questions || [];
         const p = result.paper;
         examPaperQuestionPart = p ? p.part : null;
-        document.getElementById('examPaperQuestionMeta').textContent = (p ? (p.title || ('Paper #' + paperId)) : ('Paper #' + paperId)) + (p ? ' • ' + examPaperQuestionCache.length + ' questions' : '');
         const isMcq = p && p.part === 'mcq';
+        document.getElementById('examPaperQuestionMeta').textContent = (p ? (p.title || ('Paper #' + paperId)) : ('Paper #' + paperId)) + ' • ' + (examPaperQuestionPart === 'mcq' ? 'MCQ' : 'Written') + ' • ' + examPaperQuestionCache.length + ' questions';
         picker.innerHTML = '<button class="btn btn-primary" onclick="openExamQuestionModal(null, ' + paperId + ', ' + isMcq + ')"><i class="fa-solid fa-plus"></i> ' + (isMcq ? 'Add MCQ Question' : 'Add Written Question') + '</button>';
         renderExamPaperQuestions();
       } catch (e) {
@@ -5078,7 +5085,7 @@
     function renderExamPaperQuestions() {
       const list = document.getElementById('examPaperQuestionList');
       if (!examPaperQuestionCache.length) {
-        list.innerHTML = '<p style="color: var(--text-muted);">No questions on this paper yet.</p>';
+        list.innerHTML = '<p style="color: var(--text-muted);">No questions yet. Add the first question.</p>';
         return;
       }
       list.innerHTML = examPaperQuestionCache.map((q, i) => {
@@ -5090,10 +5097,12 @@
               String.fromCharCode(65 + oi) + '. ' + examEsc(o) + (isCorrect ? ' <i class="fa-solid fa-check"></i> correct' : '') + '</div>';
           }).join('') + '</div>';
         }
+        const qtext = q.question_text || '';
+        const qLabel = (examPaperQuestionPart === 'written' && qtext.length > 80) ? examEsc(qtext.slice(0, 80)) + '&hellip;' : examEsc(qtext);
         return '<div class="q-card">' +
           '<div class="q-card-head">' +
             '<span class="q-num">' + (i + 1) + '</span> ' +
-            '<span style="flex: 1;">' + examEsc(q.question_text) + '</span> ' +
+            '<span style="flex: 1;">' + qLabel + '</span> ' +
             '<span style="font-size: 0.72rem; color: var(--text-muted);">' + (examPaperQuestionPart === 'mcq' ? 'MCQ' : 'Written') + '</span> ' +
             '<span class="q-card-actions">' +
               '<button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="openExamQuestionModal(' + q.id + ', null, ' + (q.options && q.options.length ? 'true' : 'false') + ')"><i class="fa-solid fa-pen"></i> Edit</button> ' +
@@ -5125,10 +5134,12 @@
       } else {
         title.innerHTML = '<i class="fa-solid fa-plus"></i> Add Question';
         document.getElementById('examQuestionText').value = '';
-        document.getElementById('examQuestionOrderIndex').value = '';
+        document.getElementById('examQuestionOrderIndex').value = examNextOrderIndex();
         optsSection.style.display = isMcq ? 'block' : 'none';
         optsList.innerHTML = '';
         if (isMcq) {
+          addExamQuestionOptionRow();
+          addExamQuestionOptionRow();
           addExamQuestionOptionRow();
           addExamQuestionOptionRow();
         }
@@ -5136,8 +5147,15 @@
       document.getElementById('examQuestionModal').style.display = 'flex';
     }
 
+    function examNextOrderIndex() {
+      let max = -1;
+      examPaperQuestionCache.forEach(q => { if (q.order_index != null && q.order_index > max) max = q.order_index; });
+      return max + 1;
+    }
+
     function addExamQuestionOptionRow(value, correctIndex, defaultIndex) {
       const list = document.getElementById('examQuestionOptionsList');
+      if (defaultIndex == null && list.children.length >= 6) { alert('A maximum of six options is allowed.'); return; }
       const i = (defaultIndex != null) ? defaultIndex : list.children.length;
       const row = document.createElement('div');
       row.className = 'q-option-row';
@@ -5170,11 +5188,19 @@
       const isMcq = document.getElementById('examQuestionOptionsSection').style.display !== 'none';
       let options = null, correctOption = null;
       if (isMcq) {
-        options = Array.from(document.querySelectorAll('#examQuestionOptionsList .q-opt-input')).map(inp => inp.value.trim()).filter(s => s !== '');
-        if (options.length < 2) { alert('At least two options are required for an MCQ question.'); return; }
         const checked = document.querySelector('#examQuestionOptionsList .q-opt-correct:checked');
         if (!checked) { alert('Select the correct option.'); return; }
-        correctOption = Array.from(checked.parentElement.parentElement.querySelectorAll('.q-option-row')).indexOf(checked.parentElement);
+        const checkedRow = checked.closest('.q-option-row');
+        options = [];
+        correctOption = -1;
+        document.querySelectorAll('#examQuestionOptionsList .q-option-row').forEach(row => {
+          const val = row.querySelector('.q-opt-input').value.trim();
+          if (val === '') return;
+          options.push(val);
+          if (row === checkedRow) correctOption = options.length - 1;
+        });
+        if (options.length < 2) { alert('At least two options are required for an MCQ question.'); return; }
+        if (correctOption < 0) { alert('The option marked as correct must not be blank.'); return; }
       }
       const body = { question_text: text };
       if (editId) {
@@ -5206,7 +5232,7 @@
         }
         closeExamQuestionModal();
         examShowMsg('examPaperQuestionsMsg', 'success', result.message);
-        loadExamPaperQuestions(paperId || examPaperCurrentPaperId);
+        loadExamPapers();
       } catch (e) {
         examShowMsg('examPaperQuestionsMsg', 'error', e.message);
       }
@@ -5222,7 +5248,7 @@
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Failed to delete question');
         examShowMsg('examPaperQuestionsMsg', 'success', result.message);
-        loadExamPaperQuestions(examPaperCurrentPaperId);
+        loadExamPapers();
       } catch (e) {
         examShowMsg('examPaperQuestionsMsg', 'error', e.message);
       }
