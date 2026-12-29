@@ -561,6 +561,196 @@
       border-radius: 8px;
     }
 
+    /* === Exam cards & results === */
+    .exam-card {
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius, 10px);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .exam-card:last-child { margin-bottom: 0; }
+    .exam-card h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .exam-card .exam-card-desc {
+      color: var(--text-2);
+      font-size: 0.82rem;
+      margin: 0 0 0.75rem;
+      line-height: 1.45;
+    }
+    .exam-card .exam-card-note {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 0.75rem 0;
+      line-height: 1.4;
+    }
+    .exam-card .exam-card-note i { margin-right: 0.3rem; }
+    .exam-status-badge {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+    .exam-status-badge.pending        { background: rgba(212,166,74,0.15); color: #92701e; }
+    .exam-status-badge.approved       { background: rgba(16,185,129,0.15);  color: #065f46; }
+    .exam-status-badge.rejected       { background: rgba(220,38,38,0.10);   color: #991b1b; }
+    .exam-status-badge.completed      { background: rgba(59,130,246,0.12);  color: #1e40af; }
+    .exam-status-badge.submitted      { background: rgba(107,114,128,0.15); color: #374151; }
+    .exam-status-badge.graded         { background: rgba(16,185,129,0.15);  color: #065f46; }
+    .exam-status-badge.in_progress    { background: rgba(59,130,246,0.12);  color: #1e40af; }
+    .exam-status-badge.auto_submitted { background: rgba(249,115,22,0.12);  color: #9a3412; }
+    .exam-msg-box {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      margin: 0.6rem 0;
+    }
+    .exam-msg-box.rejected {
+      background: rgba(220,38,38,0.06);
+      border: 1px solid rgba(220,38,38,0.25);
+      color: #991b1b;
+    }
+    .exam-msg-box.approved {
+      background: rgba(59,130,246,0.07);
+      border: 1px solid rgba(59,130,246,0.25);
+      color: #1e40af;
+    }
+    .exam-parts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+    .exam-part-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.2s ease;
+      font-family: 'Open Sans', sans-serif;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    .exam-part-btn:hover:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--af-blue);
+      color: var(--af-blue);
+    }
+    .exam-part-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--well);
+      color: var(--muted);
+    }
+    .exam-disclaimer {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 1rem;
+      padding: 0.5rem 0.75rem;
+      background: rgba(212,166,74,0.08);
+      border: 1px solid rgba(212,166,74,0.2);
+      border-radius: 6px;
+      line-height: 1.4;
+    }
+    .exam-disclaimer i { margin-right: 0.3rem; }
+    .exam-results-group {
+      margin-bottom: 1.25rem;
+    }
+    .exam-results-group:last-child { margin-bottom: 0; }
+    .exam-results-group h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      color: var(--text);
+    }
+    .exam-result-row {
+      padding: 0.7rem 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      font-size: 0.82rem;
+    }
+    .exam-result-row:last-child { margin-bottom: 0; }
+    .exam-result-row .exam-result-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+    .exam-result-row .exam-result-meta {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-left: 0.35rem;
+    }
+    .exam-result-row .exam-result-review {
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--text-2);
+    }
+    .exam-result-row .exam-auto-reason {
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+      color: var(--orange);
+      font-style: italic;
+    }
+    .exam-result-row .exam-auto-reason i { margin-right: 0.25rem; }
+    .exam-no-attempts {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-style: italic;
+      padding: 0.5rem 0;
+    }
+    .exam-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .exam-card-head h4 { margin-bottom: 0; }
+    .exam-results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+    .exam-results-head h4 { margin-bottom: 0; }
+    .exam-results-group .exam-card-note i { margin-right: 0.3rem; }
+    .exam-results-group .exam-result-meta {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    .exam-results-group .exam-result-meta i { margin-right: 0.25rem; }
+    .exam-result-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.3rem;
+    }
+    @media (max-width: 768px) {
+      .exam-card { padding: 0.9rem 1rem; }
+      .exam-parts { gap: 0.4rem; }
+      .exam-part-btn { padding: 0.4rem 0.7rem; font-size: 0.75rem; }
+      .exam-result-row { padding: 0.6rem 0.7rem; }
+    }
+
     /* === Admin panel link card === */
     .admin-card p { color: var(--muted); font-size: 0.85rem; margin: 0.6rem 0 1rem; }
 
@@ -748,6 +938,8 @@
           <button class="cv-dash-tab" data-tab="password" onclick="showTab('password')"><i class="fas fa-key"></i> Change Password</button>
           <button class="cv-dash-tab" data-tab="attendance" onclick="showTab('attendance')"><i class="fas fa-clipboard-list"></i> Attendance Record</button>
           <button class="cv-dash-tab" data-tab="skills" onclick="showTab('skills')"><i class="fas fa-crosshairs"></i> Skills &amp; Readiness</button>
+          <button class="cv-dash-tab" data-tab="exams" onclick="showTab('exams')"><i class="fas fa-clipboard-check"></i> Exams</button>
+          <button class="cv-dash-tab" data-tab="exam-results" onclick="showTab('exam-results')"><i class="fas fa-award"></i> Exam Results</button>
           <div class="sidebar-divider cv-dash-admin-only" aria-hidden="true"></div>
           <a href="admin.html" class="cv-dash-tab cv-dash-admin-only" id="tabAdminPanel"><i class="fas fa-gavel"></i> Admin Panel</a>
           <button class="cv-dash-tab cv-dash-admin-only" data-tab="manage-cadets" id="tabManageCadets" onclick="showTab('manage-cadets')"><i class="fas fa-cog"></i> Manage Cadets</button>
@@ -866,6 +1058,27 @@
           </div>
         </div>
 
+        <!-- Exams panel -->
+        <div class="cv-dash-panel" id="panel-exams">
+          <div class="console-section">
+            <h3><i class="fas fa-clipboard-check"></i> Exams</h3>
+            <div id="examCardsContainer">
+              <p class="att-empty">Loading your exam status...</p>
+            </div>
+            <p class="exam-disclaimer"><i class="fas fa-info-circle"></i> Online exams auto-submit if you switch tabs, exit fullscreen, or attempt screenshots.</p>
+          </div>
+        </div>
+
+        <!-- Exam Results panel -->
+        <div class="cv-dash-panel" id="panel-exam-results">
+          <div class="console-section">
+            <h3><i class="fas fa-award"></i> Exam Results</h3>
+            <div id="examResultsContainer">
+              <p class="att-empty">Loading your exam results...</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Admin Panel panel (external link) -->
         <div class="cv-dash-panel" id="panel-admin-panel">
           <div class="console-section admin-card">
@@ -940,6 +1153,9 @@
       document.querySelectorAll('.cv-dash-panel').forEach(function(p) {
         p.classList.toggle('active', p.id === 'panel-' + name);
       });
+      if (name === 'exams' || name === 'exam-results') {
+        loadExamData();
+      }
     }
 
     function setAdminTabsVisible(visible) {
@@ -1245,8 +1461,246 @@
       }
     }
 
+    // ── Exams ──────────────────────────────────────────────
+    const EXAM_CATALOG = [
+      { code: 'drill', name: 'Drill Exam', parts: [] },
+      { code: 'first_aid_service', name: 'First Aid &amp; Service', parts: ['mcq', 'written'] },
+      { code: 'fieldcraft_navigation', name: 'Fieldcraft &amp; Navigation', parts: ['mcq', 'written'] }
+    ];
+    let examData = { catalog: [], requests: [], attempts: [] };
+
+    function examEsc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function examFmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function examBadgeClass(status) {
+      const map = {
+        pending: 'pending',
+        approved: 'approved',
+        rejected: 'rejected',
+        in_progress: 'in_progress',
+        submitted: 'submitted',
+        graded: 'graded',
+        auto_submitted: 'auto_submitted',
+        completed: 'completed'
+      };
+      return 'exam-status-badge ' + (map[status] || 'pending');
+    }
+
+    async function loadExamData() {
+      try {
+        const res = await fetch(API_URL + '/api/exams/my', { headers: authHeaders() });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load exam data');
+        examData = {
+          catalog: data.catalog || [],
+          requests: data.requests || [],
+          attempts: data.attempts || []
+        };
+        renderExamCards();
+        renderExamResults();
+      } catch (e) {
+        document.getElementById('examCardsContainer').innerHTML =
+          '<p class="cadet-mgmt-error">' + examEsc(e.message || 'Failed to load exam data') + '</p>';
+        document.getElementById('examResultsContainer').innerHTML =
+          '<p class="cadet-mgmt-error">Failed to load exam results.</p>';
+      }
+    }
+
+    function latestRequestFor(examCode) {
+      const matches = examData.requests.filter(function(r) { return r.exam_code === examCode; });
+      if (matches.length === 0) return null;
+      return matches.sort(function(a, b) {
+        return new Date(b.created_at || b.requested_at || 0) - new Date(a.created_at || a.requested_at || 0);
+      })[0];
+    }
+
+    function latestAttemptFor(requestId, part) {
+      if (!requestId) return null;
+      const matches = examData.attempts.filter(function(a) {
+        return a.request_id === requestId && a.part === part;
+      });
+      if (matches.length === 0) return null;
+      return matches.sort(function(a, b) {
+        return new Date(b.started_at || b.created_at || 0) - new Date(a.started_at || a.created_at || 0);
+      })[0];
+    }
+
+    function renderExamCards() {
+      const container = document.getElementById('examCardsContainer');
+      if (!container) return;
+      const catalog = examData.catalog.length ? examData.catalog : EXAM_CATALOG;
+      let html = '';
+      for (let i = 0; i < catalog.length; i++) {
+        const exam = catalog[i];
+        const req = latestRequestFor(exam.code);
+        const isApproved = req && (req.status === 'approved' || req.status === 'completed');
+        const isPending = req && req.status === 'pending';
+        const isRejected = req && req.status === 'rejected';
+        const isDrill = exam.parts.length === 0;
+
+        let body = '';
+        if (!req) {
+          body += '<p class="exam-card-desc">Request and take the ' + exam.name + ' examination.</p>';
+          body += '<button class="btn btn-primary exam-action-btn" data-exam-code="' + exam.code + '" onclick="requestExam(\'' + exam.code + '\', this)"><i class="fas fa-paper-plane"></i> Request Exam</button>';
+        } else if (isPending) {
+          body += '<p class="exam-card-desc">Request pending — Admin will review your request.</p>';
+          if (req.requested_at) body += '<p class="exam-card-note"><i class="fas fa-clock"></i> Requested on ' + examFmtDate(req.requested_at) + '</p>';
+        } else if (isRejected) {
+          if (req.admin_message) {
+            body += '<div class="exam-msg-box rejected"><i class="fas fa-exclamation-circle"></i> ' + examEsc(req.admin_message) + '</div>';
+          } else {
+            body += '<div class="exam-msg-box rejected"><i class="fas fa-exclamation-circle"></i> Request rejected.</div>';
+          }
+          if (req.decided_at) body += '<p class="exam-card-note"><i class="fas fa-clock"></i> Decided on ' + examFmtDate(req.decided_at) + '</p>';
+          body += '<button class="btn btn-primary exam-action-btn" data-exam-code="' + exam.code + '" onclick="requestExam(\'' + exam.code + '\', this)"><i class="fas fa-undo"></i> Request Again</button>';
+        } else if (isApproved) {
+          if (req.admin_message) {
+            body += '<div class="exam-msg-box approved"><i class="fas fa-check-circle"></i> ' + examEsc(req.admin_message) + '</div>';
+          } else {
+            body += '<div class="exam-msg-box approved"><i class="fas fa-check-circle"></i> Request approved.</div>';
+          }
+          if (req.decided_at) body += '<p class="exam-card-note"><i class="fas fa-check"></i> Approved on ' + examFmtDate(req.decided_at) + '</p>';
+          if (isDrill) {
+            body += '<p class="exam-card-note"><i class="fas fa-info-circle"></i> Attend as instructed by Flight In-charge. See Exam Results for updates.</p>';
+          } else {
+            body += '<div class="exam-parts">';
+            for (let p = 0; p < exam.parts.length; p++) {
+              const part = exam.parts[p];
+              const att = latestAttemptFor(req.id, part);
+              const partLabel = part === 'mcq' ? 'MCQ' : 'Written';
+              if (!att) {
+                body += '<button class="btn btn-primary exam-part-btn" onclick="window.location.href=\'exam-site.html?request_id=' + examEsc(req.id) + '&part=' + part + '\'"><i class="fas fa-external-link-alt"></i> Go to Exam Site — ' + partLabel + '</button>';
+              } else if (att.status === 'in_progress') {
+                body += '<button class="btn btn-primary exam-part-btn" onclick="window.location.href=\'exam-site.html?request_id=' + examEsc(req.id) + '&part=' + part + '\'"><i class="fas fa-rotate-left"></i> Resume ' + partLabel + ' Exam</button>';
+              } else {
+                body += '<button class="btn exam-part-btn" disabled>Submitted</button>';
+              }
+            }
+            body += '</div>';
+          }
+        } else {
+          body += '<p class="exam-card-note"><i class="fas fa-info-circle"></i> Status: ' + examEsc(req.status) + '</p>';
+        }
+
+        html += '<div class="exam-card cv-dash-card">' +
+          '<div class="exam-card-head"><h4>' + exam.name + '</h4>' +
+          (req ? '<span class="' + examBadgeClass(req.status === 'completed' ? 'completed' : req.status) + '">' + examEsc(req.status === 'completed' ? 'completed' : req.status) + '</span>' : '') +
+          '</div>' +
+          body +
+          '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    async function requestExam(examCode, btn) {
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...'; }
+      try {
+        const res = await fetch(API_URL + '/api/exams/requests', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ exam_code: examCode })
+        });
+        const data = await res.json().catch(function() { return {}; });
+        if (res.status === 409) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Request Exam';
+          }
+          const card = btn ? btn.closest('.exam-card') : null;
+          if (card) {
+            let errDiv = card.querySelector('.exam-req-error');
+            if (!errDiv) {
+              errDiv = document.createElement('div');
+              errDiv.className = 'exam-req-error cadet-mgmt-error';
+              card.appendChild(errDiv);
+            }
+            errDiv.textContent = data.error || 'Request conflict.';
+          }
+          return;
+        }
+        if (!res.ok) throw new Error(data.error || 'Failed to submit request');
+        await loadExamData();
+      } catch (e) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-paper-plane"></i> Request Exam';
+        }
+        console.error('requestExam failed', e);
+      }
+    }
+
+    function renderExamResults() {
+      const container = document.getElementById('examResultsContainer');
+      if (!container) return;
+
+      if (examData.requests.length === 0) {
+        container.innerHTML = '<p class="cadet-mgmt-empty">You have not requested any exams yet.</p>';
+        return;
+      }
+
+      const catalog = examData.catalog.length ? examData.catalog : EXAM_CATALOG;
+      let html = '';
+      for (let i = 0; i < catalog.length; i++) {
+        const exam = catalog[i];
+        const req = latestRequestFor(exam.code);
+        if (!req) continue;
+        const examAttempts = examData.attempts.filter(function(a) { return a.exam_code === exam.code; });
+
+        html += '<div class="exam-results-group cv-dash-card">';
+        html += '<div class="exam-results-head"><h4>' + exam.name + '</h4><span class="' + examBadgeClass(req.status === 'completed' ? 'completed' : req.status) + '">' + examEsc(req.status === 'completed' ? 'completed' : req.status) + '</span></div>';
+        html += '<div class="exam-result-meta">';
+        if (req.requested_at) html += '<span><i class="fas fa-calendar-plus"></i> Requested: ' + examFmtDate(req.requested_at) + '</span>';
+        if (req.decided_at) html += '<span><i class="fas fa-calendar-check"></i> Decided: ' + examFmtDate(req.decided_at) + '</span>';
+        html += '</div>';
+        if (req.admin_message) html += '<div class="exam-msg-box ' + (req.status === 'rejected' ? 'rejected' : 'approved') + '"><i class="fas fa-comment"></i> ' + examEsc(req.admin_message) + '</div>';
+
+        if (examAttempts.length === 0) {
+          html += '<p class="exam-no-attempts">No attempts yet.</p>';
+        } else {
+          const hasMcq = examAttempts.some(function(a) { return a.part === 'mcq'; });
+          const hasWritten = examAttempts.some(function(a) { return a.part === 'written'; });
+          if (hasMcq) {
+            const mcq = examAttempts.filter(function(a) { return a.part === 'mcq'; }).sort(function(a, b) {
+              return new Date(b.submitted_at || b.started_at || 0) - new Date(a.submitted_at || a.started_at || 0);
+            })[0];
+            html += '<div class="exam-result-row">';
+            html += '<div class="exam-result-head"><span class="exam-result-title">MCQ</span>';
+            if (mcq.mcq_score != null) html += '<span class="exam-result-meta">Score: ' + examEsc(String(mcq.mcq_score)) + ' / ' + examEsc(String(mcq.mcq_total)) + '</span>';
+            html += '<span class="' + examBadgeClass(mcq.status) + '">' + examEsc(mcq.status) + '</span></div>';
+            if (mcq.submitted_at) html += '<div class="exam-result-meta">Submitted ' + examFmtDate(mcq.submitted_at) + '</div>';
+            if (mcq.auto_submit_reason) html += '<div class="exam-auto-reason"><i class="fas fa-triangle-exclamation"></i> ' + examEsc(mcq.auto_submit_reason) + '</div>';
+            if (mcq.admin_review) html += '<div class="exam-result-review">' + examEsc(mcq.admin_review) + '</div>';
+            html += '</div>';
+          }
+          if (hasWritten) {
+            const wr = examAttempts.filter(function(a) { return a.part === 'written'; }).sort(function(a, b) {
+              return new Date(b.submitted_at || b.started_at || 0) - new Date(a.submitted_at || a.started_at || 0);
+            })[0];
+            html += '<div class="exam-result-row">';
+            html += '<div class="exam-result-head"><span class="exam-result-title">Written</span><span class="exam-result-meta">Status: ' + examEsc(wr.status) + '</span><span class="' + examBadgeClass(wr.status) + '">' + examEsc(wr.status) + '</span></div>';
+            if (wr.submitted_at) html += '<div class="exam-result-meta">Submitted ' + examFmtDate(wr.submitted_at) + '</div>';
+            if (wr.auto_submit_reason) html += '<div class="exam-auto-reason"><i class="fas fa-triangle-exclamation"></i> ' + examEsc(wr.auto_submit_reason) + '</div>';
+            if (wr.admin_review) html += '<div class="exam-result-review">' + examEsc(wr.admin_review) + '</div>';
+            else if (wr.status === 'submitted') html += '<div class="exam-result-review">Pending admin review</div>';
+            html += '</div>';
+          }
+        }
+        html += '</div>';
+      }
+      container.innerHTML = html;
+    }
+
     loadProfile();
     loadProfileSkills();
+    loadExamData();
 
     // Search cadets in profile
     document.getElementById('searchCadetsProfile')?.addEventListener('input', function(e) {

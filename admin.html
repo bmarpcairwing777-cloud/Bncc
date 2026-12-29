@@ -1505,6 +1505,71 @@
     @media (max-width: 480px) {
       .skills-radar-panel { padding: 0.5rem 0.25rem; }
     }
+
+    /* === EXAMS (Phase 2) === */
+    .exam-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+    .exam-chip {
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border, #dbe2ea);
+      background: var(--card-bg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .exam-chip.active {
+      background: var(--aviation-orange, #f97316);
+      border-color: var(--aviation-orange, #f97316);
+      color: #fff;
+    }
+    .status-in-progress { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
+    .status-graded { background: rgba(34, 197, 94, 0.12); color: #16a34a; }
+    .active-pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      background: rgba(34, 197, 94, 0.14);
+      color: #15803d;
+    }
+    .practical-note {
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(249, 115, 22, 0.1);
+      color: #9a3412;
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      margin: 0.75rem 0;
+    }
+    .paper-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border, #dbe2ea); }
+    .paper-row:last-child { border-bottom: none; }
+    .paper-row-meta { flex: 1 1 20rem; min-width: 14rem; }
+    .paper-row-title { font-weight: 700; font-size: 0.9rem; color: var(--text, #1f2937); }
+    .paper-row-sub { color: var(--text-muted); font-size: 0.78rem; margin-top: 0.15rem; }
+    .paper-row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .paper-row-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+    .q-card { border: 1px solid var(--border, #dbe2ea); border-radius: 10px; padding: 0.9rem; margin-bottom: 0.75rem; background: var(--card-bg); }
+    .q-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .q-num { font-weight: 800; color: var(--sky-accent, #0ea5e9); }
+    .q-option-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0; }
+    .q-option-row input[type="radio"] { accent-color: var(--aviation-orange, #f97316); }
+    .q-opt-input { flex: 1; padding: 0.45rem 0.6rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; font-family: inherit; }
+    .q-opt-input[readonly] { background: #f1f5f9; }
+    .q-opt-correct { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: #16a34a; white-space: nowrap; }
+    .q-card-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+    .q-card-actions .btn { padding: 0.35rem 0.7rem; font-size: 0.75rem; }
+    .attempt-q-block { border: 1px solid var(--border, #dbe2ea); border-radius: 10px; padding: 0.85rem; margin-bottom: 0.65rem; background: var(--card-bg); }
+    .attempt-q-head { font-weight: 700; font-size: 0.88rem; margin-bottom: 0.45rem; }
+    .attempt-opt { font-size: 0.83rem; margin: 0.12rem 0; }
+    .attempt-opt.sel { font-weight: 800; }
+    .attempt-opt.correct { color: #16a34a; font-weight: 700; }
+    .attempt-opt.wrong { color: #dc2626; text-decoration: line-through; }
+    .attempt-answer-read { font-size: 0.85rem; white-space: pre-wrap; background: #f8fafc; border: 1px solid var(--border, #dbe2ea); border-radius: 8px; padding: 0.6rem; }
   </style>
 </head>
 <body>
@@ -1538,6 +1603,14 @@
         <a class="nav-item" data-view="skills" onclick="switchView('skills', this)">
           <i class="fa-solid fa-bullseye"></i>
           Cadet Skills
+        </a>
+        <a class="nav-item" data-view="exams-management" onclick="switchView('exams-management', this)">
+          <i class="fa-solid fa-clipboard-check"></i>
+          Exams Management
+        </a>
+        <a class="nav-item" data-view="exam-papers" onclick="switchView('exam-papers', this)">
+          <i class="fa-solid fa-file-pen"></i>
+          Exam Papers
         </a>
         <a class="nav-item" data-view="attendance" onclick="switchView('attendance', this)">
           <i class="fa-solid fa-calendar-check"></i>
@@ -1860,6 +1933,84 @@
           </div>
         </div>
 
+        <!-- ===== VIEW: EXAMS MANAGEMENT ===== -->
+        <div class="view" data-view="exams-management" id="view-exams-management">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-clipboard-check"></i> Exams Management</h1>
+            <p>Approve or reject exam requests, and review submitted attempts</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-inbox"></i> Exam Requests</h2>
+              <button class="btn btn-outline" onclick="loadExamsManagement()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+              <div class="exam-chips" id="examRequestChips">
+                <button class="exam-chip active" data-filter="all" onclick="setExamRequestFilter('all', this)">All</button>
+                <button class="exam-chip" data-filter="pending" onclick="setExamRequestFilter('pending', this)">Pending</button>
+                <button class="exam-chip" data-filter="approved" onclick="setExamRequestFilter('approved', this)">Approved</button>
+                <button class="exam-chip" data-filter="rejected" onclick="setExamRequestFilter('rejected', this)">Rejected</button>
+              </div>
+              <p id="examRequestsMsg" class="msg"></p>
+              <div id="examRequestsList" style="margin-top: 0.75rem;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-list-check"></i> Attempts &amp; Results</h2>
+              <button class="btn btn-outline" onclick="loadExamAttempts()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+              <p id="examAttemptsMsg" class="msg"></p>
+              <div id="examAttemptsList" style="margin-top: 0.75rem;"></div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: EXAM PAPERS ===== -->
+        <div class="view" data-view="exam-papers" id="view-exam-papers">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-file-pen"></i> Exam Papers</h1>
+            <p>Create, edit, and manage exam papers and their questions</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-filter"></i> Select Exam &amp; Part</h2>
+            </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Exam</label>
+                  <select id="examPaperExamSelect" onchange="onExamPaperExamChange()">
+                    <option value="first_aid_service">First Aid &amp; Service</option>
+                    <option value="fieldcraft_navigation">Fieldcraft &amp; Navigation</option>
+                    <option value="drill">Drill Exam</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Part</label>
+                  <select id="examPaperPartSelect" onchange="onExamPaperPartChange()">
+                    <option value="mcq">MCQ</option>
+                    <option value="written">Written</option>
+                  </select>
+                </div>
+              </div>
+              <div id="examPaperPracticalNote" class="practical-note" style="display:none;">
+                <i class="fa-solid fa-circle-info"></i> Drill Exam is practical-only and has no online paper. Select a different exam to manage papers.
+              </div>
+              <p id="examPapersMsg" class="msg"></p>
+              <div id="examPapersList" style="margin-top: 0.75rem;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-list-ol"></i> Question Manager</h2>
+              <span id="examPaperQuestionMeta" style="color: var(--text-muted); font-size: 0.82rem;"></span>
+            </div>
+            <p id="examPaperQuestionsMsg" class="msg"></p>
+            <div id="examPaperQuestionPicker" style="margin-bottom: 0.75rem;"></div>
+            <div id="examPaperQuestionList"></div>
+          </div>
+        </div>
+
         <!-- ===== VIEW: ATTENDANCE ===== -->
         <div class="view" data-view="attendance" id="view-attendance">
           <div class="view-header">
@@ -2048,6 +2199,135 @@
               </div>
               <div id="regDetailsBody" class="modal-body"></div>
               <div id="regDetailsFooter" class="reg-action-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Approve Modal -->
+        <div id="examApproveModal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeExamApproveModal();">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3><i class="fa-solid fa-check"></i> Approve Exam Request</h3>
+              <button class="modal-close" onclick="closeExamApproveModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <div id="examApproveMeta" style="margin-bottom: 0.75rem;"></div>
+              <div class="form-group">
+                <label>Schedule / Instructions for Cadet <span style="color: var(--aviation-orange);">*</span></label>
+                <textarea id="examApproveMessage" rows="4" placeholder="Exam schedule: date, time, venue, and any instructions for the cadet"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="submitExamApprove()"><i class="fa-solid fa-check"></i> Approve</button>
+                <button class="btn btn-outline" onclick="closeExamApproveModal()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Reject Modal -->
+        <div id="examRejectModal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeExamRejectModal();">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3><i class="fa-solid fa-xmark"></i> Reject Exam Request</h3>
+              <button class="modal-close" onclick="closeExamRejectModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <div id="examRejectMeta" style="margin-bottom: 0.75rem;"></div>
+              <div class="form-group">
+                <label>Reason for Rejection <span style="color: var(--aviation-orange);">*</span></label>
+                <textarea id="examRejectMessage" rows="4" placeholder="Reason the cadet will see"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-danger" onclick="submitExamReject()"><i class="fa-solid fa-xmark"></i> Reject</button>
+                <button class="btn btn-outline" onclick="closeExamRejectModal()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Attempt Review Modal -->
+        <div id="examAttemptModal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeExamAttemptModal();">
+          <div class="modal-box" style="max-width: 720px;">
+            <div class="modal-header">
+              <h3><i class="fa-solid fa-list-check"></i> Review Exam Attempt</h3>
+              <button class="modal-close" onclick="closeExamAttemptModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <div id="examAttemptMeta" style="margin-bottom: 0.75rem;"></div>
+              <div id="examAttemptQuestions" style="max-height: 45vh; overflow-y: auto; margin-bottom: 0.75rem;"></div>
+              <div class="form-group">
+                <label>Admin Review / Feedback</label>
+                <textarea id="examAttemptReview" rows="4" placeholder="Overall assessment, remarks on written answers, and final decision"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="saveExamAttemptReview()"><i class="fa-solid fa-floppy-disk"></i> Save Review</button>
+                <button class="btn btn-outline" onclick="closeExamAttemptModal()">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Question Editor Modal -->
+        <div id="examQuestionModal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeExamQuestionModal();">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 id="examQuestionModalTitle"><i class="fa-solid fa-plus"></i> Add Question</h3>
+              <button class="modal-close" onclick="closeExamQuestionModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <input type="hidden" id="examQuestionPaperId">
+              <input type="hidden" id="examQuestionEditId">
+              <div class="form-group">
+                <label>Question Text</label>
+                <textarea id="examQuestionText" rows="3" placeholder="Question"></textarea>
+              </div>
+              <div id="examQuestionOptionsSection" style="margin-top: 0.75rem;">
+                <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Options <span style="color: var(--text-muted); font-weight: normal;">(select the correct one)</span></label>
+                <div id="examQuestionOptionsList"></div>
+                <button type="button" class="btn btn-outline" style="margin-top: 0.5rem; padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="addExamQuestionOptionRow()"><i class="fa-solid fa-plus"></i> Add Option</button>
+              </div>
+              <div class="form-group" style="margin-top: 0.75rem;">
+                <label>Order Index <span style="color: var(--text-muted); font-weight: normal;">(optional — leave blank to append)</span></label>
+                <input type="number" id="examQuestionOrderIndex" min="0" placeholder="e.g. 3">
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="saveExamQuestion()"><i class="fa-solid fa-floppy-disk"></i> Save Question</button>
+                <button class="btn btn-outline" onclick="closeExamQuestionModal()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Paper Modal (Create / Edit) -->
+        <div id="examPaperModal" class="modal-overlay" style="display:none;" onclick="if (event.target === this) closeExamPaperModal();">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 id="examPaperModalTitle"><i class="fa-solid fa-plus"></i> Create Paper</h3>
+              <button class="modal-close" onclick="closeExamPaperModal()">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 1.25rem;">
+              <input type="hidden" id="examPaperEditId">
+              <div class="form-group">
+                <label>Paper Title</label>
+                <input type="text" id="examPaperTitleInput" placeholder="e.g. First Aid &amp; Service - MCQ Paper (Term 2)">
+              </div>
+              <div class="form-group" style="margin-top: 0.75rem;">
+                <label>Time Limit (minutes, 1&ndash;240)</label>
+                <input type="number" id="examPaperTimeLimit" min="1" max="240" placeholder="30">
+              </div>
+              <div class="form-group" style="margin-top: 0.75rem;">
+                <label>Instructions (optional)</label>
+                <textarea id="examPaperInstructions" rows="3" placeholder="Instructions shown to cadets before the exam"></textarea>
+              </div>
+              <div class="form-group" style="margin-top: 0.75rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal;">
+                  <input type="checkbox" id="examPaperIsActive" style="width: auto; height: auto;"> Set as active paper
+                </label>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="saveExamPaper()"><i class="fa-solid fa-floppy-disk"></i> Save Paper</button>
+                <button class="btn btn-outline" onclick="closeExamPaperModal()">Cancel</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2316,7 +2596,7 @@
         const nav = document.querySelector('.nav-item[data-view="' + viewName + '"]');
         if (nav) nav.classList.add('active');
       }
-      const titles = { overview: 'Overview', cadets: 'Manage Cadets', skills: 'Cadet Skills', attendance: 'Attendance', notices: 'Notices', registration: 'Registration Requests', enlistment: 'Enlistment Inquiries', 'password-resets': 'Password Resets' };
+      const titles = { overview: 'Overview', cadets: 'Manage Cadets', skills: 'Cadet Skills', 'exams-management': 'Exams Management', 'exam-papers': 'Exam Papers', attendance: 'Attendance', notices: 'Notices', registration: 'Registration Requests', enlistment: 'Enlistment Inquiries', 'password-resets': 'Password Resets' };
       document.getElementById('topbarTitle').textContent = titles[viewName] || viewName;
 
       // Close mobile sidebar
@@ -2326,6 +2606,8 @@
       if (viewName === 'overview') loadOverviewKPIs();
       if (viewName === 'cadets') loadCadets(document.getElementById('searchCadets').value);
       if (viewName === 'skills') loadCadetSkills();
+      if (viewName === 'exams-management') loadExamsManagement();
+      if (viewName === 'exam-papers') loadExamPapers();
       if (viewName === 'notices') loadNotices();
       if (viewName === 'attendance') { loadFlightDays(); loadSummary(); }
       if (viewName === 'registration') loadCadetRegistrationRequests();
@@ -4286,6 +4568,664 @@
     function cancelCadetSkills() {
       const cur = skillsGetSelected();
       if (cur) showSkillsForCadet(cur);
+    }
+
+    // ============================================================
+    // EXAMS (Management + Papers)
+    // ============================================================
+    const EXAM_CATALOG = [
+      { code: 'drill', name: 'Drill Exam', parts: [] },
+      { code: 'first_aid_service', name: 'First Aid & Service', parts: ['mcq', 'written'] },
+      { code: 'fieldcraft_navigation', name: 'Fieldcraft & Navigation', parts: ['mcq', 'written'] }
+    ];
+
+    function examEsc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function examStatusBadge(status) {
+      return '<span class="status-badge status-' + examEsc(status) + '">' + examEsc(status) + '</span>';
+    }
+
+    function examMsgEl(id) {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      return el;
+    }
+
+    function examShowMsg(id, type, text) {
+      examMsgEl(id).innerHTML = '<div class="' + type + '">' + text + '</div>';
+    }
+
+    function examClearMsg(id) {
+      examMsgEl(id).innerHTML = '';
+    }
+
+    function examNameForCode(code) {
+      const e = EXAM_CATALOG.find(x => x.code === code);
+      return e ? e.name : code;
+    }
+
+    function examFormatDate(v) {
+      if (!v) return '';
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? '' : d.toLocaleString();
+    }
+
+    // ---------- EXAMS MANAGEMENT ----------
+    let examRequestFilter = 'all';
+    let examRequestsCache = [];
+    let examCurrentRequest = null;
+
+    function loadExamsManagement() {
+      loadExamRequests();
+      loadExamAttempts();
+    }
+
+    async function loadExamRequests() {
+      const list = document.getElementById('examRequestsList');
+      examClearMsg('examRequestsMsg');
+      list.innerHTML = '<p style="color: var(--text-muted);">Loading exam requests&hellip;</p>';
+      try {
+        const qs = examRequestFilter === 'all' ? '' : '?status=' + examRequestFilter;
+        const res = await fetch(API_URL + '/api/admin/exams/requests' + qs, { headers: authHeaders() });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to load exam requests');
+        examRequestsCache = result.requests || [];
+        renderExamRequests();
+      } catch (e) {
+        examShowMsg('examRequestsMsg', 'error', e.message);
+        list.innerHTML = '';
+      }
+    }
+
+    function renderExamRequests() {
+      const list = document.getElementById('examRequestsList');
+      const items = examRequestsCache;
+      if (!items.length) {
+        list.innerHTML = '<p style="color: var(--text-muted);">No exam requests' + (examRequestFilter !== 'all' ? ' with status "' + examEsc(examRequestFilter) + '"' : '') + '.</p>';
+        return;
+      }
+      list.innerHTML = items.map(r => {
+        const actions = [];
+        if (r.status === 'pending') {
+          actions.push('<button class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" onclick="openExamApproveModal(' + r.id + ')"><i class="fa-solid fa-check"></i> Approve</button>');
+          actions.push('<button class="btn btn-danger" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" onclick="openExamRejectModal(' + r.id + ')"><i class="fa-solid fa-xmark"></i> Reject</button>');
+        }
+        let adminMsgHtml = '';
+        if (r.admin_message) {
+          adminMsgHtml = '<div style="margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: rgba(66, 89, 144, 0.08); border-radius: var(--radius-sm, 8px); font-size: 0.85rem;"><strong>Admin message:</strong> ' + examEsc(r.admin_message) + '</div>';
+        }
+        let decidedHtml = '';
+        if (r.decided_at || r.decided_by) {
+          decidedHtml = '<div style="margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted);">Decided ' + examEsc(examFormatDate(r.decided_at)) + (r.decided_by ? ' by <strong>' + examEsc(r.decided_by) + '</strong>' : '') + '</div>';
+        }
+        return '<div class="card" style="margin-top: 0.75rem;">' +
+          '<div class="card-header">' +
+            '<h2>' + examEsc(r.cadet_no) + ' &mdash; ' + examNameForCode(r.exam_code) + '</h2>' +
+            examStatusBadge(r.status) +
+          '</div>' +
+          '<div style="font-size: 0.9rem; color: var(--text-muted);">Cadet: <strong style="color: var(--text);">' + examEsc(r.cadet_name || '&mdash;') + '</strong> &middot; Requested: ' + examEsc(examFormatDate(r.requested_at)) + '</div>' +
+          (r.cadet_note ? '<div style="margin-top: 0.5rem; font-size: 0.9rem;"><strong>Cadet note:</strong> ' + examEsc(r.cadet_note) + '</div>' : '') +
+          adminMsgHtml +
+          decidedHtml +
+          (actions.length ? '<div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">' + actions.join('') + '</div>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function setExamRequestFilter(filter, el) {
+      examRequestFilter = filter;
+      const chips = document.querySelectorAll('#examRequestChips .exam-chip');
+      chips.forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      loadExamRequests();
+    }
+
+    function openExamApproveModal(id) {
+      examCurrentRequest = examRequestsCache.find(r => r.id === id) || null;
+      document.getElementById('examApproveMessage').value = '';
+      document.getElementById('examApproveMeta').innerHTML = examCurrentRequest
+        ? '<strong>' + examEsc(examCurrentRequest.cadet_no) + '</strong> &mdash; ' + examNameForCode(examCurrentRequest.exam_code)
+        : '';
+      document.getElementById('examApproveModal').style.display = 'flex';
+    }
+    function closeExamApproveModal() {
+      document.getElementById('examApproveModal').style.display = 'none';
+      examCurrentRequest = null;
+    }
+    async function submitExamApprove() {
+      if (!examCurrentRequest) return;
+      const message = document.getElementById('examApproveMessage').value.trim();
+      if (!message) { alert('Schedule / instructions are required to approve this request.'); return; }
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/requests/' + examCurrentRequest.id + '/approve', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ admin_message: message })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to approve request');
+        closeExamApproveModal();
+        examShowMsg('examRequestsMsg', 'success', result.message);
+        setTimeout(loadExamRequests, 400);
+      } catch (e) {
+        examShowMsg('examRequestsMsg', 'error', e.message);
+      }
+    }
+
+    function openExamRejectModal(id) {
+      examCurrentRequest = examRequestsCache.find(r => r.id === id) || null;
+      document.getElementById('examRejectMessage').value = '';
+      document.getElementById('examRejectMeta').innerHTML = examCurrentRequest
+        ? '<strong>' + examEsc(examCurrentRequest.cadet_no) + '</strong> &mdash; ' + examNameForCode(examCurrentRequest.exam_code)
+        : '';
+      document.getElementById('examRejectModal').style.display = 'flex';
+    }
+    function closeExamRejectModal() {
+      document.getElementById('examRejectModal').style.display = 'none';
+      examCurrentRequest = null;
+    }
+    async function submitExamReject() {
+      if (!examCurrentRequest) return;
+      const message = document.getElementById('examRejectMessage').value.trim();
+      if (!message) { alert('A reason is required to reject this request.'); return; }
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/requests/' + examCurrentRequest.id + '/reject', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ admin_message: message })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to reject request');
+        closeExamRejectModal();
+        examShowMsg('examRequestsMsg', 'success', result.message);
+        setTimeout(loadExamRequests, 400);
+      } catch (e) {
+        examShowMsg('examRequestsMsg', 'error', e.message);
+      }
+    }
+
+    async function loadExamAttempts() {
+      const list = document.getElementById('examAttemptsList');
+      examClearMsg('examAttemptsMsg');
+      list.innerHTML = '<p style="color: var(--text-muted);">Loading attempts&hellip;</p>';
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/attempts', { headers: authHeaders() });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to load exam attempts');
+        const attempts = result.attempts || [];
+        if (!attempts.length) {
+          list.innerHTML = '<p style="color: var(--text-muted);">No exam attempts yet.</p>';
+          return;
+        }
+        list.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Cadet</th><th>Exam</th><th>Part</th><th>Status</th><th>MCQ Score</th><th>Submitted</th><th></th>' +
+          '</tr></thead><tbody>' +
+          attempts.map(a => {
+            const score = (a.part === 'mcq' && a.status !== 'in_progress')
+              ? '<span style="font-weight: 700; color: var(--primary-air, #3b5bdb);">' + examEsc(a.mcq_score != null ? a.mcq_score : '&mdash;') + ' / ' + examEsc(a.mcq_total != null ? a.mcq_total : '&mdash;') + '</span>'
+              : '<span style="color: var(--text-muted);">&mdash;</span>';
+            const reason = a.auto_submit_reason ? '<div style="font-size: 0.75rem; color: var(--aviation-orange, #ff6b35);">Auto: ' + examEsc(a.auto_submit_reason) + '</div>' : '';
+            return '<tr>' +
+              '<td><strong>' + examEsc(a.cadet_no) + '</strong></td>' +
+              '<td>' + examNameForCode(a.exam_code) + '</td>' +
+              '<td>' + examEsc(a.part || '&mdash;') + '</td>' +
+              '<td>' + examStatusBadge(a.status) + (reason ? '<div style="font-size: 0.72rem; color: var(--aviation-orange, #ff6b35); margin-top: 0.25rem;">' + examEsc(a.auto_submit_reason) + '</div>' : '') + '</td>' +
+              '<td>' + score + '</td>' +
+              '<td style="font-size: 0.82rem; color: var(--text-muted);">' + examEsc(examFormatDate(a.submitted_at || a.started_at)) + '</td>' +
+              '<td><button class="btn btn-outline" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" onclick="openExamAttemptModal(' + a.id + ')"><i class="fa-solid fa-magnifying-glass"></i> View</button></td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table></div>';
+      } catch (e) {
+        examShowMsg('examAttemptsMsg', 'error', e.message);
+        list.innerHTML = '';
+      }
+    }
+
+    let examCurrentAttempt = null;
+    async function openExamAttemptModal(id) {
+      document.getElementById('examAttemptModal').style.display = 'flex';
+      document.getElementById('examAttemptMeta').innerHTML = '<span style="color: var(--text-muted);">Loading attempt&hellip;</span>';
+      document.getElementById('examAttemptQuestions').innerHTML = '';
+      document.getElementById('examAttemptReview').value = '';
+      examCurrentAttempt = null;
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/attempts/' + id, { headers: authHeaders() });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to load attempt');
+        renderExamAttempt(result);
+      } catch (e) {
+        document.getElementById('examAttemptMeta').innerHTML = '<div class="error">' + examEsc(e.message) + '</div>';
+        closeExamAttemptModal();
+      }
+    }
+    function renderExamAttempt(result) {
+      const a = result.attempt;
+      examCurrentAttempt = a;
+      const cadet = result.cadet;
+      const partLabel = a.part === 'mcq' ? 'MCQ' : (a.part === 'written' ? 'Written' : (a.part || '&mdash;'));
+      const metaBits = [
+        '<strong>' + examEsc(a.cadet_no) + '</strong>' + (cadet && cadet.name ? ' &mdash; ' + examEsc(cadet.name) : ''),
+        examNameForCode(a.exam_code) + ' &middot; ' + examEsc(partLabel),
+        examStatusBadge(a.status),
+        a.paper ? '<span>Paper: ' + examEsc(a.paper.title || 'Untitled paper') + '</span>' : '',
+        a.submitted_at ? '<span>Submitted ' + examEsc(examFormatDate(a.submitted_at)) + '</span>' : '<span>Started ' + examEsc(examFormatDate(a.started_at)) + '</span>'
+      ].filter(Boolean);
+      document.getElementById('examAttemptMeta').innerHTML = metaBits.join(' &middot; ');
+      if (a.auto_submit_reason) {
+        document.getElementById('examAttemptMeta').innerHTML += '<div style="margin-top: 0.35rem; font-size: 0.8rem; color: var(--aviation-orange, #ff6b35);"><i class="fa-solid fa-triangle-exclamation"></i> Auto-submitted: ' + examEsc(a.auto_submit_reason) + '</div>';
+      }
+      if (a.part === 'mcq' && a.status !== 'in_progress') {
+        document.getElementById('examAttemptMeta').innerHTML += '<div style="margin-top: 0.35rem; font-size: 0.9rem;"><strong>MCQ auto-score:</strong> ' + examEsc(a.mcq_score != null ? a.mcq_score : '&mdash;') + ' / ' + examEsc(a.mcq_total != null ? a.mcq_total : '&mdash;') + '</div>';
+      }
+      const qs = result.questions || [];
+      document.getElementById('examAttemptQuestions').innerHTML = qs.length ? qs.map(q => {
+        if (q.type === 'mcq') {
+          const sel = q.answer;
+          const correct = q.correct_option;
+          const opts = q.options || [];
+          const optHtml = opts.map((o, i) => {
+            let cls = 'attempt-opt';
+            let icon = '';
+            if (i === sel && i === correct) { cls += ' correct'; icon = '<i class="fa-solid fa-check"></i>'; }
+            else if (i === sel && i !== correct) { cls += ' wrong'; icon = '<i class="fa-solid fa-xmark"></i>'; }
+            else if (i === correct) { cls += ' correct'; icon = '<i class="fa-solid fa-check"></i> (correct)'; }
+            const selMark = i === sel ? ' <strong style="font-size: 0.72rem;">[selected]</strong>' : '';
+            return '<div class="' + cls + '">' + examEsc(o) + selMark + icon + '</div>';
+          }).join('');
+          const verdict = (sel == null)
+            ? '<span style="color: var(--text-muted); font-size: 0.8rem;"><i class="fa-regular fa-circle"></i> Not answered</span>'
+            : (sel === correct
+              ? '<span style="color: #2f9e44; font-size: 0.8rem; font-weight: 700;"><i class="fa-solid fa-check"></i> Correct</span>'
+              : '<span style="color: #e03131; font-size: 0.8rem; font-weight: 700;"><i class="fa-solid fa-xmark"></i> Incorrect</span>');
+          return '<div class="attempt-q-block">' +
+            '<div class="attempt-q-head"><span class="q-num">' + examEsc(q.order_index != null ? (q.order_index + 1) : '') + '</span> ' + examEsc(q.question_text) + ' ' + verdict + '</div>' +
+            '<div>' + optHtml + '</div>' +
+          '</div>';
+        }
+        // written
+        const ans = (q.answer != null && q.answer !== '') ? q.answer : '<em style="color: var(--text-muted);">No answer provided</em>';
+        return '<div class="attempt-q-block">' +
+          '<div class="attempt-q-head"><span class="q-num">' + examEsc(q.order_index != null ? (q.order_index + 1) : '') + '</span> ' + examEsc(q.question_text) + ' <span style="color: var(--text-muted); font-size: 0.75rem; font-weight: normal;">(written)</span></div>' +
+          '<div class="attempt-answer-read">' + ans + '</div>' +
+        '</div>';
+      }).join('') : '<p style="color: var(--text-muted);">No questions on this paper.</p>';
+      document.getElementById('examAttemptReview').value = a.admin_review || '';
+    }
+    function closeExamAttemptModal() {
+      document.getElementById('examAttemptModal').style.display = 'none';
+      examCurrentAttempt = null;
+    }
+    async function saveExamAttemptReview() {
+      if (!examCurrentAttempt) return;
+      const review = document.getElementById('examAttemptReview').value.trim();
+      if (!review) { alert('Admin review is required before saving.'); return; }
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/attempts/' + examCurrentAttempt.id + '/review', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ admin_review: review })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to save review');
+        closeExamAttemptModal();
+        examShowMsg('examAttemptsMsg', 'success', result.message);
+        setTimeout(loadExamAttempts, 400);
+      } catch (e) {
+        examShowMsg('examAttemptsMsg', 'error', e.message);
+      }
+    }
+
+    // ---------- EXAM PAPERS ----------
+    let examPapersCache = [];
+    let examPaperQuestionCache = [];
+    let examPaperCurrentPaperId = null;
+    let examPaperQuestionPart = null;
+
+    function currentExamPaperSel() {
+      const exam = document.getElementById('examPaperExamSelect').value;
+      const part = exam === 'drill' ? '' : document.getElementById('examPaperPartSelect').value;
+      return { exam: exam, part: part };
+    }
+
+    function onExamPaperExamChange() {
+      const exam = document.getElementById('examPaperExamSelect').value;
+      const note = document.getElementById('examPaperPracticalNote');
+      const partSelect = document.getElementById('examPaperPartSelect');
+      if (exam === 'drill') {
+        note.style.display = 'block';
+        partSelect.disabled = true;
+      } else {
+        note.style.display = 'none';
+        partSelect.disabled = false;
+      }
+      loadExamPapers();
+    }
+
+    function onExamPaperPartChange() {
+      loadExamPapers();
+    }
+
+    async function loadExamPapers() {
+      const list = document.getElementById('examPapersList');
+      examClearMsg('examPapersMsg');
+      const sel = currentExamPaperSel();
+      examPapersCache = [];
+      if (sel.exam === 'drill') {
+        list.innerHTML = '';
+        document.getElementById('examPaperQuestionPicker').innerHTML = '';
+        document.getElementById('examPaperQuestionList').innerHTML = '';
+        document.getElementById('examPaperQuestionMeta').textContent = '';
+        return;
+      }
+      list.innerHTML = '<p style="color: var(--text-muted);">Loading papers&hellip;</p>';
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/papers?exam_code=' + encodeURIComponent(sel.exam) + '&part=' + encodeURIComponent(sel.part), { headers: authHeaders() });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to load papers');
+        examPapersCache = result.papers || [];
+        renderExamPapers(sel);
+        document.getElementById('examPaperQuestionPicker').innerHTML = '';
+        document.getElementById('examPaperQuestionList').innerHTML = '';
+        document.getElementById('examPaperQuestionMeta').textContent = '';
+      } catch (e) {
+        examShowMsg('examPapersMsg', 'error', e.message);
+        list.innerHTML = '';
+      }
+    }
+
+    function renderExamPapers(sel) {
+      const list = document.getElementById('examPapersList');
+      if (!examPapersCache.length) {
+        list.innerHTML = '<p style="color: var(--text-muted);">No ' + examEsc(sel.part) + ' paper for ' + examEsc(examNameForCode(sel.exam)) + ' yet.</p>';
+        return;
+      }
+      list.innerHTML = examPapersCache.map(p => {
+        const actions = [];
+        actions.push('<button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="openExamPaperModal(' + p.id + ')"><i class="fa-solid fa-pen"></i> Edit</button>');
+        if (!p.is_active) {
+          actions.push('<button class="btn btn-accent" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="setActiveExamPaper(' + p.id + ')"><i class="fa-solid fa-toggle-on"></i> Set Active</button>');
+        }
+        actions.push('<button class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="deleteExamPaper(' + p.id + ')"><i class="fa-solid fa-trash"></i> Delete</button>');
+        actions.push('<button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="loadExamPaperQuestions(' + p.id + ')"><i class="fa-solid fa-list-check"></i> Manage Questions</button>');
+        return '<div class="paper-row">' +
+          '<div class="paper-row-meta">' +
+            (p.is_active ? '<span class="active-pill"><i class="fa-solid fa-circle-check"></i> Active</span>' : '') +
+            '<span class="paper-row-title">' + examEsc(p.title) + '</span>' +
+            '<span class="paper-row-sub">' + examEsc(p.time_limit_minutes + ' min') + ' &middot; ' + examEsc(p.question_count + ' questions') + (p.instructions ? ' &middot; Has instructions' : '') + '</span>' +
+          '</div>' +
+          '<div class="paper-row-actions">' + actions.join('') + '</div>' +
+        '</div>';
+      }).join('') +
+      '<div style="margin-top: 0.75rem;"><button class="btn btn-primary" onclick="openExamPaperModal(null)"><i class="fa-solid fa-plus"></i> Create Paper</button></div>';
+    }
+
+    function openExamPaperModal(paperId) {
+      document.getElementById('examPaperEditId').value = paperId ? paperId : '';
+      const title = document.getElementById('examPaperModalTitle');
+      if (paperId) {
+        const p = examPapersCache.find(x => x.id === paperId);
+        title.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Paper';
+        document.getElementById('examPaperTitleInput').value = p ? (p.title || '') : '';
+        document.getElementById('examPaperTimeLimit').value = p ? p.time_limit_minutes : '';
+        document.getElementById('examPaperInstructions').value = p ? (p.instructions || '') : '';
+        document.getElementById('examPaperIsActive').checked = p ? !!p.is_active : false;
+      } else {
+        title.innerHTML = '<i class="fa-solid fa-plus"></i> Create Paper';
+        document.getElementById('examPaperTitleInput').value = '';
+        document.getElementById('examPaperTimeLimit').value = '';
+        document.getElementById('examPaperInstructions').value = '';
+        document.getElementById('examPaperIsActive').checked = true;
+      }
+      document.getElementById('examPaperModal').style.display = 'flex';
+    }
+    function closeExamPaperModal() {
+      document.getElementById('examPaperModal').style.display = 'none';
+    }
+    async function saveExamPaper() {
+      const sel = currentExamPaperSel();
+      if (sel.exam === 'drill') { alert('Drill Exam is practical-only; online papers are not available.'); return; }
+      const editId = document.getElementById('examPaperEditId').value;
+      const title = document.getElementById('examPaperTitleInput').value.trim();
+      const time = parseInt(document.getElementById('examPaperTimeLimit').value, 10);
+      const instructions = document.getElementById('examPaperInstructions').value.trim();
+      const isActive = document.getElementById('examPaperIsActive').checked;
+      if (!title) { alert('Paper title is required.'); return; }
+      if (!time || time < 1 || time > 240) { alert('Time limit must be between 1 and 240 minutes.'); return; }
+      try {
+        let res, result;
+        if (editId) {
+          res = await fetch(API_URL + '/api/admin/exams/papers/' + editId, {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ title: title, time_limit_minutes: time, instructions: instructions || null, is_active: isActive })
+          });
+          result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Failed to update paper');
+        } else {
+          res = await fetch(API_URL + '/api/admin/exams/papers', {
+            method: 'POST',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ exam_code: sel.exam, part: sel.part, title: title, time_limit_minutes: time, instructions: instructions || null, is_active: isActive })
+          });
+          result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Failed to create paper');
+        }
+        closeExamPaperModal();
+        examShowMsg('examPapersMsg', 'success', result.message);
+        loadExamPapers();
+      } catch (e) {
+        examShowMsg('examPapersMsg', 'error', e.message);
+      }
+    }
+    async function setActiveExamPaper(paperId) {
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/papers/' + paperId, {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ is_active: true })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to activate paper');
+        examShowMsg('examPapersMsg', 'success', result.message);
+        loadExamPapers();
+      } catch (e) {
+        examShowMsg('examPapersMsg', 'error', e.message);
+      }
+    }
+    async function deleteExamPaper(paperId) {
+      if (!confirm('Delete this paper? Questions are not auto-removed. This cannot be undone.')) return;
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/papers/' + paperId, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to delete paper');
+        examShowMsg('examPapersMsg', 'success', result.message);
+        loadExamPapers();
+      } catch (e) {
+        examShowMsg('examPapersMsg', 'error', e.message);
+      }
+    }
+
+    // ---------- QUESTION MANAGER ----------
+    async function loadExamPaperQuestions(paperId) {
+      examPaperCurrentPaperId = paperId;
+      const list = document.getElementById('examPaperQuestionList');
+      const picker = document.getElementById('examPaperQuestionPicker');
+      examClearMsg('examPaperQuestionsMsg');
+      list.innerHTML = '<p style="color: var(--text-muted);">Loading questions&hellip;</p>';
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/papers/' + paperId + '/questions', { headers: authHeaders() });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to load questions');
+        examPaperQuestionCache = result.questions || [];
+        const p = result.paper;
+        examPaperQuestionPart = p ? p.part : null;
+        document.getElementById('examPaperQuestionMeta').textContent = (p ? (p.title || ('Paper #' + paperId)) : ('Paper #' + paperId)) + (p ? ' • ' + examPaperQuestionCache.length + ' questions' : '');
+        const isMcq = p && p.part === 'mcq';
+        picker.innerHTML = '<button class="btn btn-primary" onclick="openExamQuestionModal(null, ' + paperId + ', ' + isMcq + ')"><i class="fa-solid fa-plus"></i> ' + (isMcq ? 'Add MCQ Question' : 'Add Written Question') + '</button>';
+        renderExamPaperQuestions();
+      } catch (e) {
+        examShowMsg('examPaperQuestionsMsg', 'error', e.message);
+        list.innerHTML = '';
+      }
+    }
+
+    function renderExamPaperQuestions() {
+      const list = document.getElementById('examPaperQuestionList');
+      if (!examPaperQuestionCache.length) {
+        list.innerHTML = '<p style="color: var(--text-muted);">No questions on this paper yet.</p>';
+        return;
+      }
+      list.innerHTML = examPaperQuestionCache.map((q, i) => {
+        let optsHtml = '';
+        if (q.options && q.options.length) {
+          optsHtml = '<div style="margin-top: 0.4rem;">' + q.options.map((o, oi) => {
+            const isCorrect = q.correct_option === oi;
+            return '<div style="font-size: 0.85rem; ' + (isCorrect ? 'color: #2f9e44; font-weight: 700;' : 'color: var(--text);') + '">' +
+              String.fromCharCode(65 + oi) + '. ' + examEsc(o) + (isCorrect ? ' <i class="fa-solid fa-check"></i> correct' : '') + '</div>';
+          }).join('') + '</div>';
+        }
+        return '<div class="q-card">' +
+          '<div class="q-card-head">' +
+            '<span class="q-num">' + (i + 1) + '</span> ' +
+            '<span style="flex: 1;">' + examEsc(q.question_text) + '</span> ' +
+            '<span style="font-size: 0.72rem; color: var(--text-muted);">' + (examPaperQuestionPart === 'mcq' ? 'MCQ' : 'Written') + '</span> ' +
+            '<span class="q-card-actions">' +
+              '<button class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="openExamQuestionModal(' + q.id + ', null, ' + (q.options && q.options.length ? 'true' : 'false') + ')"><i class="fa-solid fa-pen"></i> Edit</button> ' +
+              '<button class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="deleteExamQuestion(' + q.id + ')"><i class="fa-solid fa-trash"></i></button>' +
+            '</span> ' +
+          '</div>' +
+          optsHtml +
+        '</div>';
+      }).join('');
+    }
+
+    function openExamQuestionModal(questionId, paperId, isMcq) {
+      document.getElementById('examQuestionEditId').value = questionId ? questionId : '';
+      document.getElementById('examQuestionPaperId').value = paperId || examPaperCurrentPaperId || '';
+      const title = document.getElementById('examQuestionModalTitle');
+      const optsSection = document.getElementById('examQuestionOptionsSection');
+      const optsList = document.getElementById('examQuestionOptionsList');
+      if (questionId) {
+        const q = examPaperQuestionCache.find(x => x.id === questionId);
+        title.innerHTML = '<i class="fa-solid fa-pen"></i> Edit Question';
+        document.getElementById('examQuestionText').value = q ? (q.question_text || '') : '';
+        document.getElementById('examQuestionOrderIndex').value = '';
+        optsSection.style.display = isMcq ? 'block' : 'none';
+        optsList.innerHTML = '';
+        const opts = (q && q.options) ? q.options : [];
+        for (let i = 0; i < opts.length; i++) {
+          addExamQuestionOptionRow(opts[i], q ? q.correct_option : null, i);
+        }
+      } else {
+        title.innerHTML = '<i class="fa-solid fa-plus"></i> Add Question';
+        document.getElementById('examQuestionText').value = '';
+        document.getElementById('examQuestionOrderIndex').value = '';
+        optsSection.style.display = isMcq ? 'block' : 'none';
+        optsList.innerHTML = '';
+        if (isMcq) {
+          addExamQuestionOptionRow();
+          addExamQuestionOptionRow();
+        }
+      }
+      document.getElementById('examQuestionModal').style.display = 'flex';
+    }
+
+    function addExamQuestionOptionRow(value, correctIndex, defaultIndex) {
+      const list = document.getElementById('examQuestionOptionsList');
+      const i = (defaultIndex != null) ? defaultIndex : list.children.length;
+      const row = document.createElement('div');
+      row.className = 'q-option-row';
+      row.innerHTML =
+        '<input type="radio" name="examQuestionCorrect" ' + (i === correctIndex ? 'checked' : '') + ' class="q-opt-correct" title="Mark as correct"> ' +
+        '<input type="text" class="q-opt-input" value="' + examEsc(value || '') + '" placeholder="Option ' + String.fromCharCode(65 + i) + '"> ' +
+        '<button type="button" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="removeExamQuestionOptionRow(this)"><i class="fa-solid fa-xmark"></i></button>';
+      list.appendChild(row);
+    }
+
+    function removeExamQuestionOptionRow(btn) {
+      const list = document.getElementById('examQuestionOptionsList');
+      if (list.children.length <= 2) { alert('MCQ questions need at least two options.'); return; }
+      btn.closest('.q-option-row').remove();
+      const remaining = Array.from(list.querySelectorAll('.q-opt-correct'));
+      remaining.forEach((r, idx) => { r.name = 'examQuestionCorrect'; r.value = String(idx); });
+    }
+
+    function closeExamQuestionModal() {
+      document.getElementById('examQuestionModal').style.display = 'none';
+    }
+
+    async function saveExamQuestion() {
+      const editId = document.getElementById('examQuestionEditId').value;
+      const paperId = document.getElementById('examQuestionPaperId').value;
+      if (!paperId && !editId) { alert('No paper selected for this question.'); return; }
+      const text = document.getElementById('examQuestionText').value.trim();
+      if (!text) { alert('Question text is required.'); return; }
+      const orderIndexRaw = document.getElementById('examQuestionOrderIndex').value.trim();
+      const isMcq = document.getElementById('examQuestionOptionsSection').style.display !== 'none';
+      let options = null, correctOption = null;
+      if (isMcq) {
+        options = Array.from(document.querySelectorAll('#examQuestionOptionsList .q-opt-input')).map(inp => inp.value.trim()).filter(s => s !== '');
+        if (options.length < 2) { alert('At least two options are required for an MCQ question.'); return; }
+        const checked = document.querySelector('#examQuestionOptionsList .q-opt-correct:checked');
+        if (!checked) { alert('Select the correct option.'); return; }
+        correctOption = Array.from(checked.parentElement.parentElement.querySelectorAll('.q-option-row')).indexOf(checked.parentElement);
+      }
+      const body = { question_text: text };
+      if (editId) {
+        if (orderIndexRaw !== '') body.order_index = parseInt(orderIndexRaw, 10);
+        if (isMcq) { body.options = options; body.correct_option = correctOption; }
+      } else {
+        body.options = isMcq ? options : null;
+        body.correct_option = isMcq ? correctOption : null;
+        if (orderIndexRaw !== '') body.order_index = parseInt(orderIndexRaw, 10);
+      }
+      try {
+        let res, result;
+        if (editId) {
+          res = await fetch(API_URL + '/api/admin/exams/questions/' + editId, {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(body)
+          });
+          result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Failed to update question');
+        } else {
+          res = await fetch(API_URL + '/api/admin/exams/papers/' + paperId + '/questions', {
+            method: 'POST',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(body)
+          });
+          result = await res.json();
+          if (!res.ok) throw new Error(result.error || 'Failed to add question');
+        }
+        closeExamQuestionModal();
+        examShowMsg('examPaperQuestionsMsg', 'success', result.message);
+        loadExamPaperQuestions(paperId || examPaperCurrentPaperId);
+      } catch (e) {
+        examShowMsg('examPaperQuestionsMsg', 'error', e.message);
+      }
+    }
+
+    async function deleteExamQuestion(qid) {
+      if (!confirm('Delete this question? This cannot be undone.')) return;
+      try {
+        const res = await fetch(API_URL + '/api/admin/exams/questions/' + qid, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to delete question');
+        examShowMsg('examPaperQuestionsMsg', 'success', result.message);
+        loadExamPaperQuestions(examPaperCurrentPaperId);
+      } catch (e) {
+        examShowMsg('examPaperQuestionsMsg', 'error', e.message);
+      }
     }
 
     // === INITIAL LOAD ===

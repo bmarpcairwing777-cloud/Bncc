@@ -2300,6 +2300,779 @@ app.get('/api/cadets/:cadet_no/skills', async (req, res) => {
   });
 });
 
+// ---------- Exams ----------
+
+const EXAM_CATALOG = [
+  { code: 'drill', name: 'Drill Exam', parts: [] },
+  { code: 'first_aid_service', name: 'First Aid & Service', parts: ['mcq', 'written'] },
+  { code: 'fieldcraft_navigation', name: 'Fieldcraft & Navigation', parts: ['mcq', 'written'] },
+];
+
+function examCatalogEntry(code) {
+  return EXAM_CATALOG.find(e => e.code === code) || null;
+}
+
+// Cadet self-access guard: a logged-in cadet JWT with a cadetNo.
+function requireCadet(req, res) {
+  if (!req.user || !req.user.cadetNo) {
+    res.status(401).json({ error: 'Authentication required' });
+    return null;
+  }
+  return req.user;
+}
+
+// Latest active paper for an exam part (or sends the error response).
+async function fetchPaperForPart(examCode, part, res) {
+  const paperRes = await supabase
+    .from('exam_papers')
+    .select('*')
+    .eq('exam_code', examCode)
+    .eq('part', part)
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (paperRes.error) {
+    res.status(500).json({ error: paperRes.error.message });
+    return null;
+  }
+  if (!paperRes.data || paperRes.data.length === 0) {
+    res.status(400).json({ error: 'No exam paper configured for this part yet.' });
+    return null;
+  }
+  return paperRes.data[0];
+}
+
+// Shared validation for /preview and /start: the request belongs to the
+// calling cadet, is approved, the part is valid, and an active paper exists.
+async function validateExamRequestForAttempt(req, res) {
+  const user = requireCadet(req, res);
+  if (!user) return null;
+  const requestId = req.query ? req.query.request_id : (req.body || {}).request_id;
+  const part = req.query ? req.query.part : (req.body || {}).part;
+  if (!requestId || !part) {
+    res.status(400).json({ error: 'request_id and part are required.' });
+    return null;
+  }
+  const reqRes = await supabase.from('exam_requests').select('*').eq('id', requestId).limit(1);
+  if (reqRes.error) {
+    res.status(500).json({ error: reqRes.error.message });
+    return null;
+  }
+  const request = reqRes.data && reqRes.data[0];
+  if (!request) {
+    res.status(404).json({ error: 'Request not found.' });
+    return null;
+  }
+  if (request.cadet_no !== user.cadetNo) {
+    res.status(403).json({ error: 'This request does not belong to you.' });
+    return null;
+  }
+  if (request.status !== 'approved') {
+    res.status(400).json({ error: 'Exam is not approved yet.' });
+    return null;
+  }
+  const catalogEntry = examCatalogEntry(request.exam_code);
+  if (!catalogEntry || catalogEntry.parts.indexOf(part) === -1) {
+    res.status(400).json({ error: 'Invalid part for this exam.' });
+    return null;
+  }
+  const paper = await fetchPaperForPart(request.exam_code, part, res);
+  if (!paper) return null;
+  return { user, request, part, paper };
+}
+
+// Questions for a paper in display order. NEVER includes correct_option —
+// that field is only ever served by admin routes below.
+async function fetchCadetQuestions(paperId, res) {
+  const qRes = await supabase
+    .from('exam_questions')
+    .select('id, question_text, options, order_index')
+    .eq('paper_id', paperId)
+    .order('order_index', { ascending: true });
+  if (qRes.error) {
+    res.status(500).json({ error: qRes.error.message });
+    return null;
+  }
+  return qRes.data || [];
+}
+
+// === Cadet exam routes ===
+
+app.get('/api/exams/my', async (req, res) => {
+  const user = requireCadet(req, res);
+  if (!user) return;
+
+  const [reqRes, attRes] = await Promise.all([
+    supabase
+      .from('exam_requests')
+      .select('id, exam_code, status, cadet_note, admin_message, requested_at, decided_at')
+      .eq('cadet_no', user.cadetNo)
+      .order('requested_at', { ascending: false }),
+    supabase
+      .from('exam_attempts')
+      .select('id, request_id, exam_code, part, status, mcq_score, mcq_total, admin_review, auto_submit_reason, started_at, submitted_at')
+      .eq('cadet_no', user.cadetNo),
+  ]);
+  if (reqRes.error) return res.status(500).json({ error: reqRes.error.message });
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+
+  res.json({ catalog: EXAM_CATALOG, requests: reqRes.data || [], attempts: attRes.data || [] });
+});
+
+app.post('/api/exams/requests', async (req, res) => {
+  const user = requireCadet(req, res);
+  if (!user) return;
+
+  const { exam_code: examCode, cadet_note: cadetNote } = req.body || {};
+  const entry = examCatalogEntry(examCode);
+  if (!entry) return res.status(400).json({ error: 'Unknown exam code.' });
+
+  const existingRes = await supabase
+    .from('exam_requests')
+    .select('id, status')
+    .eq('cadet_no', user.cadetNo)
+    .eq('exam_code', examCode)
+    .in('status', ['pending', 'approved'])
+    .limit(1);
+  if (existingRes.error) return res.status(500).json({ error: existingRes.error.message });
+  if (existingRes.data && existingRes.data.length > 0) {
+    return res.status(409).json({ error: 'You already have a pending or approved request for this exam.' });
+  }
+
+  const { data, error } = await supabase
+    .from('exam_requests')
+    .insert({
+      cadet_no: user.cadetNo,
+      cadet_name: user.name,
+      exam_code: examCode,
+      status: 'pending',
+      cadet_note: cadetNote !== undefined ? String(cadetNote) : '',
+    })
+    .select()
+    .single();
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({ message: 'Exam request submitted', request: data });
+});
+
+app.get('/api/exams/attempts/preview', async (req, res) => {
+  const ctx = await validateExamRequestForAttempt(req, res);
+  if (!ctx) return;
+
+  const countRes = await supabase
+    .from('exam_questions')
+    .select('id', { count: 'exact', head: true })
+    .eq('paper_id', ctx.paper.id);
+  if (countRes.error) return res.status(500).json({ error: countRes.error.message });
+
+  const attRes = await supabase
+    .from('exam_attempts')
+    .select('status')
+    .eq('request_id', req.query.request_id)
+    .eq('part', req.query.part)
+    .limit(1);
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+
+  res.json({
+    paper_title: ctx.paper.title,
+    time_limit_minutes: ctx.paper.time_limit_minutes,
+    instructions: ctx.paper.instructions,
+    question_count: countRes.count || 0,
+    existing_status: attRes.data && attRes.data[0] ? attRes.data[0].status : null,
+  });
+});
+
+app.post('/api/exams/attempts/start', async (req, res) => {
+  const ctx = await validateExamRequestForAttempt(req, res);
+  if (!ctx) return;
+  const { user, request, part, paper } = ctx;
+
+  const questions = await fetchCadetQuestions(paper.id, res);
+  if (questions === null) return;
+
+  const attRes = await supabase
+    .from('exam_attempts')
+    .select('*')
+    .eq('request_id', req.body.request_id)
+    .eq('part', part)
+    .limit(1);
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+
+  const existing = attRes.data && attRes.data[0];
+  if (existing) {
+    if (existing.status !== 'in_progress') {
+      return res.status(409).json({ error: 'This exam has already been submitted.' });
+    }
+    const elapsed = Math.floor((Date.now() - new Date(existing.started_at).getTime()) / 1000);
+    return res.json({
+      attempt_id: existing.id,
+      exam_code: existing.exam_code,
+      part: existing.part,
+      paper_title: paper.title,
+      time_limit_seconds: existing.time_limit_seconds,
+      started_at: existing.started_at,
+      time_left: Math.max(0, Number(existing.time_limit_seconds || 0) - elapsed),
+      server_time: new Date().toISOString(),
+      questions,
+    });
+  }
+
+  const nowIso = new Date().toISOString();
+  const timeLimitSeconds = Number(paper.time_limit_minutes) * 60;
+  const { data: created, error: insertErr } = await supabase
+    .from('exam_attempts')
+    .insert({
+      request_id: request.id,
+      cadet_no: user.cadetNo,
+      exam_code: request.exam_code,
+      part,
+      paper_id: paper.id,
+      status: 'in_progress',
+      time_limit_seconds: timeLimitSeconds,
+      started_at: nowIso,
+    })
+    .select()
+    .single();
+  if (insertErr) return res.status(500).json({ error: insertErr.message });
+
+  res.json({
+    attempt_id: created.id,
+    exam_code: request.exam_code,
+    part,
+    paper_title: paper.title,
+    time_limit_seconds: timeLimitSeconds,
+    started_at: created.started_at,
+    time_left: timeLimitSeconds,
+    server_time: nowIso,
+    questions,
+  });
+});
+
+app.get('/api/exams/attempts/:id', async (req, res) => {
+  const user = requireCadet(req, res);
+  if (!user) return;
+
+  const attRes = await supabase.from('exam_attempts').select('*').eq('id', req.params.id).limit(1);
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+  const attempt = attRes.data && attRes.data[0];
+  if (!attempt) return res.status(404).json({ error: 'Attempt not found.' });
+  if (attempt.cadet_no !== user.cadetNo) {
+    return res.status(403).json({ error: 'This attempt does not belong to you.' });
+  }
+
+  const questions = await fetchCadetQuestions(attempt.paper_id, res);
+  if (questions === null) return;
+
+  if (attempt.status === 'in_progress') {
+    const elapsed = Math.floor((Date.now() - new Date(attempt.started_at).getTime()) / 1000);
+    return res.json({
+      attempt: {
+        id: attempt.id,
+        exam_code: attempt.exam_code,
+        part: attempt.part,
+        status: attempt.status,
+        time_limit_seconds: attempt.time_limit_seconds,
+        started_at: attempt.started_at,
+      },
+      time_left: Math.max(0, Number(attempt.time_limit_seconds || 0) - elapsed),
+      server_time: new Date().toISOString(),
+      questions,
+    });
+  }
+
+  res.json({
+    attempt: {
+      id: attempt.id,
+      exam_code: attempt.exam_code,
+      part: attempt.part,
+      status: attempt.status,
+      mcq_score: attempt.mcq_score,
+      mcq_total: attempt.mcq_total,
+      admin_review: attempt.admin_review,
+      auto_submit_reason: attempt.auto_submit_reason,
+      submitted_at: attempt.submitted_at,
+    },
+    questions,
+  });
+});
+
+app.post('/api/exams/attempts/:id/submit', async (req, res) => {
+  const user = requireCadet(req, res);
+  if (!user) return;
+
+  const { answers, auto_submit_reason: autoReason } = req.body || {};
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
+    return res.status(400).json({ error: 'answers object is required.' });
+  }
+
+  const attRes = await supabase.from('exam_attempts').select('*').eq('id', req.params.id).limit(1);
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+  const attempt = attRes.data && attRes.data[0];
+  if (!attempt) return res.status(404).json({ error: 'Attempt not found.' });
+  if (attempt.cadet_no !== user.cadetNo) {
+    return res.status(403).json({ error: 'This attempt does not belong to you.' });
+  }
+  if (attempt.status !== 'in_progress') {
+    return res.status(409).json({ error: 'Already submitted' });
+  }
+
+  const nowIso = new Date().toISOString();
+  const elapsed = Math.floor((Date.now() - new Date(attempt.started_at).getTime()) / 1000);
+  let finalStatus;
+  let reason = null;
+  if (autoReason) {
+    finalStatus = 'auto_submitted';
+    reason = String(autoReason);
+  } else if (elapsed > Number(attempt.time_limit_seconds || 0) + 15) {
+    finalStatus = 'auto_submitted';
+    reason = 'time_expired';
+  } else {
+    finalStatus = 'submitted';
+  }
+
+  const updatePayload = {
+    answers,
+    status: finalStatus,
+    submitted_at: nowIso,
+    auto_submit_reason: reason,
+  };
+
+  if (attempt.part === 'mcq') {
+    const qRes = await supabase
+      .from('exam_questions')
+      .select('id, correct_option')
+      .eq('paper_id', attempt.paper_id);
+    if (qRes.error) return res.status(500).json({ error: qRes.error.message });
+    let score = 0;
+    (qRes.data || []).forEach(q => {
+      if (q.correct_option === null || q.correct_option === undefined) return;
+      if (Number(answers[q.id]) === Number(q.correct_option)) score += 1;
+    });
+    updatePayload.mcq_total = (qRes.data || []).length;
+    updatePayload.mcq_score = score;
+  }
+
+  const { error } = await supabase.from('exam_attempts').update(updatePayload).eq('id', attempt.id);
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({
+    status: finalStatus,
+    mcq_score: updatePayload.mcq_score !== undefined ? updatePayload.mcq_score : null,
+    mcq_total: updatePayload.mcq_total !== undefined ? updatePayload.mcq_total : null,
+    auto_submit_reason: reason,
+  });
+});
+
+// === Admin exam routes ===
+
+app.get('/api/admin/exams/requests', verifyAdmin, async (req, res) => {
+  let query = supabase
+    .from('exam_requests')
+    .select('id, cadet_no, cadet_name, exam_code, status, cadet_note, admin_message, requested_at, decided_at, decided_by')
+    .order('requested_at', { ascending: false });
+  if (req.query.status) query = query.eq('status', req.query.status);
+  const { data, error } = await query;
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Exam requests loaded', requests: data || [] });
+});
+
+async function decideExamRequest(req, res, targetStatus) {
+  const { admin_message: adminMessage } = req.body || {};
+  if (!adminMessage || !String(adminMessage).trim()) {
+    return res.status(400).json({
+      error: targetStatus === 'approved'
+        ? 'admin_message (schedule/instructions) is required.'
+        : 'admin_message (rejection reason) is required.',
+    });
+  }
+  const { data: found, error: findErr } = await supabase
+    .from('exam_requests').select('*').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  if (!found || found.length === 0) return res.status(404).json({ error: 'Request not found.' });
+
+  const { data, error } = await supabase
+    .from('exam_requests')
+    .update({
+      status: targetStatus,
+      admin_message: String(adminMessage),
+      decided_at: new Date().toISOString(),
+      decided_by: req.user.name,
+    })
+    .eq('id', req.params.id)
+    .select()
+    .single();
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({
+    message: targetStatus === 'approved' ? 'Request approved' : 'Request rejected',
+    request: data,
+  });
+}
+
+app.post('/api/admin/exams/requests/:id/approve', verifyAdmin, (req, res) => decideExamRequest(req, res, 'approved'));
+app.post('/api/admin/exams/requests/:id/reject', verifyAdmin, (req, res) => decideExamRequest(req, res, 'rejected'));
+
+app.patch('/api/admin/exams/requests/:id', verifyAdmin, async (req, res) => {
+  const { admin_message: adminMessage } = req.body || {};
+  if (adminMessage === undefined) {
+    return res.status(400).json({ error: 'admin_message is required.' });
+  }
+  const { data: found, error: findErr } = await supabase
+    .from('exam_requests').select('id').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  if (!found || found.length === 0) return res.status(404).json({ error: 'Request not found.' });
+
+  const { data, error } = await supabase
+    .from('exam_requests')
+    .update({ admin_message: String(adminMessage) })
+    .eq('id', req.params.id)
+    .select()
+    .single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Request updated', request: data });
+});
+
+app.get('/api/admin/exams/papers', verifyAdmin, async (req, res) => {
+  let query = supabase.from('exam_papers').select('*');
+  if (req.query.exam_code) query = query.eq('exam_code', req.query.exam_code);
+  if (req.query.part) query = query.eq('part', req.query.part);
+  const { data: papers, error } = await query.order('created_at', { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+
+  const list = papers || [];
+  const paperIds = list.map(p => p.id);
+  if (paperIds.length > 0) {
+    const qRes = await supabase
+      .from('exam_questions')
+      .select('id, paper_id')
+      .in('paper_id', paperIds);
+    const counts = {};
+    (qRes.data || []).forEach(q => { counts[q.paper_id] = (counts[q.paper_id] || 0) + 1; });
+    list.forEach(p => { p.question_count = counts[p.id] || 0; });
+  } else {
+    list.forEach(p => { p.question_count = 0; });
+  }
+
+  res.json({ message: 'Exam papers loaded', papers: list });
+});
+
+function validatePaperPayload(body, res) {
+  const entry = examCatalogEntry(body.exam_code);
+  if (!entry) return 'Unknown exam code.';
+  if (body.exam_code === 'drill') {
+    if (body.part !== null && body.part !== undefined && body.part !== '') {
+      return 'Drill is a practical exam and has no online paper (part must be null).';
+    }
+  } else if (entry.parts.indexOf(body.part) === -1) {
+    return 'Invalid part for this exam.';
+  }
+  const minutes = Number(body.time_limit_minutes);
+  if (!body.title || !String(body.title).trim()) return 'title is required.';
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) {
+    return 'time_limit_minutes must be an integer between 1 and 240.';
+  }
+  return null;
+}
+
+app.post('/api/admin/exams/papers', verifyAdmin, async (req, res) => {
+  const body = req.body || {};
+  const invalid = validatePaperPayload(body, res);
+  if (invalid) return res.status(400).json({ error: invalid });
+
+  const storePart = body.exam_code === 'drill' ? null : body.part;
+  if (body.is_active) {
+    let deactivate = supabase
+      .from('exam_papers')
+      .update({ is_active: false })
+      .eq('exam_code', body.exam_code);
+    if (storePart === null) deactivate = deactivate.is('part', null);
+    else deactivate = deactivate.eq('part', storePart);
+    await deactivate;
+  }
+
+  const { data, error } = await supabase
+    .from('exam_papers')
+    .insert({
+      exam_code: body.exam_code,
+      part: storePart,
+      title: String(body.title).trim(),
+      time_limit_minutes: Number(body.time_limit_minutes),
+      instructions: body.instructions ? String(body.instructions) : '',
+      is_active: Boolean(body.is_active),
+    })
+    .select()
+    .single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Exam paper created', paper: data });
+});
+
+app.put('/api/admin/exams/papers/:id', verifyAdmin, async (req, res) => {
+  const { data: found, error: findErr } = await supabase
+    .from('exam_papers').select('*').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  if (!found || found.length === 0) return res.status(404).json({ error: 'Exam paper not found.' });
+  const paper = found[0];
+
+  const body = req.body || {};
+  const payload = {};
+  if (body.title !== undefined) {
+    if (!String(body.title).trim()) return res.status(400).json({ error: 'title cannot be empty.' });
+    payload.title = String(body.title).trim();
+  }
+  if (body.time_limit_minutes !== undefined) {
+    const minutes = Number(body.time_limit_minutes);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) {
+      return res.status(400).json({ error: 'time_limit_minutes must be an integer between 1 and 240.' });
+    }
+    payload.time_limit_minutes = minutes;
+  }
+  if (body.instructions !== undefined) payload.instructions = String(body.instructions);
+  if (body.is_active !== undefined) {
+    payload.is_active = Boolean(body.is_active);
+    if (payload.is_active) {
+      let deactivate = supabase
+        .from('exam_papers')
+        .update({ is_active: false })
+        .eq('exam_code', paper.exam_code)
+        .neq('id', paper.id);
+      if (paper.part === null || paper.part === undefined) deactivate = deactivate.is('part', null);
+      else deactivate = deactivate.eq('part', paper.part);
+      await deactivate;
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('exam_papers').update(payload).eq('id', paper.id).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Exam paper updated', paper: data });
+});
+
+app.delete('/api/admin/exams/papers/:id', verifyAdmin, async (req, res) => {
+  const { data: found, error: findErr } = await supabase
+    .from('exam_papers').select('id').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  if (!found || found.length === 0) return res.status(404).json({ error: 'Exam paper not found.' });
+
+  const { error } = await supabase.from('exam_papers').delete().eq('id', req.params.id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Exam paper deleted' });
+});
+
+app.get('/api/admin/exams/papers/:id/questions', verifyAdmin, async (req, res) => {
+  const { data: found, error: findErr } = await supabase
+    .from('exam_papers').select('*').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  if (!found || found.length === 0) return res.status(404).json({ error: 'Exam paper not found.' });
+
+  const { data, error } = await supabase
+    .from('exam_questions')
+    .select('*')
+    .eq('paper_id', req.params.id)
+    .order('order_index', { ascending: true });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Questions loaded', paper: found[0], questions: data || [] });
+});
+
+function validateMcqOptions(options, correctOption, res, prefix) {
+  if (!Array.isArray(options) || options.length < 2) {
+    res.status(400).json({ error: 'MCQ questions need an options array with at least 2 entries.' });
+    return false;
+  }
+  const idx = Number(correctOption);
+  if (correctOption === null || correctOption === undefined || !Number.isInteger(idx) || idx < 0 || idx >= options.length) {
+    res.status(400).json({ error: 'correct_option must be an integer index within options (0-' + (options.length - 1) + ').' });
+    return false;
+  }
+  void prefix;
+  return true;
+}
+
+app.post('/api/admin/exams/papers/:id/questions', verifyAdmin, async (req, res) => {
+  const { data: found, error: findErr } = await supabase
+    .from('exam_papers').select('*').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  const paper = found && found[0];
+  if (!paper) return res.status(404).json({ error: 'Exam paper not found.' });
+
+  const { question_text: questionText, options, correct_option: correctOption, order_index: orderIndex } = req.body || {};
+  if (!questionText || !String(questionText).trim()) {
+    return res.status(400).json({ error: 'question_text is required.' });
+  }
+
+  const payload = {
+    paper_id: paper.id,
+    question_text: String(questionText).trim(),
+  };
+
+  if (paper.part === 'mcq') {
+    if (!validateMcqOptions(options, correctOption, res)) return;
+    payload.options = options.map(String);
+    payload.correct_option = Number(correctOption);
+  } else {
+    payload.options = null;
+    payload.correct_option = null;
+  }
+
+  if (orderIndex === undefined || orderIndex === null || orderIndex === '') {
+    const countRes = await supabase
+      .from('exam_questions')
+      .select('id', { count: 'exact', head: true })
+      .eq('paper_id', paper.id);
+    payload.order_index = countRes.count || 0;
+  } else {
+    payload.order_index = Number(orderIndex);
+  }
+
+  const { data, error } = await supabase.from('exam_questions').insert(payload).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Question added', question: data });
+});
+
+app.put('/api/admin/exams/questions/:id', verifyAdmin, async (req, res) => {
+  const { data: qFound, error: qErr } = await supabase
+    .from('exam_questions').select('*').eq('id', req.params.id).limit(1);
+  if (qErr) return res.status(500).json({ error: qErr.message });
+  const question = qFound && qFound[0];
+  if (!question) return res.status(404).json({ error: 'Question not found.' });
+
+  const paperRes = await supabase.from('exam_papers').select('*').eq('id', question.paper_id).limit(1);
+  const paper = paperRes.data && paperRes.data[0];
+
+  const body = req.body || {};
+  const payload = {};
+  if (body.question_text !== undefined) {
+    if (!String(body.question_text).trim()) return res.status(400).json({ error: 'question_text cannot be empty.' });
+    payload.question_text = String(body.question_text).trim();
+  }
+  if (body.order_index !== undefined) payload.order_index = Number(body.order_index);
+  if (body.options !== undefined || body.correct_option !== undefined) {
+    if (paper && paper.part === 'mcq') {
+      const opts = body.options !== undefined ? body.options : question.options;
+      const correct = body.correct_option !== undefined ? body.correct_option : question.correct_option;
+      if (!validateMcqOptions(opts, correct, res)) return;
+      payload.options = opts.map(String);
+      payload.correct_option = Number(correct);
+    } else if (paper) {
+      payload.options = null;
+      payload.correct_option = null;
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('exam_questions').update(payload).eq('id', question.id).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Question updated', question: data });
+});
+
+app.delete('/api/admin/exams/questions/:id', verifyAdmin, async (req, res) => {
+  const { data: found, error: findErr } = await supabase
+    .from('exam_questions').select('id').eq('id', req.params.id).limit(1);
+  if (findErr) return res.status(500).json({ error: findErr.message });
+  if (!found || found.length === 0) return res.status(404).json({ error: 'Question not found.' });
+
+  const { error } = await supabase.from('exam_questions').delete().eq('id', req.params.id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Question deleted' });
+});
+
+app.get('/api/admin/exams/attempts', verifyAdmin, async (req, res) => {
+  let query = supabase
+    .from('exam_attempts')
+    .select('id, request_id, cadet_no, exam_code, part, status, mcq_score, mcq_total, auto_submit_reason, started_at, submitted_at, admin_review')
+    .order('started_at', { ascending: false });
+  if (req.query.exam_code) query = query.eq('exam_code', req.query.exam_code);
+  if (req.query.status) query = query.eq('status', req.query.status);
+  const { data, error } = await query;
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ message: 'Exam attempts loaded', attempts: data || [] });
+});
+
+app.get('/api/admin/exams/attempts/:id', verifyAdmin, async (req, res) => {
+  const attRes = await supabase.from('exam_attempts').select('*').eq('id', req.params.id).limit(1);
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+  const attempt = attRes.data && attRes.data[0];
+  if (!attempt) return res.status(404).json({ error: 'Attempt not found.' });
+
+  const paperRes = await supabase.from('exam_papers').select('*').eq('id', attempt.paper_id).limit(1);
+  if (paperRes.error) return res.status(500).json({ error: paperRes.error.message });
+  const paper = paperRes.data && paperRes.data[0];
+
+  const qRes = await supabase
+    .from('exam_questions')
+    .select('*')
+    .eq('paper_id', attempt.paper_id)
+    .order('order_index', { ascending: true });
+  if (qRes.error) return res.status(500).json({ error: qRes.error.message });
+
+  const answers = attempt.answers && typeof attempt.answers === 'object' ? attempt.answers : {};
+  const graded = (qRes.data || []).map(q => {
+    const answer = answers[q.id];
+    let isCorrect = null;
+    if (paper && paper.part === 'mcq') {
+      isCorrect = answer !== undefined && answer !== null && answer !== '' &&
+        q.correct_option !== null && q.correct_option !== undefined &&
+        Number(answer) === Number(q.correct_option);
+    }
+    return Object.assign({}, q, { answer, is_correct: isCorrect });
+  });
+
+  let cadet = null;
+  if (attempt.cadet_no) {
+    const cadRes = await supabase
+      .from('cadets')
+      .select('name, cadet_no')
+      .eq('cadet_no', attempt.cadet_no)
+      .limit(1);
+    if (!cadRes.error && cadRes.data && cadRes.data.length > 0) cadet = cadRes.data[0];
+  }
+
+  res.json({
+    message: 'Exam attempt loaded',
+    attempt: Object.assign({}, attempt),
+    paper,
+    questions: graded,
+    cadet,
+  });
+});
+
+app.post('/api/admin/exams/attempts/:id/review', verifyAdmin, async (req, res) => {
+  const { admin_review: adminReview } = req.body || {};
+  if (!adminReview || !String(adminReview).trim()) {
+    return res.status(400).json({ error: 'admin_review is required.' });
+  }
+  const attRes = await supabase.from('exam_attempts').select('*').eq('id', req.params.id).limit(1);
+  if (attRes.error) return res.status(500).json({ error: attRes.error.message });
+  const attempt = attRes.data && attRes.data[0];
+  if (!attempt) return res.status(404).json({ error: 'Attempt not found.' });
+
+  const { data, error } = await supabase
+    .from('exam_attempts')
+    .update({
+      status: 'graded',
+      admin_review: String(adminReview),
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: req.user.name,
+    })
+    .eq('id', attempt.id)
+    .select();
+  if (error) return res.status(500).json({ error: error.message });
+  const updated = data && data[0];
+
+  res.json({
+    message: 'Review saved',
+    attempt: updated ? {
+      id: updated.id,
+      exam_code: updated.exam_code,
+      part: updated.part,
+      status: updated.status,
+      mcq_score: updated.mcq_score,
+      mcq_total: updated.mcq_total,
+      admin_review: updated.admin_review,
+      submitted_at: updated.submitted_at,
+    } : { id: attempt.id, status: 'graded' },
+  });
+});
+
 // ---------- Boot ----------
 
 // JSON error handler so upload/multer errors return readable JSON instead of HTML

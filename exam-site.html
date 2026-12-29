@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Exam Site | BMARPC BNCC Air Wing</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="images/favicon-bncc.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-bncc.png?v=3">
+  <link rel="shortcut icon" href="favicon.ico?v=3">
+  <link rel="apple-touch-icon" href="images/favicon-bncc.png?v=3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* === Light Air Wing design system (consistent with profile/admin) === */
+    :root {
+      --bg-0: #eaf4fb;
+      --bg-1: #f8fafc;
+      --bg-2: #eef6fc;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --well: #f1f5f9;
+      --line: #dbe7f1;
+      --line-soft: #e4edf5;
+      --text: #0f2a47;
+      --text-2: #475569;
+      --muted: #64748b;
+      --af-blue: #1b4f8a;
+      --gold: #c9a227;
+      --gold-2: #d4a64a;
+      --orange: #f97316;
+      --sky: #0ea5e9;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(15,42,71,0.06);
+      --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    body {
+      font-family: 'Open Sans', sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-0), var(--bg-1) 420px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .es-btn, .es-timer, .es-part-badge { font-family: 'Montserrat', sans-serif; }
+    :focus-visible { outline: 3px solid rgba(14,165,233,.55); outline-offset: 2px; border-radius: 6px; }
+
+    /* === Sticky header === */
+    .es-header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .es-header-inner {
+      max-width: 920px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px 16px; flex-wrap: wrap;
+      padding: 10px 16px;
+    }
+    .es-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .es-title .fa-plane { color: var(--af-blue); flex-shrink: 0; }
+    .es-paper-title {
+      font-weight: 700; font-size: 1rem; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw;
+    }
+    .es-part-badge {
+      background: rgba(14,165,233,.12); color: var(--sky);
+      border: 1px solid rgba(14,165,233,.35);
+      font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+      padding: 3px 9px; border-radius: 999px; flex-shrink: 0;
+    }
+    .es-cadet { font-size: .78rem; color: var(--muted); font-family: 'Open Sans', sans-serif; }
+    .es-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .es-timer {
+      font-family: var(--mono); font-weight: 700; font-size: 1.05rem;
+      background: var(--well); border: 1px solid var(--line-soft);
+      padding: 5px 12px; border-radius: 8px; letter-spacing: .05em;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .es-timer .fa-stopwatch { font-size: .9rem; color: var(--muted); }
+    .es-timer.danger { background: var(--red); border-color: var(--red); color: #fff; animation: esPulse 1s infinite; }
+    .es-timer.danger .fa-stopwatch { color: #fff; }
+    @keyframes esPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.45);} 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0);} }
+
+    /* === Buttons === */
+    .es-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(180deg, #fb923c, var(--orange));
+      color: #fff; border: none; border-radius: 10px;
+      font-size: .92rem; font-weight: 700;
+      padding: 11px 20px; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(249,115,22,.35);
+      text-decoration: none;
+      transition: filter .15s, transform .1s;
+    }
+    .es-btn:hover { filter: brightness(1.05); }
+    .es-btn:active { transform: translateY(1px); }
+    .es-btn:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+    .es-btn-ghost {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--line); box-shadow: none;
+    }
+    .es-btn-ghost:hover { background: var(--well); }
+    .es-btn-sm { padding: 8px 14px; font-size: .82rem; }
+
+    /* === Banner + main === */
+    .es-banner {
+      max-width: 920px; margin: 14px auto 0; padding: 0 16px;
+    }
+    .es-banner-inner {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: #fff7ed; border: 1px solid #fdba74;
+      color: #7c2d12; border-radius: var(--radius);
+      padding: 12px 14px; font-size: .84rem; line-height: 1.5;
+    }
+    .es-banner-inner .fa-triangle-exclamation { color: var(--orange); margin-top: 2px; flex-shrink: 0; }
+    main { max-width: 920px; margin: 16px auto 48px; padding: 0 16px; }
+
+    .es-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .es-card::before {
+      content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold-2), transparent 60%);
+    }
+    .es-card h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .es-card .es-sub { color: var(--text-2); font-size: .9rem; margin-bottom: 18px; line-height: 1.55; }
+
+    /* === Loading === */
+    .es-loading { text-align: center; padding: 40px 0; }
+    .es-spinner {
+      width: 42px; height: 42px; margin: 0 auto 14px;
+      border: 4px solid var(--line-soft); border-top-color: var(--sky);
+      border-radius: 50%; animation: esSpin .8s linear infinite;
+    }
+    @keyframes esSpin { to { transform: rotate(360deg); } }
+    .es-loading p { color: var(--muted); font-size: .9rem; }
+
+    /* === Meta rows (instructions) === */
+    .es-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 18px;
+    }
+    .es-meta-item {
+      background: var(--surface-2); border: 1px solid var(--line-soft);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .es-meta-item .es-meta-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+    .es-meta-item .es-meta-value { font-family: 'Montserrat'; font-weight: 700; font-size: 1.05rem; color: var(--af-blue); }
+    .es-instr-text {
+      background: var(--surface-2); border: 1px solid var(--line-soft);
+      border-radius: 10px; padding: 14px; font-size: .88rem; color: var(--text-2);
+      line-height: 1.6; white-space: pre-wrap; margin-bottom: 18px;
+    }
+    .es-check {
+      display: flex; gap: 10px; align-items: flex-start;
+      border: 1px solid rgba(249,115,22,.4); background: #fff7ed;
+      border-radius: 10px; padding: 14px; margin-bottom: 20px;
+      font-size: .86rem; line-height: 1.5; color: #7c2d12; cursor: pointer;
+    }
+    .es-check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--orange); flex-shrink: 0; cursor: pointer; }
+    .es-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .es-actions .es-btn { flex: 1 1 auto; min-width: 160px; }
+    .es-back-link { color: var(--muted); font-size: .85rem; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+    .es-back-link:hover { color: var(--af-blue); text-decoration: underline; }
+
+    /* === Questions === */
+    .es-qcard {
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .es-qhead {
+      font-family: 'Montserrat'; font-weight: 700; font-size: .78rem;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--sky); margin-bottom: 8px;
+    }
+    .es-qtext { font-size: .95rem; line-height: 1.55; margin-bottom: 12px; overflow-wrap: anywhere; }
+    .es-opts { display: flex; flex-direction: column; gap: 8px; }
+    .es-opt {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      font-size: .9rem; line-height: 1.45;
+      transition: border-color .12s, background .12s;
+    }
+    .es-opt:hover { border-color: rgba(14,165,233,.5); }
+    .es-opt:has(input:checked) { border-color: var(--sky); background: #f0f9ff; }
+    .es-opt input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--sky); flex-shrink: 0; cursor: pointer; }
+    .es-opt-letter {
+      font-family: 'Montserrat'; font-weight: 700; font-size: .8rem;
+      background: var(--well); color: var(--af-blue);
+      border-radius: 6px; min-width: 24px; height: 24px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .es-opt:has(input:checked) .es-opt-letter { background: var(--sky); color: #fff; }
+    .es-opt-text { overflow-wrap: anywhere; }
+    .es-answer {
+      width: 100%; min-height: 120px;
+      border: 1px solid var(--line-soft); border-radius: 10px;
+      padding: 12px; font-family: inherit; font-size: .95rem; line-height: 1.6;
+      color: var(--text); background: var(--surface);
+      resize: vertical;
+    }
+    .es-answer:focus { border-color: var(--sky); outline: none; box-shadow: 0 0 0 3px rgba(14,165,233,.18); }
+    .es-exam-footer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+    .es-answered { font-size: .84rem; color: var(--muted); }
+    .es-answered strong { color: var(--af-blue); }
+    .es-submit-err { color: var(--red); font-size: .84rem; margin-top: 10px; min-height: 1em; }
+
+    /* === Result / locked / already === */
+    .es-status-icon {
+      width: 64px; height: 64px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; margin: 0 auto 16px;
+    }
+    .es-status-icon.ok { background: rgba(22,163,74,.12); color: var(--green); }
+    .es-status-icon.lock { background: rgba(220,38,38,.1); color: var(--red); }
+    .es-status-icon.warn { background: rgba(201,162,39,.15); color: var(--gold); }
+    .es-center { text-align: center; }
+    .es-score {
+      font-family: 'Montserrat'; font-weight: 800; font-size: 1.6rem;
+      color: var(--af-blue); margin: 10px 0 4px;
+    }
+    .es-card .es-actions { justify-content: center; margin-top: 22px; }
+
+    /* === Submit confirm modal === */
+    .es-modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 42, 71, .45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .es-modal {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 34px rgba(15, 42, 71, .22);
+      max-width: 440px; width: 100%;
+      padding: 22px;
+    }
+    .es-modal-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .es-modal .es-actions { margin-top: 18px; justify-content: flex-end; }
+
+    /* === Mobile === */
+    @media (max-width: 560px) {
+      .es-header-inner { padding: 9px 12px; gap: 8px; }
+      .es-paper-title { max-width: 56vw; font-size: .92rem; }
+      .es-cadet { display: none; }
+      .es-controls { width: 100%; justify-content: space-between; }
+      .es-timer { font-size: .95rem; padding: 4px 10px; }
+      main { padding: 0 10px; }
+      .es-banner { padding: 0 10px; }
+      .es-card { padding: 18px 14px; }
+      .es-meta { grid-template-columns: 1fr; }
+      .es-actions .es-btn, .es-actions { flex-direction: column; }
+      .es-actions .es-btn { width: 100%; }
+      .es-exam-footer .es-btn { flex: 1 1 100%; }
+      .es-opt { padding: 13px; }
+      .es-opt input { width: 20px; height: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="es-header">
+    <div class="es-header-inner">
+      <div class="es-title">
+        <i class="fa-solid fa-plane"></i>
+        <span class="es-paper-title" id="esPaperTitle">Exam</span>
+        <span class="es-part-badge" id="esPartBadge"></span>
+        <span class="es-cadet" id="esCadet"></span>
+      </div>
+      <div class="es-controls">
+        <span class="es-timer" id="esTimer" aria-label="Time remaining"><i class="fa-regular fa-stopwatch"></i><span id="esTimerText">--:--</span></span>
+        <button type="button" class="es-btn es-btn-ghost es-btn-sm" id="esFullscreenBtn"><i class="fa-solid fa-expand"></i><span id="esFullscreenLabel">Fullscreen</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="es-banner" role="alert">
+    <div class="es-banner-inner">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div><strong>Auto-submit &amp; lock</strong> fires on: a tab switch, losing window focus, exiting fullscreen, a PrintScreen key press, or a copy/print attempt. Refreshing or leaving the page will show a browser prompt (your answers stay saved). An in-progress attempt can be resumed from the Exams tab on your profile — it does not disappear. Note: OS-level screenshots cannot be fully blocked.</div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Loading -->
+    <section id="view-loading" class="es-view es-card">
+      <div class="es-loading">
+        <div class="es-spinner" aria-hidden="true"></div>
+        <p id="loadingMsg">Loading exam…</p>
+      </div>
+    </section>
+
+    <!-- Generic error -->
+    <section id="view-error" class="es-view es-card es-center" hidden>
+      <div class="es-status-icon warn"><i class="fa-solid fa-circle-exclamation"></i></div>
+      <h2>Something went wrong</h2>
+      <p class="es-sub" id="errMsg"></p>
+      <div class="es-actions">
+        <a class="es-btn" href="profile.html"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+      </div>
+    </section>
+
+    <!-- Already submitted -->
+    <section id="view-already" class="es-view es-card es-center" hidden>
+      <div class="es-status-icon lock"><i class="fa-solid fa-lock"></i></div>
+      <h2>This exam has already been submitted.</h2>
+      <p class="es-sub">You cannot re-enter a submitted or graded exam. Check your profile for results or pending review.</p>
+      <div class="es-actions">
+        <a class="es-btn" href="profile.html"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+      </div>
+    </section>
+
+    <!-- Instructions -->
+    <section id="view-instructions" class="es-view es-card" hidden>
+      <h2 id="insTitle">Exam</h2>
+      <p class="es-sub" id="insPartLine"></p>
+      <div class="es-meta">
+        <div class="es-meta-item">
+          <div class="es-meta-label">Time limit</div>
+          <div class="es-meta-value" id="insTime">–</div>
+        </div>
+        <div class="es-meta-item">
+          <div class="es-meta-label">Questions</div>
+          <div class="es-meta-value" id="insCount">–</div>
+        </div>
+      </div>
+      <div class="es-instr-text" id="insText" hidden></div>
+      <label class="es-check" id="insCheckWrap">
+        <input type="checkbox" id="insCheck">
+        <span>I understand that switching tabs, exiting fullscreen, or attempting screenshots/printing will auto-submit and lock my exam.</span>
+      </label>
+      <div class="es-actions">
+        <button type="button" class="es-btn" id="btnStart" disabled><i class="fa-solid fa-play"></i> Start Exam</button>
+        <button type="button" class="es-btn" id="btnResume" hidden><i class="fa-solid fa-play"></i> Resume Exam</button>
+        <a class="es-back-link" href="profile.html"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+      </div>
+    </section>
+
+    <!-- Exam -->
+    <section id="view-exam" class="es-view es-card" hidden>
+      <div id="questionList"></div>
+      <div class="es-exam-footer">
+        <span class="es-answered" id="esAnswered"></span>
+        <button type="button" class="es-btn" id="btnSubmit"><i class="fa-solid fa-paper-plane"></i> Submit Exam</button>
+      </div>
+      <p class="es-submit-err" id="submitErr" role="alert"></p>
+    </section>
+
+    <!-- Result -->
+    <section id="view-result" class="es-view es-card es-center" hidden>
+      <div class="es-status-icon ok"><i class="fa-solid fa-check"></i></div>
+      <h2 id="resultTitle">Exam submitted</h2>
+      <p class="es-score" id="resultScore" hidden></p>
+      <p class="es-sub" id="resultDetail"></p>
+      <div class="es-actions">
+        <a class="es-btn" href="profile.html"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+      </div>
+    </section>
+
+    <!-- Locked (auto-submitted) -->
+    <section id="view-locked" class="es-view es-card es-center" hidden>
+      <div class="es-status-icon lock"><i class="fa-solid fa-lock"></i></div>
+      <h2>Exam auto-submitted and locked.</h2>
+      <p class="es-sub" id="lockedReason"></p>
+      <p class="es-sub" id="lockedNote" hidden>Your submission may not have reached the server. If so, contact your instructor — the exam is still locked on your side.</p>
+      <p class="es-sub">You cannot re-enter this exam.</p>
+      <div class="es-actions">
+        <a class="es-btn" href="profile.html"><i class="fa-solid fa-arrow-left"></i> Back to Profile</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Submit confirmation modal (in-page, avoids window blur from native dialogs) -->
+  <div class="es-modal-backdrop" id="submitModalBackdrop" hidden>
+    <div class="es-modal" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
+      <div class="es-modal-title" id="submitModalTitle">Submit exam?</div>
+      <p class="es-sub" id="submitModalMsg" style="color: var(--text-2); font-size: .9rem; line-height: 1.55;"></p>
+      <div class="es-actions">
+        <button type="button" class="es-btn es-btn-ghost" id="submitModalCancel"><i class="fa-solid fa-xmark"></i> Cancel</button>
+        <button type="button" class="es-btn" id="submitModalConfirm"><i class="fa-solid fa-paper-plane"></i> Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // === Auth (same pattern/keys as profile.html) ===
+    var API_URL = window.ENV && window.ENV.API_URL ? window.ENV.API_URL : 'https://bncc-s1ml.onrender.com';
+
+    function getAdminToken() {
+      var raw = localStorage.getItem('bmarpc_cadet_jwt') || localStorage.getItem('bmarpc_cadet_token');
+      if (!raw) return null;
+      try { var parsed = JSON.parse(raw); return parsed.token || parsed; }
+      catch (e) { return raw; }
+    }
+
+    function authHeaders(extra) {
+      var t = getAdminToken();
+      var h = Object.assign({}, extra || {});
+      if (t && t !== 'demo') h['Authorization'] = 'Bearer ' + t;
+      return h;
+    }
+
+    // === URL params ===
+    var params = new URLSearchParams(window.location.search);
+    var requestId = params.get('request_id');
+    var part = params.get('part');
+    var PARTS = ['mcq', 'written'];
+
+    // === State ===
+    var examStarted = false;
+    var locked = false;
+    var finished = false;
+    var submitting = false;
+    var attemptId = null;
+    var questions = [];
+    var answers = {};
+    var timerId = null;
+    var timeLimitSec = 0;
+    var startedAtMs = 0;
+    var paperTitle = '';
+    var listenersInstalled = false;
+    var hadFullscreen = false;
+
+    // Reason labels (readable)
+    var REASON_LABELS = {
+      tab_hidden: 'Tab/window switch detected',
+      window_blur: 'Window focus lost',
+      fullscreen_exit: 'Fullscreen exited',
+      printscreen_attempt: 'PrintScreen key detected',
+      print_attempt: 'Print/save shortcut detected',
+      copy_attempt: 'Copy attempt detected',
+      time_expired: 'Time limit reached'
+    };
+
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+    function esc(s) { var d = el('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+    // === Views ===
+    var VIEW_IDS = ['loading', 'error', 'already', 'instructions', 'exam', 'result', 'locked'];
+    function showView(name) {
+      VIEW_IDS.forEach(function (v) {
+        document.getElementById('view-' + v).hidden = (v !== name);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    // === Header ===
+    function renderHeader() {
+      document.getElementById('esPaperTitle').textContent = paperTitle || (part === 'mcq' ? 'MCQ Exam' : 'Written Exam');
+      document.getElementById('esPartBadge').textContent = part === 'mcq' ? 'MCQ' : 'WRITTEN';
+      var cadetEl = document.getElementById('esCadet');
+      var name = window.__cadetDisplayName || '';
+      cadetEl.textContent = name;
+      cadetEl.style.display = name ? '' : 'none';
+    }
+
+    // === Timer (server-based) ===
+    function fmtSec(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      var m = Math.floor(sec / 60), s = sec % 60;
+      return (m < 10 ? '0' + m : String(m)) + ':' + (s < 10 ? '0' + s : String(s));
+    }
+    function remainingSeconds() {
+      if (!startedAtMs) return timeLimitSec;
+      return timeLimitSec - Math.floor((Date.now() - startedAtMs) / 1000);
+    }
+    function renderTimer() {
+      var rem = remainingSeconds();
+      var timerEl = document.getElementById('esTimer');
+      document.getElementById('esTimerText').textContent = fmtSec(rem);
+      timerEl.classList.toggle('danger', examStarted && !locked && !finished && rem <= 60 && rem > 0);
+    }
+    function startTimer() {
+      stopTimer();
+      var tick = function () {
+        var rem = remainingSeconds();
+        renderTimer();
+        if (rem <= 0) { stopTimer(); autoSubmit('time_expired'); }
+      };
+      tick();
+      timerId = setInterval(tick, 1000);
+    }
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    // === Questions ===
+    function sortedQuestions() {
+      return questions.slice().sort(function (a, b) {
+        return (a.order_index == null ? 0 : a.order_index) - (b.order_index == null ? 0 : b.order_index);
+      });
+    }
+    function renderQuestions() {
+      var list = document.getElementById('questionList');
+      list.innerHTML = '';
+      var qs = sortedQuestions();
+      qs.forEach(function (q, i) {
+        var card = el('div', 'es-qcard');
+        card.appendChild(el('div', 'es-qhead', 'Question ' + (i + 1)));
+        card.appendChild(el('p', 'es-qtext', q.question_text));
+        if (part === 'mcq') {
+          var group = el('div', 'es-opts');
+          group.setAttribute('role', 'radiogroup');
+          group.setAttribute('aria-label', 'Question ' + (i + 1));
+          var opts = Array.isArray(q.options) ? q.options : [];
+          opts.forEach(function (optText, idx) {
+            var label = el('label', 'es-opt');
+            var radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'q' + q.id;
+            radio.value = String(idx);
+            radio.setAttribute('aria-label', 'Option ' + String.fromCharCode(65 + idx));
+            radio.addEventListener('change', function () {
+              answers[q.id] = idx;
+              updateAnswered();
+            });
+            label.appendChild(radio);
+            label.appendChild(el('span', 'es-opt-letter', String.fromCharCode(65 + idx)));
+            label.appendChild(el('span', 'es-opt-text', optText == null ? '' : String(optText)));
+            group.appendChild(label);
+          });
+          card.appendChild(group);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.className = 'es-answer';
+          ta.rows = 5;
+          ta.placeholder = 'Type your answer here (Bangla or English)';
+          ta.setAttribute('aria-label', 'Answer for question ' + (i + 1));
+          ta.addEventListener('input', function () {
+            answers[q.id] = ta.value;
+            updateAnswered();
+          });
+          card.appendChild(ta);
+        }
+        list.appendChild(card);
+      });
+      updateAnswered();
+    }
+    function isAnswered(q) {
+      if (part === 'mcq') return answers[q.id] != null;
+      return typeof answers[q.id] === 'string' && answers[q.id].trim() !== '';
+    }
+    function updateAnswered() {
+      var qs = sortedQuestions();
+      var done = qs.filter(function (q) { return isAnswered(q); }).length;
+      document.getElementById('esAnswered').innerHTML = 'Answered <strong>' + done + '</strong> of ' + qs.length;
+    }
+    function collectAnswers() {
+      var out = {};
+      sortedQuestions().forEach(function (q) {
+        if (part === 'mcq') {
+          if (answers[q.id] != null) out[q.id] = answers[q.id];
+        } else if (typeof answers[q.id] === 'string' && answers[q.id].trim() !== '') {
+          out[q.id] = answers[q.id];
+        }
+      });
+      return out;
+    }
+
+    // === Submit ===
+    function submitUrl() {
+      return API_URL + '/api/exams/attempts/' + encodeURIComponent(attemptId) + '/submit';
+    }
+    function setSubmitBusy(busy) {
+      document.getElementById('btnSubmit').disabled = busy;
+      document.getElementById('btnSubmit').innerHTML = busy
+        ? '<i class="fa-solid fa-spinner fa-spin"></i> Submitting…'
+        : '<i class="fa-solid fa-paper-plane"></i> Submit Exam';
+    }
+    function disableExamInputs() {
+      document.querySelectorAll('#view-exam input, #view-exam textarea, #view-exam button').forEach(function (n) {
+        n.disabled = true;
+      });
+      setSubmitBusy(true);
+    }
+    function showResult(data) {
+      var title = document.getElementById('resultTitle');
+      var score = document.getElementById('resultScore');
+      var detail = document.getElementById('resultDetail');
+      if (part === 'mcq') {
+        title.textContent = 'Your exam has been submitted!';
+        if (data && data.mcq_score != null) {
+          var total = data.mcq_total != null ? data.mcq_total : sortedQuestions().length;
+          score.textContent = 'Your score: ' + data.mcq_score + ' / ' + total;
+          score.hidden = false;
+        } else {
+          score.hidden = true;
+        }
+        detail.textContent = 'Your MCQ answers have been graded on the server. You can check the result on your profile.';
+      } else {
+        title.textContent = 'Your exam has been submitted!';
+        score.hidden = true;
+        detail.textContent = 'Submitted for admin review.';
+      }
+      showView('result');
+    }
+
+    function manualSubmit() {
+      if (submitting || locked || finished) return;
+      var qs = sortedQuestions();
+      var done = qs.filter(function (q) { return isAnswered(q); }).length;
+      var undone = qs.length - done;
+      var msg = 'You have answered ' + done + ' of ' + qs.length + ' questions.';
+      if (undone > 0) msg += ' ' + undone + ' question(s) are unanswered.';
+      msg += ' Submit now? You will not be able to change your answers afterwards.';
+      openSubmitModal(msg);
+    }
+
+    // === In-page submit confirmation modal (replaces native confirm, which blurs the window) ===
+    function openSubmitModal(message) {
+      var backdrop = document.getElementById('submitModalBackdrop');
+      if (!backdrop) return;
+      document.getElementById('submitModalMsg').textContent = message;
+      backdrop.hidden = false;
+    }
+    function closeSubmitModal() {
+      var backdrop = document.getElementById('submitModalBackdrop');
+      if (backdrop) backdrop.hidden = true;
+    }
+    function confirmManualSubmit() {
+      closeSubmitModal();
+      submitting = true;
+      setSubmitBusy(true);
+      document.getElementById('submitErr').textContent = '';
+      var payload = { answers: collectAnswers(), auto_submit_reason: null };
+      fetch(submitUrl(), {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (res.ok) {
+              finished = true;
+              stopTimer();
+              showResult(data);
+            } else if (res.status === 409) {
+              locked = true;
+              stopTimer();
+              showAlready();
+            } else {
+              submitting = false;
+              setSubmitBusy(false);
+              document.getElementById('submitErr').textContent = (data && data.error) || 'Submission failed. Please try again.';
+            }
+          });
+        })
+        .catch(function () {
+          submitting = false;
+          setSubmitBusy(false);
+          document.getElementById('submitErr').textContent = 'Could not reach the server. Please try again.';
+        });
+    }
+
+    // === Auto-submit (single, guarded) ===
+    function autoSubmit(reason) {
+      if (locked || !examStarted || finished || submitting) return;
+      closeSubmitModal();
+      locked = true;
+      stopTimer();
+      disableExamInputs();
+      var payload = { answers: collectAnswers(), auto_submit_reason: reason };
+      var post = fetch(submitUrl(), {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
+      post.then(function (res) {
+        if (!res.ok) document.getElementById('lockedNote').hidden = false;
+      }).catch(function () {
+        document.getElementById('lockedNote').hidden = false;
+      });
+      document.getElementById('lockedReason').textContent = 'Reason: ' + (REASON_LABELS[reason] || reason) + '.';
+      showView('locked');
+      // Keep Back button trapped on this screen
+      history.pushState({ esLocked: true }, '', window.location.href);
+    }
+
+    function showAlready() {
+      showView('already');
+      history.pushState({ esLocked: true }, '', window.location.href);
+    }
+    function showError(msg) {
+      document.getElementById('errMsg').textContent = msg || 'An unexpected error occurred.';
+      showView('error');
+    }
+
+    // === Anti-cheat (installed once, active only while exam is live) ===
+    function active() {
+      return examStarted && !locked && !finished;
+    }
+    function installAntiCheat() {
+      if (listenersInstalled) return;
+      listenersInstalled = true;
+
+      document.addEventListener('visibilitychange', function () {
+        if (active() && document.hidden) autoSubmit('tab_hidden');
+      });
+
+      window.addEventListener('blur', function () {
+        if (active()) autoSubmit('window_blur');
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        document.getElementById('esFullscreenLabel').textContent = document.fullscreenElement ? 'Exit' : 'Fullscreen';
+        if (document.fullscreenElement) hadFullscreen = true;
+        if (active() && hadFullscreen && !document.fullscreenElement) autoSubmit('fullscreen_exit');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!active()) return;
+        if (e.key === 'Escape') closeSubmitModal();
+        if (e.key === 'PrintScreen') {
+          e.preventDefault();
+          autoSubmit('printscreen_attempt');
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P' || e.key === 's' || e.key === 'S')) {
+          e.preventDefault();
+          autoSubmit('print_attempt');
+        }
+      }, true);
+
+      document.addEventListener('contextmenu', function (e) {
+        if (!active()) return;
+        if (e.target.closest && e.target.closest('input, textarea')) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('copy', function (e) {
+        if (!active()) return;
+        if (e.target.closest && e.target.closest('input, textarea')) return;
+        e.preventDefault();
+        autoSubmit('copy_attempt');
+      });
+
+      window.addEventListener('beforeunload', function (e) {
+        if (active()) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      window.addEventListener('popstate', function () {
+        if (locked) history.pushState({ esLocked: true }, '', window.location.href);
+      });
+    }
+
+    // === Flow ===
+    function applyAttempt(data) {
+      attemptId = data.attempt_id;
+      questions = Array.isArray(data.questions) ? data.questions : [];
+      paperTitle = data.paper_title || '';
+      timeLimitSec = Number(data.time_limit_seconds) || 0;
+      startedAtMs = Date.parse(data.started_at);
+      answers = {};
+      examStarted = true;
+      renderHeader();
+      renderQuestions();
+      showView('exam');
+      startTimer();
+      installAntiCheat();
+    }
+
+    function startExam() {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(function () {});
+      }
+      document.getElementById('loadingMsg').textContent = 'Starting exam…';
+      showView('loading');
+      fetch(API_URL + '/api/exams/attempts/start', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ request_id: requestId, part: part })
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (res.status === 409) { showAlready(); return; }
+            if (!res.ok) { showError((data && data.error) || 'Could not start the exam.'); return; }
+            applyAttempt(data);
+          });
+        })
+        .catch(function () {
+          showError('Could not reach the server. Please check your connection and go back.');
+        });
+    }
+
+    function loadPreview() {
+      showView('loading');
+      var qs = 'request_id=' + encodeURIComponent(requestId) + '&part=' + encodeURIComponent(part);
+      fetch(API_URL + '/api/exams/attempts/preview?' + qs, {
+        method: 'GET',
+        headers: authHeaders()
+      })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok) {
+              showError((data && data.error) || 'This exam is not available. It may have been cancelled or has no paper configured yet.');
+              return;
+            }
+            var st = data.existing_status;
+            if (st === 'submitted' || st === 'graded' || st === 'auto_submitted') {
+              showAlready();
+              return;
+            }
+            if (st === 'in_progress') {
+              renderInstructions(data, true);
+              return;
+            }
+            renderInstructions(data, false);
+          });
+        })
+        .catch(function () {
+          showError('Could not reach the server. Please check your connection and go back.');
+        });
+    }
+
+    function renderInstructions(preview, isResume) {
+      paperTitle = preview.paper_title || (part === 'mcq' ? 'MCQ Exam' : 'Written Exam');
+      renderHeader();
+      document.getElementById('insTitle').textContent = paperTitle;
+      document.getElementById('insPartLine').textContent = (part === 'mcq' ? 'Multiple Choice Questions' : 'Written Answers') + (isResume ? ' — in progress, ready to resume' : '');
+      document.getElementById('insTime').textContent = (preview.time_limit_minutes != null ? preview.time_limit_minutes : '–') + ' min';
+      document.getElementById('insCount').textContent = preview.question_count != null ? String(preview.question_count) : '–';
+      var insText = document.getElementById('insText');
+      if (preview.instructions) {
+        insText.textContent = preview.instructions;
+        insText.hidden = false;
+      } else {
+        insText.hidden = true;
+      }
+      var checkWrap = document.getElementById('insCheckWrap');
+      var btnStart = document.getElementById('btnStart');
+      var btnResume = document.getElementById('btnResume');
+      if (isResume) {
+        checkWrap.style.display = 'none';
+        btnStart.hidden = true;
+        btnResume.hidden = false;
+      } else {
+        checkWrap.style.display = '';
+        var chk = document.getElementById('insCheck');
+        chk.checked = false;
+        btnStart.disabled = true;
+        btnStart.hidden = false;
+        btnResume.hidden = true;
+        chk.addEventListener('change', function () { btnStart.disabled = !chk.checked; });
+      }
+      showView('instructions');
+    }
+
+    // === Init ===
+    function init() {
+      var saved = localStorage.getItem('bmarpc_cadet_token');
+      if (!saved) { window.location.href = 'login.html'; }
+      try {
+        var tokenData = JSON.parse(saved);
+        var c = tokenData.cadet || {};
+        var nm = c.name || tokenData.name || '';
+        var cn = c.cadetNo || tokenData.cadetNo || '';
+        window.__cadetDisplayName = nm ? nm : (cn ? 'Cadet ' + cn : '');
+      } catch (e) { /* optional display only */ }
+
+      document.getElementById('esPartBadge').textContent = part === 'mcq' ? 'MCQ' : (part ? part.toUpperCase() : '');
+      document.getElementById('btnStart').addEventListener('click', startExam);
+      document.getElementById('btnResume').addEventListener('click', startExam);
+      document.getElementById('btnSubmit').addEventListener('click', manualSubmit);
+      document.getElementById('submitModalCancel').addEventListener('click', closeSubmitModal);
+      document.getElementById('submitModalConfirm').addEventListener('click', confirmManualSubmit);
+      document.getElementById('esFullscreenBtn').addEventListener('click', function () {
+        if (document.fullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        } else if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        }
+      });
+
+      if (!requestId || PARTS.indexOf(part) === -1) {
+        showError('This exam link is missing or invalid. Please go back to your profile and open the exam from there.');
+        return;
+      }
+      loadPreview();
+    }
+
+    init();
+  })();
+  </script>
+  <script src="badge-suppressor.js"></script>
+</body>
+</html>
