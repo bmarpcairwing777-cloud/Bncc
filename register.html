@@ -13,13 +13,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #0a2540;
-      --primary-dark: #05182a;
-      --primary-light: #183b56;
-      --accent: #d4af37;
+      --primary: #0f2a47;
+      --primary-dark: #081a2e;
+      --primary-light: #1e3a5f;
+      --accent: #c4a052;
+      --sky: #0ea5e9;
       --white: #fff;
-      --text: #2c3e50;
-      --text-muted: #627d98;
+      --surface: #f8fafc;
+      --card-border: #dbe7f1;
+      --input-border: #cbd5e1;
+      --text: #0f2a47;
+      --text-muted: #5b7188;
       --radius: 16px;
       --radius-sm: 10px;
       --aviation-orange: #f97316;
@@ -29,9 +33,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Open Sans', sans-serif;
-      background: linear-gradient(rgba(5, 16, 28, 0.88), rgba(5, 16, 28, 0.78)),
-                  url('images/hero-jets.jpeg') center center no-repeat fixed;
+      background-color: #2f62a4;
+      background-image:
+        linear-gradient(180deg, rgba(24, 58, 112, 0.42) 0%, rgba(18, 48, 96, 0.52) 100%),
+        url('images/hero-jets.jpeg');
+      background-position: center center;
       background-size: cover;
+      background-repeat: no-repeat;
       background-attachment: fixed;
       min-height: 100vh;
       color: var(--text);
@@ -44,9 +52,9 @@
       width: 100%;
       margin: 0 auto;
       padding: 2rem 2.25rem;
-      border-radius: var(--radius);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15,42,71,0.06);
+      border: 1px solid var(--card-border);
     }
 
     .register-header {
@@ -56,12 +64,10 @@
     .register-header img {
       width: 72px;
       height: 72px;
-      object-fit: contain;
+      object-fit: cover;
       border-radius: 50%;
-      background: var(--white);
-      padding: 0.35rem;
-      border: 3px solid rgba(212,175,55,0.4);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      border: 2px solid rgba(196,160,82,0.85);
+      box-shadow: 0 4px 14px rgba(15,42,71,0.15);
     }
     .register-header h1 {
       font-family: 'Montserrat', sans-serif;
@@ -81,14 +87,25 @@
 
     .section-title {
       font-family: 'Montserrat', sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--primary);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
       margin-bottom: 0.9rem;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid rgba(212,175,55,0.3);
+      border-bottom: 2px solid rgba(196,160,82,0.45);
+      position: relative;
+    }
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      background: var(--aviation-orange);
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      vertical-align: middle;
     }
     .form-section {
       margin-bottom: 1.5rem;
@@ -127,24 +144,24 @@
       font-family: inherit;
       font-size: 0.95rem;
       padding: 0.75rem 0.9rem;
-      border: 1.5px solid #d1d5db;
+      border: 1px solid var(--input-border);
       border-radius: var(--radius-sm);
-      background: var(--white);
+      background: var(--surface);
       color: var(--text);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .field-group input:focus,
     .field-group select:focus {
       outline: none;
-      border-color: var(--aviation-orange);
-      box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(14,165,233,0.18);
     }
     .field-group input::placeholder {
       color: #9ca3af;
     }
     .field-group select {
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23627d98' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235b7188' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.75rem center;
       padding-right: 2rem;
@@ -202,11 +219,12 @@
       font-size: 1rem;
       font-weight: 700;
       border: none;
-      border-radius: var(--radius-sm);
+      border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
       margin-top: 0.25rem;
+      box-shadow: 0 4px 14px rgba(249,115,22,0.18);
     }
     .submit-btn:hover {
       background: #ea580c;
@@ -260,19 +278,29 @@
 
     @media (max-width: 768px) {
       body {
-        padding: 1rem 0.75rem;
+        background-attachment: scroll;
+        padding-left: 0;
+        padding-right: 0;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
       }
       .register-card {
-        padding: 1rem 0.9rem;
-        border-radius: 12px;
-        overflow: visible;
+        max-width: 100%;
+        width: 100%;
+        border-radius: 0;
+        margin-left: 0;
+        margin-right: 0;
+        box-shadow: none;
+        padding: 1.5rem 1rem;
+        border-left: none;
+        border-right: none;
       }
       .register-header img {
-        width: 64px;
-        height: 64px;
+        width: 60px;
+        height: 60px;
       }
       .register-header h1 {
-        font-size: 1.35rem;
+        font-size: 1.3rem;
       }
       .register-header p {
         font-size: 0.88rem;
@@ -289,6 +317,23 @@
         font-size: 16px;
         min-height: 44px;
         padding: 0.7rem 0.85rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .register-header img {
+        width: 56px;
+        height: 56px;
+      }
+      .register-header h1 {
+        font-size: 1.2rem;
+      }
+      .section-title {
+        font-size: 0.8rem;
+      }
+      .field-group input,
+      .field-group select {
+        font-size: 15px;
       }
     }
   </style>

@@ -1449,6 +1449,62 @@
       .kpi-card .kpi-icon { width: 32px; height: 32px; font-size: 1rem; }
       .topbar-right .topbar-link i { display: none; }
     }
+
+    /* ===== Cadet Skills & Readiness ===== */
+    .skills-cadet-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 640px) { .skills-cadet-bar { grid-template-columns: 1fr; } }
+
+    .skills-radar-panel {
+      background: #0f172a;
+      border-radius: var(--radius);
+      padding: 0.75rem 0.5rem;
+    }
+    .skills-radar-svg-wrap { width: 100%; max-width: 520px; margin: 0 auto; }
+    .skills-radar-svg-wrap svg { display: block; width: 100%; height: auto; }
+
+    .skills-editor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem 1.25rem; }
+    @media (max-width: 560px) { .skills-editor { grid-template-columns: 1fr; } }
+    .skill-field { min-width: 0; }
+    .skill-field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gunmetal);
+      margin-bottom: 0.35rem;
+    }
+    .skill-tier {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.12em 0.5em;
+      border-radius: 99px;
+      background: #f1f5f9;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .skill-tier.tier-adv { background: #ecfccb; color: #4d7c0f; }
+    .skill-tier.tier-prof { background: #fef9c3; color: #a16207; }
+    .skill-field-bottom { display: flex; align-items: center; gap: 0.5rem; }
+    .skill-field input[type="range"] { flex: 1; min-width: 0; accent-color: #f97316; height: 1.1rem; }
+    .skill-field input[type="number"] {
+      width: 3.2rem;
+      text-align: center;
+      font-weight: 700;
+      padding: 0.3rem 0.2rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+    }
+    .skill-meta { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 0.9rem; font-weight: 600; }
+    .skills-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+
+    @media (max-width: 480px) {
+      .skills-radar-panel { padding: 0.5rem 0.25rem; }
+    }
   </style>
 </head>
 <body>
@@ -1478,6 +1534,10 @@
         <a class="nav-item" data-view="cadets" onclick="switchView('cadets', this)">
           <i class="fa-solid fa-users"></i>
           Manage Cadets
+        </a>
+        <a class="nav-item" data-view="skills" onclick="switchView('skills', this)">
+          <i class="fa-solid fa-bullseye"></i>
+          Cadet Skills
         </a>
         <a class="nav-item" data-view="attendance" onclick="switchView('attendance', this)">
           <i class="fa-solid fa-calendar-check"></i>
@@ -1623,6 +1683,10 @@
                 <input type="text" id="name" placeholder="Full name">
               </div>
               <div class="form-group">
+                <label>Full Name (Bangla)</label>
+                <input type="text" id="addFullNameBn" name="fullNameBn" placeholder="বাংলা নাম">
+              </div>
+              <div class="form-group">
                 <label>Cadet No.</label>
                 <input type="text" id="cadetNo" placeholder="e.g. 001">
               </div>
@@ -1734,6 +1798,64 @@
             </div>
             <div id="cadetsList" class="cadet-mobile-list">
               <p style="color: var(--text-muted);">Loading cadets...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== VIEW: CADET SKILLS & READINESS ===== -->
+        <div class="view" data-view="skills" id="view-skills">
+          <div class="view-header">
+            <h1><i class="fa-solid fa-bullseye"></i> Cadet Skills &amp; Readiness</h1>
+            <p>BNCC Air Wing competency profile</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-user-gear"></i> Select Cadet</h2>
+              <span id="skillsCadetCount" style="font-size:0.8rem; font-weight:600; color:#64748b;"></span>
+            </div>
+            <div class="skills-cadet-bar">
+              <div class="form-group">
+                <label>Cadet Search</label>
+                <input type="text" id="searchSkills" placeholder="Search by name or cadet no..." oninput="filterSkillsCadets()">
+              </div>
+              <div class="form-group">
+                <label>Cadet</label>
+                <select id="skillsCadetSelect" onchange="onSkillsCadetSelected(this.value)">
+                  <option value="">Select a cadet...</option>
+                </select>
+              </div>
+            </div>
+            <div id="skillsEmptyMsg" style="margin-top: 0.75rem;"></div>
+          </div>
+
+          <div class="card" style="margin-top: 1rem;">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-bullseye"></i> Competency Radar</h2>
+            </div>
+            <div class="skills-radar-panel">
+              <p id="skillsRadarMsg" style="text-align:center; color:#94a3b8; font-size:0.85rem; padding:0.75rem 0 0.25rem; margin:0;">Select a cadet to view the competency profile.</p>
+              <div id="skillsRadarContainer"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1rem;">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-sliders"></i> Skills Editor</h2>
+            </div>
+            <div id="skillsEditorWrap" style="display: none;">
+              <p class="skill-meta" id="skillsCadetMeta"></p>
+              <div class="skills-editor" id="skillsEditor"></div>
+              <div class="form-group" style="margin-top: 0.9rem;">
+                <label>Notes</label>
+                <textarea id="skillsNotes" rows="2" placeholder="Optional assessment notes..."></textarea>
+              </div>
+              <div class="skills-actions">
+                <button type="button" class="btn btn-primary" id="skillsSaveBtn" onclick="saveCadetSkills()"><i class="fa-solid fa-floppy"></i> Save</button>
+                <button type="button" class="btn btn-outline" onclick="resetCadetSkills()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                <button type="button" class="btn btn-danger" onclick="cancelCadetSkills()"><i class="fa-solid fa-xmark"></i> Cancel</button>
+              </div>
+              <div id="skillsStatus" style="margin-top: 0.75rem;"></div>
             </div>
           </div>
         </div>
@@ -2027,6 +2149,10 @@
           <input type="text" id="editName">
         </div>
         <div class="form-group">
+          <label>Full Name (Bangla)</label>
+          <input type="text" id="editFullNameBn" name="fullNameBn" placeholder="বাংলা নাম">
+        </div>
+        <div class="form-group">
           <label>Cadet No.</label>
           <input type="text" id="editCadetNo" readonly>
         </div>
@@ -2190,7 +2316,7 @@
         const nav = document.querySelector('.nav-item[data-view="' + viewName + '"]');
         if (nav) nav.classList.add('active');
       }
-      const titles = { overview: 'Overview', cadets: 'Manage Cadets', attendance: 'Attendance', notices: 'Notices', registration: 'Registration Requests', enlistment: 'Enlistment Inquiries', 'password-resets': 'Password Resets' };
+      const titles = { overview: 'Overview', cadets: 'Manage Cadets', skills: 'Cadet Skills', attendance: 'Attendance', notices: 'Notices', registration: 'Registration Requests', enlistment: 'Enlistment Inquiries', 'password-resets': 'Password Resets' };
       document.getElementById('topbarTitle').textContent = titles[viewName] || viewName;
 
       // Close mobile sidebar
@@ -2199,6 +2325,7 @@
       // Load data for the view
       if (viewName === 'overview') loadOverviewKPIs();
       if (viewName === 'cadets') loadCadets(document.getElementById('searchCadets').value);
+      if (viewName === 'skills') loadCadetSkills();
       if (viewName === 'notices') loadNotices();
       if (viewName === 'attendance') { loadFlightDays(); loadSummary(); }
       if (viewName === 'registration') loadCadetRegistrationRequests();
@@ -2455,6 +2582,7 @@
 
       const cadetData = {
         name: document.getElementById('name').value,
+        fullNameBn: document.getElementById('addFullNameBn').value,
         cadetNo: document.getElementById('cadetNo').value,
         password: document.getElementById('password').value,
         rollSec: document.getElementById('rollSec').value,
@@ -2515,6 +2643,7 @@
         if (res.ok) {
           msg.innerHTML = '<div class="success">' + result.message + '</div>';
           document.getElementById('name').value = '';
+          document.getElementById('addFullNameBn').value = '';
           document.getElementById('cadetNo').value = '';
           document.getElementById('password').value = '';
           document.getElementById('rollSec').value = '';
@@ -2650,6 +2779,7 @@
         const cadet = result.cadet;
 
         document.getElementById('editName').value = cadet.name || '';
+        document.getElementById('editFullNameBn').value = cadet.full_name_bn || cadet.fullNameBn || '';
         document.getElementById('editCadetNo').value = cadet.cadetNo;
         document.getElementById('editRank').value = cadet.rank || '';
         document.getElementById('editRollSec').value = cadet.rollSec || '';
@@ -2682,6 +2812,7 @@
       document.getElementById('editModal').style.display = 'none';
       document.getElementById('editPhotoInput').value = '';
       document.getElementById('editPassword').value = '';
+      document.getElementById('editFullNameBn').value = '';
       document.getElementById('editPresentAddress').value = '';
       document.getElementById('editPermanentAddress').value = '';
       document.getElementById('editFathersName').value = '';
@@ -2700,6 +2831,7 @@
 
       const cadetData = {
         name: document.getElementById('editName').value,
+        fullNameBn: document.getElementById('editFullNameBn').value,
         rollSec: document.getElementById('editRollSec').value,
         batch: document.getElementById('editBatch').value,
         rank: document.getElementById('editRank').value,
@@ -3778,6 +3910,382 @@
       } else {
         el.style.display = 'none';
       }
+    }
+
+    // === CADET SKILLS & READINESS ===
+    const SKILLS_DEF = [
+      { key: 'drill_bearing', label: 'Drill & Bearing' },
+      { key: 'aviation_knowledge', label: 'Aviation Knowledge' },
+      { key: 'physical_fitness', label: 'Physical Fitness' },
+      { key: 'marksmanship', label: 'Marksmanship' },
+      { key: 'fieldcraft_navigation', label: 'Fieldcraft & Navigation' },
+      { key: 'leadership_command', label: 'Leadership & Command' },
+      { key: 'discipline_conduct', label: 'Discipline & Conduct' },
+      { key: 'first_aid_service', label: 'First Aid & Service' }
+    ];
+
+    function skillsEsc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function skillsTier(score) {
+      if (score >= 70) return { name: 'ADVANCED', cls: 'tier-adv' };
+      if (score >= 40) return { name: 'PROFICIENT', cls: 'tier-prof' };
+      return { name: 'DEVELOPING', cls: '' };
+    }
+
+    // Reusable: draws the 8-axis competency radar into any container.
+    function renderCadetSkillsRadar(container, scores) {
+      if (!container) return;
+      const cx = 280, cy = 235, R = 122;
+      const angleFor = i => -Math.PI / 2 + i * (Math.PI / 4);
+      const pt = (i, r) => [cx + r * Math.cos(angleFor(i)), cy + r * Math.sin(angleFor(i))];
+      const poly = radii => radii.map((r, i) => pt(i, r).map(n => n.toFixed(2)).join(',')).join(' ');
+
+      let svg = '<svg viewBox="0 0 560 480" xmlns="http://www.w3.org/2000/svg" aria-label="Cadet skills competency radar" role="img">';
+      // Concentric octagon grid
+      [0.2, 0.4, 0.6, 0.8, 1.0].forEach((f, idx) => {
+        svg += '<polygon points="' + poly(SKILLS_DEF.map(() => R * f)) + '" fill="none" stroke="' +
+          (idx % 2 === 0 ? '#c9a227' : '#d4a64a') + '" stroke-opacity="0.22" stroke-width="1"/>';
+      });
+      // Radial axes
+      for (let i = 0; i < 8; i++) {
+        const p = pt(i, R);
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(2) + '" y2="' + p[1].toFixed(2) + '" stroke="#c9a227" stroke-opacity="0.18" stroke-width="1"/>';
+      }
+      // Data polygon
+      const dataRadii = SKILLS_DEF.map(d => (Math.max(0, Math.min(100, Number(scores[d.key]) || 0))) / 100 * R);
+      svg += '<polygon points="' + poly(dataRadii) + '" fill="rgba(201,162,39,0.18)" stroke="#c9a227" stroke-width="2" stroke-linejoin="round"/>';
+      // Vertex markers
+      dataRadii.forEach((r, i) => {
+        const p = pt(i, r);
+        svg += '<circle cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="3.5" fill="#d4a64a"/>';
+      });
+      // Axis labels: two-line skill name + numeric score
+      const RADAR_LABELS = [
+        ['DRILL &amp;', 'BEARING'],
+        ['AVIATION', 'KNOWLEDGE'],
+        ['PHYSICAL', 'FITNESS'],
+        ['MARKSMANSHIP'],
+        ['FIELDCRAFT &amp;', 'NAVIGATION'],
+        ['LEADERSHIP', '&amp; COMMAND'],
+        ['DISCIPLINE', '&amp; CONDUCT'],
+        ['FIRST AID', '&amp; SERVICE']
+      ];
+      for (let i = 0; i < 8; i++) {
+        const a = angleFor(i);
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const score = Math.round(Number(scores[SKILLS_DEF[i].key]) || 0);
+        const lx = cx + 148 * cos, ly = cy + 148 * sin;
+        const anchor = Math.abs(cos) < 0.35 ? 'middle' : (cos > 0 ? 'start' : 'end');
+        const yAdj = sin < -0.85 ? -8 : (sin > 0.85 ? 10 : -10);
+        const x2 = lx + (anchor === 'start' ? 12 : (anchor === 'end' ? -12 : 0));
+        const nameTspans = RADAR_LABELS[i].map((line, li) =>
+          '<tspan x="' + x2.toFixed(1) + '" dy="' + (li === 0 ? 0 : 13) + '" fill="#e2e8f0" font-size="10.5" font-weight="600">' + line + '</tspan>'
+        ).join('');
+        svg += '<text x="' + x2.toFixed(1) + '" y="' + (ly + yAdj).toFixed(1) + '" text-anchor="' + anchor + '">' +
+          nameTspans +
+          '<tspan x="' + x2.toFixed(1) + '" dy="15" fill="#d4a64a" font-size="11" font-weight="700">' + String(score).padStart(2, '0') + '</tspan>' +
+          '</text>';
+      }
+      svg += '</svg>';
+      container.innerHTML = '<div class="skills-radar-svg-wrap">' + svg + '</div>';
+    }
+
+    let skillsCadets = [];
+    let skillsCurrentNo = null;
+    let skillsCurrentId = null;
+    let skillsSavedSnapshot = null;
+    let skillsLoading = false;
+    const skillsNoSaveMsg = 'This cadet has no cadet number; skills cannot be saved.';
+
+    // Stable unique option key so a cadet with no cadet_no still has its own row.
+    function skillsOptVal(c) { return c && c.id != null ? String(c.id) : ''; }
+    function skillsGetSelected() {
+      if (!skillsCurrentId) return null;
+      return skillsCadets.find(c => String(c.id) === skillsCurrentId) || null;
+    }
+    function skillsOptionLabel(c) {
+      if (c.editable === false || c.cadet_no == null || String(c.cadet_no).trim() === '') {
+        return c.name + ' (no cadet no.)';
+      }
+      return c.name + ' (' + c.cadet_no + ')';
+    }
+    // Numeric cadet-number key for a deterministic ascending sort (tolerates prefixes).
+    function skillsCadetNo(c) {
+      const raw = c && c.cadet_no != null ? String(c.cadet_no) : '';
+      const n = Number(raw.replace(/[^0-9]/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function skillsSetStatus(type, text) {
+      const el = document.getElementById('skillsStatus');
+      if (!el) return;
+      el.innerHTML = type ? '<div class="' + type + '">' + skillsEsc(text) + '</div>' : '';
+    }
+
+    async function loadCadetSkills() {
+      if (skillsLoading) return;
+      skillsLoading = true;
+      skillsSetStatus(null, '');
+      const select = document.getElementById('skillsCadetSelect');
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-skills', { headers: authHeaders() });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load cadet skills');
+        skillsCadets = data.cadets || [];
+        skillsCadets.sort(function(a, b) {
+          return skillsCadetNo(a) - skillsCadetNo(b);
+        });
+        populateSkillsSelector();
+        if (skillsCurrentId) {
+          const cur = skillsGetSelected();
+          if (cur) showSkillsForCadet(cur);
+        }
+      } catch (e) {
+        document.getElementById('skillsEmptyMsg').innerHTML = '<div class="error">' + skillsEsc(e.message) + '</div>';
+      } finally {
+        skillsLoading = false;
+      }
+    }
+
+    function populateSkillsSelector() {
+      const select = document.getElementById('skillsCadetSelect');
+      const msg = document.getElementById('skillsEmptyMsg');
+      const count = document.getElementById('skillsCadetCount');
+      if (select) select.innerHTML = '<option value="">Select a cadet...</option>';
+      if (count) count.textContent = skillsCadets.length
+        ? skillsCadets.length + ' cadet' + (skillsCadets.length === 1 ? '' : 's') : '';
+      if (!skillsCadets.length) {
+        if (msg) msg.innerHTML = '<div class="error">No cadets found.</div>';
+        renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), zeroScores());
+        document.getElementById('skillsRadarMsg').textContent = 'No cadets found.';
+        document.getElementById('skillsEditorWrap').style.display = 'none';
+        return;
+      }
+      if (msg) msg.innerHTML = '';
+      if (select) {
+        skillsCadets.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = skillsOptVal(c);
+          opt.textContent = skillsOptionLabel(c);
+          select.appendChild(opt);
+        });
+      }
+      if (!skillsCurrentId) {
+        renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), zeroScores());
+        document.getElementById('skillsRadarMsg').textContent = 'Select a cadet to view the competency profile.';
+        document.getElementById('skillsEditorWrap').style.display = 'none';
+      }
+    }
+
+    function filterSkillsCadets() {
+      const q = (document.getElementById('searchSkills').value || '').toLowerCase().trim();
+      const select = document.getElementById('skillsCadetSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">Select a cadet...</option>';
+      const matches = skillsCadets.filter(c =>
+        !q ||
+        (c.name || '').toLowerCase().includes(q) ||
+        String(c.cadet_no || '').toLowerCase().includes(q)
+      );
+      if (!matches.length) {
+        select.innerHTML = '<option value="">No cadets found.</option>';
+        return;
+      }
+      matches.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = skillsOptVal(c);
+        opt.textContent = skillsOptionLabel(c);
+        select.appendChild(opt);
+      });
+      if (skillsCurrentId && !matches.some(c => String(c.id) === skillsCurrentId)) {
+        onSkillsCadetSelected('');
+      } else if (skillsCurrentId) {
+        select.value = skillsCurrentId;
+      }
+    }
+
+    function onSkillsCadetSelected(optVal) {
+      const cur = skillsCadets.find(c => skillsOptVal(c) === optVal);
+      if (cur) showSkillsForCadet(cur);
+      else clearSkillsSelection();
+    }
+
+    function zeroScores() {
+      const z = {};
+      SKILLS_DEF.forEach(d => { z[d.key] = 0; });
+      return z;
+    }
+
+    function clearSkillsSelection() {
+      skillsCurrentNo = null;
+      skillsCurrentId = null;
+      skillsSavedSnapshot = null;
+      renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), zeroScores());
+      document.getElementById('skillsRadarMsg').textContent = 'Select a cadet to view the competency profile.';
+      document.getElementById('skillsEditorWrap').style.display = 'none';
+      skillsSetStatus(null, '');
+    }
+
+    function showSkillsForCadet(cadet) {
+      skillsCurrentNo = cadet.cadet_no != null ? cadet.cadet_no : null;
+      skillsCurrentId = cadet.id != null ? String(cadet.id) : null;
+      const canSave = cadet.editable !== false && skillsCurrentNo != null;
+      const saveBtn = document.getElementById('skillsSaveBtn');
+      if (saveBtn) saveBtn.disabled = !canSave;
+
+      const select = document.getElementById('skillsCadetSelect');
+      if (select) {
+        select.innerHTML = '<option value="">Select a cadet...</option>';
+        skillsCadets.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = skillsOptVal(c);
+          opt.textContent = skillsOptionLabel(c);
+          select.appendChild(opt);
+        });
+        select.value = skillsOptVal(cadet);
+      }
+
+      const skillsEl = document.getElementById('skillsRadarMsg');
+      const editorWrap = document.getElementById('skillsEditorWrap');
+
+      if (cadet.skills) {
+        const scores = Object.assign(zeroScores(), cadet.skills);
+        SKILLS_DEF.forEach(d => {
+          const n = Number(cadet.skills[d.key]);
+          if (Number.isInteger(n) && n >= 0 && n <= 100) scores[d.key] = n;
+        });
+        skillsEl.textContent = '';
+        renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), scores);
+        skillsSavedSnapshot = JSON.parse(JSON.stringify(scores));
+      } else {
+        skillsEl.textContent = 'No skills assessment recorded yet.';
+        renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), zeroScores());
+        skillsSavedSnapshot = JSON.parse(JSON.stringify(zeroScores()));
+      }
+
+      document.getElementById('skillsCadetMeta').textContent =
+        cadet.name + ' — ' + (cadet.cadet_no != null ? cadet.cadet_no : 'no cadet number') +
+        (cadet.roll_sec ? ' · ' + cadet.roll_sec : '') +
+        (cadet.rank ? ' · ' + cadet.rank : '') +
+        (cadet.batch ? ' · Batch ' + cadet.batch : '');
+
+      const editor = document.getElementById('skillsEditor');
+      editor.innerHTML = SKILLS_DEF.map(d => {
+        const val = cadet.skills ? (cadet.skills[d.key] || 0) : 0;
+        const t = skillsTier(val);
+        return '<div class="skill-field" data-key="' + d.key + '">' +
+          '<div class="skill-field-top"><span>' + skillsEsc(d.label) + '</span>' +
+          '<span class="skill-tier ' + t.cls + '" data-tier></span></div>' +
+          '<div class="skill-field-bottom">' +
+          '<input type="range" min="0" max="100" step="1" value="' + val + '" data-slider oninput="onSkillSliderInput(this)">' +
+          '<input type="number" min="0" max="100" step="1" value="' + val + '" data-number oninput="onSkillNumberInput(this)">' +
+          '</div></div>';
+      }).join('');
+      editorWrap.style.display = '';
+      document.getElementById('skillsNotes').value = cadet.skills ? (cadet.skills.notes || '') : '';
+      updateSkillTierChips();
+      skillsSetStatus(null, canSave ? '' : skillsNoSaveMsg);
+      if (saveBtn && !canSave) saveBtn.title = skillsNoSaveMsg;
+    }
+
+    function onSkillSliderInput(el) {
+      const num = el.parentElement.querySelector('[data-number]');
+      if (num && document.activeElement !== num) num.value = el.value;
+      updateSkillTierChips();
+    }
+
+    function onSkillNumberInput(el) {
+      const slider = el.parentElement.querySelector('[data-slider]');
+      let v = parseInt(el.value, 10);
+      if (isNaN(v)) v = 0;
+      if (v < 0) v = 0;
+      if (v > 100) v = 100;
+      if (slider) slider.value = v;
+      updateSkillTierChips();
+    }
+
+    function readSkillValues() {
+      const out = {};
+      document.querySelectorAll('#skillsEditor .skill-field').forEach(f => {
+        const num = f.querySelector('[data-number]');
+        out[f.getAttribute('data-key')] = num ? parseInt(num.value, 10) : 0;
+      });
+      return out;
+    }
+
+    function updateSkillTierChips() {
+      const values = readSkillValues();
+      document.querySelectorAll('#skillsEditor .skill-field').forEach(f => {
+        const chip = f.querySelector('[data-tier]');
+        if (!chip) return;
+        const t = skillsTier(values[f.getAttribute('data-key')] || 0);
+        chip.textContent = t.name;
+        chip.className = 'skill-tier ' + t.cls;
+      });
+    }
+
+    async function saveCadetSkills() {
+      const sel = skillsGetSelected();
+      if (!sel) {
+        skillsSetStatus('error', 'Select a cadet before saving.');
+        return;
+      }
+      if (sel.editable === false || sel.cadet_no == null || String(sel.cadet_no).trim() === '') {
+        skillsSetStatus('error', skillsNoSaveMsg);
+        return;
+      }
+      const values = readSkillValues();
+      for (const d of SKILLS_DEF) {
+        const v = values[d.key];
+        if (!Number.isInteger(v) || v < 0 || v > 100) {
+          skillsSetStatus('error', 'All skill scores must be whole numbers between 0 and 100.');
+          return;
+        }
+        values[d.key] = v;
+      }
+      const notes = document.getElementById('skillsNotes').value;
+      const body = Object.assign({}, values, { notes: typeof notes === 'string' ? notes : '' });
+      try {
+        const res = await fetch(API_URL + '/api/admin/cadet-skills/' + encodeURIComponent(sel.cadet_no), {
+          method: 'PUT',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save skills assessment');
+        const cur = skillsGetSelected();
+        if (cur) { cur.skills = data.skills; cur.hasRecord = true; }
+        skillsSavedSnapshot = JSON.parse(JSON.stringify(data.skills));
+        renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), data.skills);
+        document.getElementById('skillsRadarMsg').textContent = '';
+        skillsSetStatus('success', data.message || 'Skills assessment saved.');
+        setTimeout(() => skillsSetStatus(null, ''), 4000);
+      } catch (e) {
+        skillsSetStatus('error', e.message);
+      }
+    }
+
+    function resetCadetSkills() {
+      if (!skillsGetSelected() || !skillsSavedSnapshot) return;
+      const snap = JSON.parse(JSON.stringify(skillsSavedSnapshot));
+      document.querySelectorAll('#skillsEditor .skill-field').forEach(f => {
+        const k = f.getAttribute('data-key');
+        const slider = f.querySelector('[data-slider]');
+        const num = f.querySelector('[data-number]');
+        if (slider) slider.value = snap[k];
+        if (num) num.value = snap[k];
+      });
+      updateSkillTierChips();
+      renderCadetSkillsRadar(document.getElementById('skillsRadarContainer'), snap);
+      skillsSetStatus('success', 'Editor reset to the last saved assessment.');
+      setTimeout(() => skillsSetStatus(null, ''), 3000);
+    }
+
+    function cancelCadetSkills() {
+      const cur = skillsGetSelected();
+      if (cur) showSkillsForCadet(cur);
     }
 
     // === INITIAL LOAD ===

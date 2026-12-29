@@ -372,7 +372,8 @@ app.post('/login', async (req, res) => {
 // ---------- Register ----------
 
 app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
-  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, dateOfBirth, birthRegistrationNumber, bloodGroup } = req.body;
+  const { name, cadetNo, password, rollSec, batch, rank, shift, nationality, sex, photoUrl, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, dateOfBirth, birthRegistrationNumber, bloodGroup, fullNameBn, full_name_bn } = req.body;
+  const fullNameBnValue = fullNameBn !== undefined ? fullNameBn : full_name_bn;
 
   if (!name || !cadetNo || !password) {
     return res.status(400).json({ error: 'Name, Cadet No, and Password are required' });
@@ -417,6 +418,7 @@ app.post('/register', verifyAdmin, upload.single('photo'), async (req, res) => {
     date_of_birth: dateOfBirth || null,
     birth_registration_number: birthRegistrationNumber || '',
     blood_group: bloodGroup || '',
+    full_name_bn: fullNameBnValue || null,
   });
 
   if (error) return res.status(500).json({ error: error.message });
@@ -592,12 +594,14 @@ app.get('/students/:cadetNo', async (req, res) => {
       mothersName: safe.mothers_name || '',
       mobileWhatsapp: safe.mobile_whatsapp || '',
       lastUpdated: safe.last_updated,
+      fullNameBn: safe.full_name_bn || '',
     },
   });
 });
 
 app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, res) => {
   const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail, dateOfBirth, birthRegistrationNumber, bloodGroup } = req.body;
+  const fullNameBn = req.body.fullNameBn !== undefined ? req.body.fullNameBn : req.body.full_name_bn;
 
   const updatePayload = {};
   if (name) updatePayload.name = name;
@@ -618,6 +622,7 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
   if (dateOfBirth) updatePayload.date_of_birth = dateOfBirth;
   if (birthRegistrationNumber) updatePayload.birth_registration_number = birthRegistrationNumber;
   if (bloodGroup) updatePayload.blood_group = bloodGroup;
+  if (fullNameBn !== undefined) updatePayload.full_name_bn = fullNameBn || null;
   if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
 
   updatePayload.last_updated = new Date().toISOString();
@@ -645,6 +650,7 @@ app.put('/students/:cadetNo', verifyAdmin, upload.single('photo'), async (req, r
       mothersName: safe.mothers_name || '',
       mobileWhatsapp: safe.mobile_whatsapp || '',
       lastUpdated: safe.last_updated,
+      fullNameBn: safe.full_name_bn || '',
     },
   });
 });
@@ -694,6 +700,7 @@ app.get('/api/cadets/:cadet_no', apiCadetsHandler);
 
 app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req, res) => {
   const { name, rollSec, batch, rank, shift, nationality, sex, photoUrl, password, presentAddress, permanentAddress, fathersName, mothersName, mobileWhatsapp, personalEmail, dateOfBirth, birthRegistrationNumber, bloodGroup } = req.body;
+  const fullNameBn = req.body.fullNameBn !== undefined ? req.body.fullNameBn : req.body.full_name_bn;
   const updatePayload = {};
   if (name) updatePayload.name = name;
   if (rollSec) updatePayload.roll_sec = rollSec;
@@ -713,6 +720,7 @@ app.put('/api/cadets/:cadet_no', verifyAdmin, upload.single('photo'), async (req
   if (dateOfBirth) updatePayload.date_of_birth = dateOfBirth;
   if (birthRegistrationNumber) updatePayload.birth_registration_number = birthRegistrationNumber;
   if (bloodGroup) updatePayload.blood_group = bloodGroup;
+  if (fullNameBn !== undefined) updatePayload.full_name_bn = fullNameBn || null;
   if (password) updatePayload.password_hash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
   updatePayload.last_updated = new Date().toISOString();
 
@@ -1251,6 +1259,7 @@ app.post('/api/admin/cadet-registration-requests/:id/approve', verifyAdmin, asyn
       present_address: request.present_address || '',
       permanent_address: request.permanent_address || '',
       personal_email: request.personal_email || '',
+      full_name_bn: request.full_name_bn || null,
       is_admin: false
     })
     .select()
@@ -2164,6 +2173,131 @@ app.post('/api/password-reset/email/reset', async (req, res) => {
     console.error('/reset error:', err.message);
     return res.status(500).json({ error: 'Server error' });
   }
+});
+
+// ---------- Cadet Skills & Readiness ----------
+
+const CADET_SKILL_KEYS = [
+  'drill_bearing',
+  'aviation_knowledge',
+  'physical_fitness',
+  'marksmanship',
+  'fieldcraft_navigation',
+  'leadership_command',
+  'discipline_conduct',
+  'first_aid_service',
+];
+
+function parseSkillPayload(body) {
+  const scores = {};
+  for (const key of CADET_SKILL_KEYS) {
+    const raw = body ? body[key] : undefined;
+    if (raw === undefined || raw === null || raw === '') return { invalid: key, scores };
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 0 || value > 100) return { invalid: key, scores };
+    scores[key] = value;
+  }
+  return { invalid: null, scores };
+}
+
+app.get('/api/admin/cadet-skills', verifyAdmin, async (req, res) => {
+  const [cadetsRes, skillsRes] = await Promise.all([
+    supabase.from('cadets').select('id, name, cadet_no, roll_sec, batch, rank, shift, is_admin')
+      .order('cadet_no', { ascending: true }),
+    supabase.from('cadet_skills').select('*'),
+  ]);
+
+  if (cadetsRes.error) return res.status(500).json({ error: cadetsRes.error.message });
+  if (skillsRes.error) return res.status(500).json({ error: skillsRes.error.message });
+
+  const skillsByNo = {};
+  (skillsRes.data || []).forEach(s => { skillsByNo[s.cadet_no] = s; });
+
+  const cadets = (cadetsRes.data || []).map(c => {
+    // A cadet with a null/empty cadet_no is still listed but cannot be saved.
+    const rawNo = c.cadet_no;
+    const hasNo = rawNo != null && String(rawNo).trim() !== '';
+    const no = hasNo ? rawNo : null;
+    const record = hasNo ? skillsByNo[rawNo] || null : null;
+    return {
+      id: c.id,
+      name: c.name,
+      cadet_no: no,
+      roll_sec: c.roll_sec,
+      batch: c.batch,
+      rank: c.rank,
+      shift: c.shift,
+      is_admin: c.is_admin,
+      hasRecord: Boolean(record),
+      editable: Boolean(hasNo),
+      skills: record,
+    };
+  });
+
+  res.json({ message: 'Cadet skills loaded', cadets });
+});
+
+app.get('/api/admin/cadet-skills/:cadet_no', verifyAdmin, async (req, res) => {
+  const cadetNo = req.params.cadet_no;
+
+  const cadetRes = await supabase.from('cadets').select('id, name, cadet_no, roll_sec, rank').eq('cadet_no', cadetNo).limit(1);
+  if (cadetRes.error) return res.status(500).json({ error: cadetRes.error.message });
+  if (!cadetRes.data || cadetRes.data.length === 0) return res.status(404).json({ error: 'Cadet not found' });
+
+  const skillsRes = await supabase.from('cadet_skills').select('*').eq('cadet_no', cadetNo).limit(1);
+  if (skillsRes.error) return res.status(500).json({ error: skillsRes.error.message });
+
+  const skill = (skillsRes.data && skillsRes.data[0]) || null;
+  res.json({
+    message: skill ? 'Skills assessment loaded' : 'No skills assessment recorded yet',
+    cadet: cadetRes.data[0],
+    skills: skill,
+  });
+});
+
+app.put('/api/admin/cadet-skills/:cadet_no', verifyAdmin, async (req, res) => {
+  const cadetNo = req.params.cadet_no;
+
+  const cadetRes = await supabase.from('cadets').select('id, name, cadet_no').eq('cadet_no', cadetNo).limit(1);
+  if (cadetRes.error) return res.status(500).json({ error: cadetRes.error.message });
+  if (!cadetRes.data || cadetRes.data.length === 0) return res.status(404).json({ error: 'Cadet not found' });
+
+  const parsed = parseSkillPayload(req.body);
+  if (parsed.invalid) {
+    return res.status(400).json({ error: "Invalid value for '" + parsed.invalid + "'. All skill scores must be integers between 0 and 100." });
+  }
+
+  const payload = {
+    cadet_no: cadetNo,
+    ...parsed.scores,
+    notes: req.body.notes !== undefined && typeof req.body.notes === 'string' ? req.body.notes : '',
+    updated_at: new Date().toISOString(),
+    updated_by: req.user.name,
+  };
+
+  const upsertRes = await supabase.from('cadet_skills').upsert(payload, { onConflict: 'cadet_no' });
+  if (upsertRes.error) return res.status(500).json({ error: upsertRes.error.message });
+
+  res.json({ message: 'Skills assessment saved', cadet_no: cadetNo, skills: payload });
+});
+
+// Read-only self access: a logged-in cadet may view their own skills; admins may view any cadet.
+app.get('/api/cadets/:cadet_no/skills', async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'Authentication required' });
+
+  const cadetNo = req.params.cadet_no;
+  if (!req.user.is_admin && req.user.cadetNo !== cadetNo) {
+    return res.status(403).json({ error: "Access to this cadet's skills is restricted" });
+  }
+
+  const skillsRes = await supabase.from('cadet_skills').select('*').eq('cadet_no', cadetNo).limit(1);
+  if (skillsRes.error) return res.status(500).json({ error: skillsRes.error.message });
+
+  res.json({
+    message: 'Skills assessment loaded',
+    cadet_no: cadetNo,
+    skills: (skillsRes.data && skillsRes.data[0]) || null,
+  });
 });
 
 // ---------- Boot ----------

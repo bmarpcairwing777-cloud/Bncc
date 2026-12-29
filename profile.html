@@ -12,700 +12,888 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
+    /* === Light Air Wing design system === */
     :root {
-      --primary: #2c3e50;
-      --primary-light: #34495e;
-      --primary-dark: #1a2530;
-      --accent: #3498db;
-      --accent-hover: #2980b9;
-      --accent-dark: #16a085;
-      --bg: #f8f9fa;
-      --bg-light: #e9ecef;
-      --white: #ffffff;
-      --text: #2c3e50;
-      --text-muted: #6c757d;
-      --border: #dee2e6;
+      --bg-0: #eaf4fb;
+      --bg-1: #f8fafc;
+      --bg-2: #eef6fc;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --well: #f1f5f9;
+      --line: #dbe7f1;
+      --line-soft: #e4edf5;
+      --text: #0f2a47;
+      --text-2: #475569;
+      --muted: #64748b;
+      --af-blue: #1b4f8a;
+      --gold: #c9a227;
+      --gold-2: #d4a64a;
+      --orange: #f97316;
+      --sky: #0ea5e9;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(15,42,71,0.06);
+      --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --radius: 12px;
-      --gunmetal: #475569;
-      --aviation-orange: #f97316;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
     body {
       font-family: 'Open Sans', sans-serif;
-      background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.2)),
-                  url('images/hero-jets.jpeg') center center no-repeat;
-      background-size: cover;
-      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding: 1.5rem;
+      padding: 1.25rem;
+      background:
+        repeating-linear-gradient(0deg, rgba(27,79,138,0.035) 0, rgba(27,79,138,0.035) 1px, transparent 1px, transparent 48px),
+        repeating-linear-gradient(90deg, rgba(27,79,138,0.035) 0, rgba(27,79,138,0.035) 1px, transparent 1px, transparent 48px),
+        linear-gradient(160deg, #eaf4fb 0%, #f8fafc 55%, #eef6fc 100%);
+      background-attachment: fixed;
     }
+    body::-webkit-scrollbar { width: 10px; }
+    body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+    #cadetsList { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    #cadetsList::-webkit-scrollbar { width: 8px; }
+    #cadetsList::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+
     .profile-container {
-      max-width: 900px;
-      margin: 4rem auto;
-      padding: 1.5rem;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0;
     }
-    .profile-header {
-      text-align: center;
-      margin-bottom: 3rem;
-    }
-    .profile-header h1 {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 2.2rem;
-      color: var(--text);
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-    .profile-header p {
-      color: #446280;
-      font-size: 1.1rem;
-      font-weight: 500;
-    }
-    .profile-card {
-      background: var(--white);
-      border-radius: var(--radius);
-      box-shadow: 0 25px 60px rgba(0,0,0,0.08);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .rank-badge {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: var(--white);
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.4rem;
-      font-weight:700;
-      padding: 1.25rem 2.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      border-radius: 0 0 var(--radius) var(--radius);
-      margin-bottom: 1.5rem;
-    }
-    .mobile-profile-banner {
-      display: none;
-    }
-    .profile-photo-section {
-      display: flex;
-      justify-content: center;
-      padding: 2rem 0 1.5rem;
-      background: var(--bg-light);
-    }
-    .profile-photo-section img {
-      width: 140px;
-      height: 140px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 4px solid var(--accent);
-      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-      transition: transform 0.3s ease;
-    }
-    .profile-photo-section img:hover {
-      transform: scale(1.05);
-    }
-    .profile-details {
-      padding: 2.5rem;
-    }
-    .cv-section {
-      margin-bottom: 2.5rem;
-    }
-    .cv-section h3 {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.35rem;
-      color: var(--primary);
-      padding-bottom: 0.75rem;
-      border-bottom: 2px dashed var(--border);
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .cv-section h3 i {
-      color: var(--accent);
-      font-size: 1.2rem;
-    }
-    .cv-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1.5rem;
-    }
-    .cv-item {
+
+    /* === Top banner (institutional jet hero) === */
+    .hero-banner {
+      position: relative;
       display: flex;
       flex-direction: column;
-      min-width: 150px;
-    }
-    .cv-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 0.3rem;
-      font-weight: 600;
-    }
-    .cv-value {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.15rem;
-      color: var(--text);
-      font-weight: 600;
-    }
-    /* Real-time status: 3-column grid widget with uppercase labels */
-    .real-time-status {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      margin-top: 1.5rem;
-      background: var(--white);
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.45rem;
+      background:
+        linear-gradient(180deg, rgba(7,20,42,0.72) 0%, rgba(7,20,42,0.86) 100%),
+        url('images/hero-jets.jpeg') center / cover no-repeat;
+      border: 1px solid rgba(212,166,74,0.35);
+      border-radius: 14px;
+      padding: 2rem 1.25rem 1.75rem;
+      margin-bottom: 1.25rem;
       overflow: hidden;
     }
-    .status-item {
-      padding: 1.25rem 1rem;
-      text-align: center;
-      border-right: 1px solid #e2e8f0;
+    .hero-banner > * { min-width: 0; max-width: 100%; }
+    #profileBadge { display: none; }
+    .hero-avatar-slot { display: none; }
+    .hero-crest {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(212,166,74,0.9);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      background: #0b1830;
     }
-    .status-item:last-child {
-      border-right: none;
+    .hero-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+      margin: 0;
+      overflow-wrap: anywhere;
     }
-    .status-label {
-      display: block;
-      font-size: 0.65rem;
+    .hero-rank {
+      margin: -0.3rem 0 0.2rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(226,232,240,0.92);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+    .hero-meta {
+      margin: 0 0 0.2rem;
+      font-family: var(--mono);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      max-width: 620px;
+    }
+    .hero-meta-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-width: 0;
+      background: rgba(15,23,42,0.45);
+      border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      backdrop-filter: blur(4px);
+      overflow-wrap: anywhere;
+    }
+    .hero-meta-label {
+      color: #d4a64a;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.62rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-meta-value {
+      color: #ffffff;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .hero-status {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-width: 0;
+      max-width: 100%;
+      background: rgba(7,20,42,0.6);
+      border: 1px solid rgba(226,232,240,0.16);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      backdrop-filter: blur(6px);
+    }
+    .hero-status-dot {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(22,163,74,0.25);
+    }
+    .hero-status-a,
+    .hero-status-b { display: contents; }
+    .hero-status-sep { color: rgba(148,163,184,0.6); }
+    .hero-status #attendance-status {
+      font-weight: 700;
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .hero-status #attendance-status .fa-times-circle { color: #f87171; }
+    .hero-status #last-sync { color: rgba(226,232,240,0.75); }
+    .hero-status .last-updated { margin: 0; }
+    .hero-status .last-updated p { margin: 0; color: rgba(226,232,240,0.7); }
+
+    /* === Console layout: sidebar + main === */
+    .profile-console {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .profile-sidebar {
+      position: sticky;
+      top: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+    }
+    .cv-dash-tabbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .cv-dash-tab {
+      flex: 0 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.6rem 0.8rem;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: 'Open Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: left;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .cv-dash-tab:hover { background: rgba(27,79,138,0.06); color: var(--text); }
+    .cv-dash-tab.active {
+      color: var(--text);
+      background: rgba(249,115,22,0.10);
+    }
+    .cv-dash-tab.active::before {
+      content: '';
+      position: absolute;
+      left: -0.75rem;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--orange);
+    }
+    .cv-dash-tab i { color: var(--gold); width: 1.1rem; text-align: center; }
+    .cv-dash-tab.active i { color: var(--orange); }
+    .sidebar-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 0.65rem 0.25rem;
+    }
+    .cv-dash-panel { display: none; }
+    .cv-dash-panel.active { display: block; }
+    .cv-dash-admin-only { display: none; }
+    .cv-dash-tab.cv-dash-admin-visible { display: flex; }
+    .sidebar-footer { padding: 0.65rem 0.25rem 0.15rem; }
+    .mobile-footer { display: none; }
+
+    /* === Console sections / cards === */
+    .console-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .console-section:last-child { margin-bottom: 0; }
+    .console-section h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .console-section h3 i { color: var(--gold); font-size: 0.8rem; }
+    .cv-dash-personal { display: flex; flex-direction: column; }
+    .cv-dash-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 0.9rem 1rem 0.4rem;
+    }
+    .cv-dash-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      margin-bottom: 0.15rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .cv-dash-card h3 i { color: var(--orange); font-size: 0.8rem; }
+    .cv-dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--line-soft);
+    }
+    .cv-dash-grid .cv-info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.65rem 0.25rem;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+    .cv-info-item.full { grid-column: 1 / -1; }
+    .cv-info-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .cv-info-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .profile-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1.25rem;
+      padding-top: 0.85rem;
+    }
+    .profile-info-item {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+    }
+    .profile-info-item.full { grid-column: 1 / -1; }
+
+    /* === Password form === */
+    .pw-form { display: flex; flex-direction: column; gap: 0.6rem; max-width: 420px; margin-top: 0.6rem; }
+    .pw-form input {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: 'Open Sans', sans-serif;
+      min-height: 44px;
+      transition: border-color 0.15s ease;
+    }
+    .pw-form input::placeholder { color: var(--muted); }
+    .pw-form input:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 2px rgba(14,165,233,0.18); }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(249,115,22,0.25);
+    }
+    .btn-primary:hover { background: #ea6a0a; }
+    #pwMsg { font-size: 0.85rem; margin: 0; color: var(--muted); }
+
+    /* === Attendance === */
+    .att-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-bottom: 1.25rem; }
+    .att-stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .att-stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--gold);
+    }
+    .att-stat-card.att-card-present::before { background: var(--green); }
+    .att-stat-card.att-card-absent::before { background: var(--red); }
+    .att-stat-card .att-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .att-stat-card .att-label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .att-table-profile { width: 100%; border-collapse: collapse; }
+    .att-table-profile th, .att-table-profile td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 0.85rem;
+    }
+    .att-table-profile th {
+      background: var(--well);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+    }
+    .att-table-profile td { color: var(--text); }
+    .att-table-profile td:last-child { text-align: right; }
+    .att-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-present { color: #15803d; background: rgba(22,163,74,0.10); border-color: rgba(22,163,74,0.40); }
+    .badge-absent { color: #dc2626; background: rgba(220,38,38,0.10); border-color: rgba(220,38,38,0.40); }
+    .badge-suspended { color: #a16207; background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.40); }
+    .att-empty { text-align: center; padding: 1.5rem; color: var(--muted); font-style: italic; font-size: 0.85rem; }
+
+    /* === Skills & Readiness === */
+    .skills-radar-panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.75rem 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .skills-radar-svg-wrap { width: 100%; max-width: 460px; margin: 0 auto; }
+    .skills-radar-svg-wrap svg { display: block; width: 100%; height: auto; }
+    .skills-radar-msg { text-align: center; color: #94a3b8; font-size: 0.85rem; padding: 0.5rem 0 0.25rem; margin: 0; }
+
+    /* === Manage Cadets (inline panel) === */
+    .cadet-mgmt-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .cadet-mgmt-card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-2);
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cadet-mgmt-card h3 i { color: var(--orange); }
+    .cadet-mgmt-search { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .cadet-mgmt-search input {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: 'Open Sans', sans-serif;
+      min-height: 44px;
+    }
+    .cadet-mgmt-search input::placeholder { color: var(--muted); }
+    .cadet-mgmt-search input:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 2px rgba(14,165,233,0.18); }
+    #cadetsList { max-height: 300px; overflow-y: auto; }
+    .cadet-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
       margin-bottom: 0.5rem;
     }
-    .status-value {
+    .cadet-row:last-child { margin-bottom: 0; }
+    .cadet-row strong { color: var(--text); font-size: 0.88rem; font-weight: 600; }
+    .cadet-row-meta {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+    .cadet-row-actions { display: flex; align-items: center; gap: 0.5rem; flex: 0 0 auto; }
+    .cadet-admin-tag {
+      background: rgba(212,166,74,0.14);
+      color: #8a6d1a;
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid rgba(212,166,74,0.40);
+    }
+    .cadet-promote-btn {
+      background: rgba(212,166,74,0.12);
+      color: #8a6d1a;
+      border: 1px solid rgba(212,166,74,0.45);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: 'Open Sans', sans-serif;
+    }
+    .cadet-promote-btn:hover { background: rgba(212,166,74,0.22); }
+    .cadet-demote-btn {
+      background: rgba(220,38,38,0.08);
+      color: #dc2626;
+      border: 1px solid rgba(220,38,38,0.40);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: 'Open Sans', sans-serif;
+    }
+    .cadet-demote-btn:hover { background: rgba(220,38,38,0.16); }
+    .cadet-mgmt-empty { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 1rem; }
+    .cadet-mgmt-error {
+      color: var(--red);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 0.85rem 1rem;
+      background: rgba(220,38,38,0.06);
+      border: 1px solid rgba(220,38,38,0.30);
+      border-radius: 8px;
+    }
+
+    /* === Admin panel link card === */
+    .admin-card p { color: var(--muted); font-size: 0.85rem; margin: 0.6rem 0 1rem; }
+
+    /* === Logout === */
+    .logout-btn {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      font-size: 0.95rem;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 1rem;
+      background: #ffffff;
+      border: 1px solid rgba(220,38,38,0.35);
+      color: #dc2626;
+      border-radius: 8px;
       font-weight: 600;
-      color: var(--text);
-    }
-    .status-indicator {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      background: #2e7d32;
-      border-radius: 50%;
-      animation: pulse 2s infinite;
-      flex-shrink: 0;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
-    }
-    .last-updated {
-      text-align: center;
-      color: var(--text-muted);
+      font-family: 'Open Sans', sans-serif;
       font-size: 0.85rem;
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid #e2e8f0;
-    }
-    .logout-btn {
-      display: block;
-      margin: 3rem auto 0;
-      padding: 0.95rem 2.75rem;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: var(--accent);
-      border: none;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.05rem;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.2s ease;
       text-decoration: none;
-      text-align: center;
-      box-shadow: 0 4px 15px rgba(44, 62, 80, 0.25);
     }
-    .logout-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(44, 62, 80, 0.35);
+    .logout-btn:hover { background: rgba(220,38,38,0.06); border-color: rgba(220,38,38,0.55); }
+    .logout-btn i { font-size: 0.85rem; }
+
+    /* === Mobile / small screens === */
+    @media (max-width: 900px) {
+      body { padding: 0.75rem; }
+      .profile-console { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+      .profile-sidebar { position: static; padding: 0.5rem; min-width: 0; }
+      .cv-dash-tabbar {
+        flex-direction: row;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.4rem;
+        padding: 0.35rem;
+        scrollbar-width: none;
+      }
+      .cv-dash-tabbar::-webkit-scrollbar { display: none; }
+      .cv-dash-tab {
+        white-space: nowrap;
+        padding: 0.55rem 0.8rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+      }
+      .cv-dash-tab.active::before { display: none; }
+      .cv-dash-tab.active { background: rgba(249,115,22,0.12); color: #c2410c; }
+      .sidebar-divider { display: none; }
+      .sidebar-footer { display: none; }
+      .mobile-footer { display: block; }
+      .hero-banner { margin-bottom: 0.9rem; padding: 1.25rem 1rem 1.1rem; }
+      .hero-crest { width: 56px; height: 56px; }
+      .hero-name { font-size: 1.35rem; }
+      .hero-rank { font-size: 0.88rem; }
+      .profile-main { padding: 0; }
+      .console-section { padding: 0.85rem 0.9rem; }
+      .att-stats { grid-template-columns: 1fr 1fr; }
     }
-    .logout-btn i {
-      margin-right: 0.5rem;
-    }
-    /* Admin Panel CTA — aviation orange, distinct from logout */
-    .admin-panel-btn {
-      display: inline-block;
-      padding: 0.6rem 1.4rem;
-      background: var(--aviation-orange);
-      color: #ffffff;
-      border: none;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      text-decoration: none;
-      text-align: center;
-      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.3);
-    }
-    .admin-panel-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.45);
-    }
-    .admin-panel-btn i {
-      margin-right: 0.4rem;
-    }
+    /* === Mobile full-bleed: edge-to-edge like login.html (<=768px) === */
     @media (max-width: 768px) {
       html {
         overflow-x: hidden;
         overflow-y: auto;
       }
       body {
+        padding: 0;
         overflow-x: hidden;
         overflow-y: auto;
-        min-height: auto;
-        padding: 0;
-      }
-      .profile-header {
-        display: none;
       }
       .profile-container {
-        margin: 0;
-        padding: 0;
-        width: 100%;
         max-width: 100%;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
       }
-      .profile-card {
+      .hero-banner {
         border-radius: 0;
-        border-left: none;
-        border-right: none;
-        overflow: hidden;
+        border-left: 0;
+        border-right: 0;
+        margin-left: 0;
+        margin-right: 0;
+        width: 100%;
       }
-      .rank-badge {
-        font-size: 1.1rem;
-        padding: 1rem 1.5rem;
+      .profile-sidebar {
         border-radius: 0;
-        display: none;
+        border-left: 0;
+        border-right: 0;
+        margin: 0;
+        width: 100%;
       }
-      .profile-photo-section {
-        padding: 1.5rem 1rem 1rem;
+      .cv-dash-tabbar {
+        width: 100%;
+        margin: 0;
       }
-      .profile-photo-section img {
-        width: 110px;
-        height: 110px;
-      }
-      .profile-details {
-        padding: 0;
-      }
-      .mobile-profile-banner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-image: url('images/hero-jets.jpeg');
-        background-size: cover;
-        background-position: center;
-        height: 200px;
-        position: relative;
-        border-top-left-radius: 12px;
-        border-top-right-radius: 12px;
+      .console-section {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
         margin-bottom: 0;
       }
-      .mobile-profile-banner::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background-color: rgba(15, 23, 42, 0.7);
-        border-top-left-radius: 12px;
-        border-top-right-radius: 12px;
-      }
-      .mobile-profile-banner .banner-logo {
-        width: 60px;
-        height: 60px;
-        object-fit: cover;
-        border-radius: 50%;
-        margin-bottom: 0.5rem;
-        z-index: 1;
-      }
-      .mobile-profile-banner .banner-name {
-        color: var(--white);
-        font-family: 'Montserrat', sans-serif;
-        font-size: 1.25rem;
-        font-weight: 700;
-        margin: 0;
-        z-index: 1;
-      }
-      .mobile-profile-banner .banner-rank {
-        color: var(--white);
-        font-family: 'Montserrat', sans-serif;
-        font-size: 0.95rem;
-        opacity: 0.95;
-        margin: 0;
-        z-index: 1;
-      }
-      .cv-section {
-        background: transparent;
-        padding: 1rem 0;
+      .cv-dash-card {
         border-radius: 0;
-        margin-bottom: 1rem;
+        border-left: 0;
+        border-right: 0;
       }
-      .cv-section:first-of-type {
-        border-top: none;
+      .cadet-mgmt-card {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
       }
-      .cv-section h3 {
-        font-size: 1.1rem;
-        padding-bottom: 0.5rem;
-        margin-bottom: 1rem;
-        border-bottom: 2px dashed var(--border);
-      }
-      .cv-section h3 i {
-        font-size: 1rem;
-      }
-      .cv-section .cv-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-      }
-      .cv-section .cv-item {
-        min-width: auto;
-      }
-      .cv-section .cv-label {
-        text-align: left;
-      }
-      .cv-section .cv-value {
-        font-size: 0.9rem;
-      }
-      /* Stack real-time status vertically on mobile */
-      .real-time-status {
-        grid-template-columns: 1fr;
-      }
-      .status-item {
-        border-right: none;
-        border-bottom: 1px solid #e2e8f0;
-      }
-      .status-item:last-child {
-        border-bottom: none;
-      }
-      .admin-panel-btn {
-        width: 100%;
-      }
-      .logout-btn {
-        width: 100%;
-        margin: 2rem auto 0;
-      }
-      #admin-controls {
-        padding: 1rem !important;
-      }
-      #admin-controls .btn {
-        width: 100% !important;
-        display: block !important;
-        margin: 0 0 0.75rem 0 !important;
-        text-align: center;
-      }
-      #admin-controls .logout-btn {
-        width: 100% !important;
-        display: block !important;
-        margin: 0 !important;
-        text-align: center;
-      }
-      #admin-controls .admin-panel-btn {
-        width: 100% !important;
-        display: block !important;
-        margin: 0 0 0.75rem 0 !important;
-        text-align: center;
-      }
-      #cadet-management {
-        padding: 1rem !important;
-      }
-      #cadet-management div[style*="display: flex"] {
-        flex-direction: column !important;
-      }
-      #cadet-management input {
-        font-size: 16px;
-      }
+      .cadet-row > div:first-child { min-width: 0; }
+      .cadet-row-meta { overflow-wrap: anywhere; }
+      .cv-dash-card + .cv-dash-card { border-top: 0; }
+      .console-section + .console-section { border-top: 0; }
     }
-    @media (max-width: 480px) {
-      .profile-container {
-        margin: 0;
-        padding: 0;
-      }
-      .profile-photo-section {
-        padding: 1.25rem 0 1rem;
-      }
-      .profile-details {
-        padding: 1rem;
-      }
-      .profile-header h1 {
-        font-size: 1.6rem;
-      }
-      .profile-header p {
-        font-size: 0.95rem;
-      }
-      .cv-row {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-      .rank-badge {
-        font-size: 1rem;
-        padding: 0.85rem 1.75rem;
-      }
-      .cv-section {
-        padding: 0.75rem;
-        margin-bottom: 0.75rem;
-      }
-      .cv-section h3 {
-        font-size: 1rem;
-        padding-bottom: 0.4rem;
-        margin-bottom: 0.75rem;
-      }
-      .logout-btn {
-        margin: 2rem auto 0;
-        padding: 0.85rem 2rem;
-        font-size: 1rem;
-      }
+    @media (max-width: 640px) {
+      .hero-banner { padding: 1.5rem 1rem 1.25rem; }
+      .hero-banner > * { min-width: 0; max-width: 100%; }
+      .hero-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; max-width: 360px; margin: 0 auto 0.2rem; }
+      .hero-meta-item { justify-content: center; }
+      .hero-status { flex-direction: column; gap: 0.2rem; padding: 0.45rem 0.85rem; max-width: 100%; }
+      .hero-status-a, .hero-status-b { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 0; flex-wrap: wrap; }
+      .hero-status #last-sync, .hero-status .last-updated p { overflow-wrap: anywhere; }
+      .hero-status-a + .hero-status-sep { display: none; }
     }
-
-    @media (max-width: 360px) {
-      .profile-container {
-        margin: 0;
-        padding: 0;
+    @media (max-width: 600px) {
+      .att-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        align-items: stretch;
       }
-      .profile-details {
-        padding: 1.25rem;
-      }
-      .profile-photo-section {
-        padding: 1rem 0 0.75rem;
-      }
-      .rank-badge {
-        font-size: 1rem;
-        padding: 0.75rem 1.5rem;
-      }
-      .logout-btn {
-        padding: 0.8rem 1.75rem;
-        font-size: 0.9rem;
-        width: 100%;
-        max-width: none;
-        margin: 1.5rem auto 0;
-      }
-      .real-time-status {
-        grid-template-columns: 1fr;
-      }
+      .att-stat-card.att-card-absent { grid-column: 1 / -1; }
+      .att-table-profile { table-layout: fixed; }
+      .att-table-profile th { text-align: center; }
+      .att-table-profile th:first-child, .att-table-profile th:last-child { width: 50%; }
+      .pw-form input { font-size: 16px; }
+      .cadet-mgmt-search { flex-direction: column; }
+      .cadet-mgmt-search .btn { width: 100%; min-height: 44px; }
     }
-    .btn {
-      display: inline-block;
-      padding: 0.5rem 1rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-family: 'Montserrat', sans-serif;
-      font-size: 0.9rem;
-      transition: all 0.2s ease;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      color: var(--white);
-      box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
-    }
-
-    /* Attendance section on profile */
-    .att-stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-    .att-stat-card {
-      background: var(--white); border-radius: var(--radius); padding: 1rem;
-      flex: 1 1 120px; min-width: 120px; text-align: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid var(--border);
-    }
-    .att-stat-card::before { content: ''; display: block; height: 3px; width: 30px;
-      margin: 0 auto 0.5rem; border-radius: 2px; background: var(--accent); }
-    .att-stat-card .att-value { font-family: 'Montserrat', sans-serif; font-size: 1.6rem;
-      font-weight: 700; color: var(--primary); }
-    .att-stat-card .att-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
-    .att-table-profile { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    .att-table-profile th, .att-table-profile td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
-    .att-table-profile th { background: var(--bg-light); color: var(--gunmetal); font-weight: 600; }
-    .att-table-profile tbody tr:nth-child(odd) { background: #f8f9fa; }
-    .att-badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 2rem;
-      font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-weight: 600; }
-    .badge-present { background: #d4edda; color: #2e7d32; }
-    .badge-absent { background: #f8d7da; color: #c82333; }
-    .badge-suspended { background: #fff3cd; color: #856404; }
-    .att-empty { text-align: center; padding: 2rem; color: var(--text-muted); font-style: italic; }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--accent-hover), var(--accent));
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+    @media (min-width: 901px) {
+      .profile-main { min-width: 0; }
     }
   </style>
 </head>
 <body>
   <div class="profile-container">
-    <div class="profile-header">
-      <h1><i class="fas fa-crown"></i> Cadet Portal</h1>
-      <p>Welcome to your BMARPC Air Wing profile</p>
-    </div>
-    <div class="profile-card">
-      <div class="mobile-profile-banner">
-        <img src="images/bncc-logo.jpg" alt="BNCC Logo" class="banner-logo">
-        <h2 class="banner-name" id="header-cadet-name">Amor Ibne Hossain</h2>
-        <p class="banner-rank" id="header-cadet-rank">Cadet Lance Corporal</p>
-      </div>
-      <div class="rank-badge" id="profileBadge">
-        <i class="fas fa-star"></i> Cadet
-      </div>
-      <div id="admin-controls" style="display: none; padding: 1.25rem 2.5rem; background: var(--bg-light); border-bottom: 1px solid var(--border);">
-        <p style="margin: 0 0 0.75rem; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 0.5rem;">
-          <i class="fas fa-user-shield" style="color: var(--accent);"></i> Admin Account
-        </p>
-        <button onclick="toggleAdminControls()" class="btn btn-primary" style="margin: 0 0 0.75rem 0; display: inline-block;"><i class="fas fa-cog"></i> Manage Cadets</button>
-        <a href="admin.html" class="admin-panel-btn" style="margin: 0; display: inline-block;"><i class="fas fa-gavel"></i> Admin Panel</a>
-      </div>
-
-      <!-- Cadet Management Section (hidden by default) -->
-      <div id="cadet-management" style="display: none; padding: 1.5rem 2.5rem; background: var(--bg); border-top: 1px solid var(--border);">
-        <h3 style="margin: 0 0 1rem; color: var(--primary); font-family: 'Montserrat', sans-serif;">Manage Cadets</h3>
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-          <input type="text" id="searchCadetsProfile" placeholder="Search cadets..." style="padding: 0.5rem; border: 1px solid var(--border); border-radius: 8px; flex: 1;">
-          <button onclick="loadCadets()" class="btn btn-primary" style="padding: 0.5rem 1rem;"><i class="fas fa-refresh"></i></button>
-        </div>
-        <div id="cadetsList" style="max-height: 300px; overflow-y: auto;"></div>
-      </div>
-      <div class="profile-photo-section" id="profilePhotoSection">
-        <img id="profilePhoto" src="" alt="Profile Photo">
-      </div>
-      <div class="profile-details">
-        <div class="cv-section">
-          <h3><i class="fas fa-user-shield"></i> Personal Information</h3>
-          <div class="cv-row">
-            <div class="cv-item">
-              <div class="cv-label">Full Name</div>
-              <div class="cv-value" id="profileName">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Cadet No.</div>
-              <div class="cv-value" id="profileCadetNo">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Sex</div>
-              <div class="cv-value" id="profileSex">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Nationality</div>
-              <div class="cv-value" id="profileNationality">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Date of Birth (Birth Certificate)</div>
-              <div class="cv-value" id="profileDateOfBirth">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Birth Registration Number</div>
-              <div class="cv-value" id="profileBirthRegistrationNumber">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Blood Group</div>
-              <div class="cv-value" id="profileBloodGroup">-</div>
-            </div>
-          </div>
-        </div>
-        <div class="cv-section">
-          <h3><i class="fas fa-key"></i> Change Password</h3>
-          <div class="cv-row" style="flex-direction: column; gap: 0.5rem;">
-            <input type="password" id="curPw" placeholder="Current password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;min-height:44px;">
-            <input type="password" id="newPw" placeholder="New password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;min-height:44px;">
-            <input type="password" id="confirmPw" placeholder="Confirm new password" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;width:100%;max-width:320px;">
-            <button class="btn btn-primary" onclick="changePassword()" style="align-self:flex-start;">Update Password</button>
-            <p id="pwMsg" style="margin:0;font-size:0.9rem;"></p>
-          </div>
-        </div>
-        <div class="cv-section">
-          <h3><i class="fas fa-globe"></i> Training Details</h3>
-          <div class="cv-row">
-            <div class="cv-item">
-              <div class="cv-label">Rank</div>
-              <div class="cv-value" id="profileRank">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Roll/Section</div>
-              <div class="cv-value" id="profileRollSec">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Batch</div>
-              <div class="cv-value" id="profileBatch">-</div>
-            </div>
-            <div class="cv-item">
-              <div class="cv-label">Shift</div>
-              <div class="cv-value" id="profileShift">-</div>
-            </div>
-          </div>
-        </div>
-        <div class="cv-section">
-          <h3><i class="fas fa-clock"></i> Real-Time Status</h3>
-          <div class="real-time-status">
-            <div class="status-item">
-              <span class="status-label">Status</span>
-              <span class="status-value">
-                <i class="status-indicator"></i>
-                <span>Online</span>
-              </span>
-            </div>
-            <div class="status-item">
-              <span class="status-label">Sync</span>
-              <span class="status-value">
-                <i class="status-indicator"></i>
-                <span id="attendance-status">Checking attendance...</span>
-              </span>
-            </div>
-            <div class="status-item">
-              <span class="status-label">Last Update</span>
-              <span class="status-value">
-                <i class="status-indicator"></i>
-                <span id="last-sync">Last sync: --</span>
-              </span>
-            </div>
-          </div>
-          <div class="last-updated" id="lastUpdated">
-            <p>Last updated: Checking...</p>
-          </div>
+    <!-- Top banner -->
+    <div class="hero-banner">
+      <span class="cv-dash-rank" id="profileBadge"><i class="fas fa-star"></i> Cadet</span>
+      <img class="hero-crest" src="images/bncc-logo.jpg" alt="BNCC Crest">
+      <h2 class="hero-name" id="header-cadet-name">Amor Ibne Hossain</h2>
+      <p class="hero-rank" id="header-cadet-rank">Cadet Lance Corporal</p>
+      <div class="hero-avatar-slot">
+        <div class="profile-photo-section" id="profilePhotoSection">
+          <img id="profilePhoto" src="" alt="Profile Photo">
         </div>
       </div>
-
-      <!-- Attendance Section -->
-      <div class="cv-section">
-        <h3><i class="fas fa-clipboard-list" style="color: var(--accent);"></i> Attendance Record</h3>
-
-        <!-- Summary Cards -->
-        <div class="att-stats">
-          <div class="att-stat-card">
-            <div class="att-value" id="attPresentPct">0%</div>
-            <div class="att-label">Attendance %</div>
-          </div>
-          <div class="att-stat-card">
-            <div class="att-value" id="attPresentCount">0</div>
-            <div class="att-label">Total Present</div>
-          </div>
-          <div class="att-stat-card">
-            <div class="att-value" id="attAbsentCount">0</div>
-            <div class="att-label">Total Absent</div>
-          </div>
-        </div>
-
-        <!-- Attendance Table -->
-        <table class="att-table-profile">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="attTableBody">
-            <tr><td colspan="2" class="att-empty">Loading...</td></tr>
-          </tbody>
-        </table>
+      <p class="hero-meta">
+        <span class="hero-meta-item"><span class="hero-meta-label">Cadet No.</span><span class="hero-meta-value" id="profileMetaCadetNo">—</span></span>
+        <span class="hero-meta-item"><span class="hero-meta-label">Batch</span><span class="hero-meta-value" id="profileMetaBatch">—</span></span>
+        <span class="hero-meta-item"><span class="hero-meta-label">Roll/Sec</span><span class="hero-meta-value" id="profileMetaRollSec">—</span></span>
+        <span class="hero-meta-item"><span class="hero-meta-label">Shift</span><span class="hero-meta-value" id="profileMetaShift">—</span></span>
+      </p>
+      <div class="hero-status">
+        <span class="hero-status-a"><span class="hero-status-dot"></span><span id="attendance-status"><i class="fas fa-clock"></i> Checking attendance...</span></span>
+        <span class="hero-status-sep">·</span>
+        <span class="hero-status-b"><span id="last-sync">Last sync: --</span><span class="hero-status-sep">·</span><span class="last-updated" id="lastUpdated"><p>Last updated: Checking...</p></span></span>
       </div>
     </div>
 
-    <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    <!-- Console: sidebar + main panels -->
+    <div class="profile-console">
+      <aside class="profile-sidebar">
+        <nav class="cv-dash-tabbar">
+          <button class="cv-dash-tab active" data-tab="personal" onclick="showTab('personal')"><i class="fas fa-user-shield"></i> Personal Information</button>
+          <button class="cv-dash-tab" data-tab="password" onclick="showTab('password')"><i class="fas fa-key"></i> Change Password</button>
+          <button class="cv-dash-tab" data-tab="attendance" onclick="showTab('attendance')"><i class="fas fa-clipboard-list"></i> Attendance Record</button>
+          <button class="cv-dash-tab" data-tab="skills" onclick="showTab('skills')"><i class="fas fa-crosshairs"></i> Skills &amp; Readiness</button>
+          <div class="sidebar-divider cv-dash-admin-only" aria-hidden="true"></div>
+          <a href="admin.html" class="cv-dash-tab cv-dash-admin-only" id="tabAdminPanel"><i class="fas fa-gavel"></i> Admin Panel</a>
+          <button class="cv-dash-tab cv-dash-admin-only" data-tab="manage-cadets" id="tabManageCadets" onclick="showTab('manage-cadets')"><i class="fas fa-cog"></i> Manage Cadets</button>
+          <div class="sidebar-footer">
+            <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="profile-main">
+        <!-- Personal Information panel (default active) -->
+        <div class="cv-dash-panel active" id="panel-personal">
+          <div class="cv-dash-personal">
+            <div class="cv-dash-card">
+              <h3><i class="fas fa-user-shield"></i> Cadet Details</h3>
+              <div class="profile-info-grid">
+                <div class="profile-info-item full"><span class="cv-info-label">Full Name (English)</span><span class="cv-info-value" id="profileName">—</span></div>
+                <div class="profile-info-item full"><span class="cv-info-label">Full Name (Bangla)</span><span class="cv-info-value" id="profileFullNameBn">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Cadet No.</span><span class="cv-info-value" id="profileCadetNo">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Date of Birth (Birth Certificate)</span><span class="cv-info-value" id="profileDateOfBirth">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Birth Registration Number</span><span class="cv-info-value" id="profileBirthRegistrationNumber">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Blood Group</span><span class="cv-info-value" id="profileBloodGroup">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Nationality</span><span class="cv-info-value" id="profileNationality">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Sex</span><span class="cv-info-value" id="profileSex">—</span></div>
+              </div>
+            </div>
+            <div class="cv-dash-card">
+              <h3><i class="fas fa-globe"></i> Training Details</h3>
+              <div class="profile-info-grid">
+                <div class="profile-info-item"><span class="cv-info-label">Rank</span><span class="cv-info-value" id="profileRank">-</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Roll/Section</span><span class="cv-info-value" id="profileRollSec">-</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Batch</span><span class="cv-info-value" id="profileBatch">-</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Shift</span><span class="cv-info-value" id="profileShift">-</span></div>
+              </div>
+            </div>
+            <div class="cv-dash-card">
+              <h3><i class="fas fa-users"></i> Family Information</h3>
+              <div class="profile-info-grid">
+                <div class="profile-info-item"><span class="cv-info-label">Father's Name</span><span class="cv-info-value" id="profileFatherName">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Mother's Name</span><span class="cv-info-value" id="profileMotherName">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Father's Mobile No.</span><span class="cv-info-value" id="profileFatherMobile">—</span></div>
+                <div class="profile-info-item"><span class="cv-info-label">Mother's Mobile No.</span><span class="cv-info-value" id="profileMotherMobile">—</span></div>
+              </div>
+            </div>
+            <div class="cv-dash-card">
+              <h3><i class="fas fa-phone"></i> Contact Information</h3>
+              <div class="profile-info-grid">
+                <div class="profile-info-item"><span class="cv-info-label">Personal Mobile / WhatsApp No.</span><span class="cv-info-value" id="profilePersonalMobile">—</span></div>
+                <div class="profile-info-item full"><span class="cv-info-label">Personal Contact Email</span><span class="cv-info-value" id="profilePersonalEmail">—</span></div>
+              </div>
+            </div>
+            <div class="cv-dash-card">
+              <h3><i class="fas fa-map-marked-alt"></i> Address Information</h3>
+              <div class="profile-info-grid">
+                <div class="profile-info-item full"><span class="cv-info-label">Present Address</span><span class="cv-info-value" id="profilePresentAddress">—</span></div>
+                <div class="profile-info-item full"><span class="cv-info-label">Permanent Address</span><span class="cv-info-value" id="profilePermanentAddress">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Password panel -->
+        <div class="cv-dash-panel" id="panel-password">
+          <div class="console-section">
+            <h3><i class="fas fa-key"></i> Change Password</h3>
+            <div class="pw-form">
+              <input type="password" id="curPw" placeholder="Current password">
+              <input type="password" id="newPw" placeholder="New password">
+              <input type="password" id="confirmPw" placeholder="Confirm new password">
+              <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+              <p id="pwMsg"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Record panel -->
+        <div class="cv-dash-panel" id="panel-attendance">
+          <div class="console-section">
+            <h3><i class="fas fa-clipboard-list"></i> Attendance Record</h3>
+            <div class="att-stats">
+              <div class="att-stat-card att-card-present">
+                <div class="att-value" id="attPresentPct">0%</div>
+                <div class="att-label">Attendance %</div>
+              </div>
+              <div class="att-stat-card">
+                <div class="att-value" id="attPresentCount">0</div>
+                <div class="att-label">Total Present</div>
+              </div>
+              <div class="att-stat-card att-card-absent">
+                <div class="att-value" id="attAbsentCount">0</div>
+                <div class="att-label">Total Absent</div>
+              </div>
+            </div>
+            <table class="att-table-profile">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attTableBody">
+                <tr><td colspan="2" class="att-empty">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Skills & Readiness panel -->
+        <div class="cv-dash-panel" id="panel-skills">
+          <div class="console-section">
+            <h3><i class="fas fa-crosshairs"></i> Skills &amp; Readiness</h3>
+            <div class="skills-radar-panel">
+              <p class="skills-radar-msg" id="profileSkillsMsg">Loading your competency profile...</p>
+              <div id="profileSkillsRadar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Panel panel (external link) -->
+        <div class="cv-dash-panel" id="panel-admin-panel">
+          <div class="console-section admin-card">
+            <h3><i class="fas fa-gavel"></i> Admin Panel</h3>
+            <p>Open the full admin console in a new view.</p>
+            <a href="admin.html" class="btn btn-primary"><i class="fas fa-gavel"></i> Open Admin Panel</a>
+          </div>
+        </div>
+
+        <!-- Manage Cadets panel (inline) -->
+        <div class="cv-dash-panel" id="panel-manage-cadets">
+          <div id="cadet-management" class="cadet-mgmt-card">
+            <h3><i class="fas fa-cog"></i> Manage Cadets</h3>
+            <div class="cadet-mgmt-search">
+              <input type="text" id="searchCadetsProfile" placeholder="Search cadets by name or cadet no.">
+              <button onclick="loadCadets(document.getElementById('searchCadetsProfile').value)" class="btn btn-primary"><i class="fas fa-refresh"></i> Search</button>
+            </div>
+            <div id="cadetsList"></div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer mobile-footer">
+          <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </main>
+    </div>
   </div>
+
   <script src="config.js"></script>
   <script>
     const API_URL = window.ENV?.API_URL || 'https://bncc-s1ml.onrender.com';
@@ -743,6 +931,22 @@
     function toggleAdminControls() {
       const section = document.getElementById('cadet-management');
       section.style.display = section.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function showTab(name) {
+      document.querySelectorAll('.cv-dash-tab').forEach(function(t) {
+        t.classList.toggle('active', t.getAttribute('data-tab') === name);
+      });
+      document.querySelectorAll('.cv-dash-panel').forEach(function(p) {
+        p.classList.toggle('active', p.id === 'panel-' + name);
+      });
+    }
+
+    function setAdminTabsVisible(visible) {
+      document.querySelectorAll('.cv-dash-admin-only').forEach(function(el) {
+        el.classList.toggle('cv-dash-admin-visible', visible);
+      });
+      if (visible) loadCadets();
     }
 
     // Load cadet attendance
@@ -794,23 +998,27 @@
               c.cadetNo.toLowerCase().includes(searchTerm.toLowerCase())
             );
           }
+          if (cadets.length === 0) {
+            container.innerHTML = '<p class="cadet-mgmt-empty">No cadets found.</p>';
+            return;
+          }
           container.innerHTML = cadets.map(function(cadet) {
             const adminTag = cadet.is_admin
-              ? '<span style="background: rgba(212, 175, 55, 0.15); color: #d4af37; padding: 0.25rem 0.5rem; border-radius: 8px; font-size: 0.75rem; margin-left: 0.5rem;">Admin</span>'
+              ? '<span class="cadet-admin-tag">Admin</span>'
               : '';
             const adminBtn = cadet.is_admin
-              ? '<button onclick="toggleAdmin(\'' + cadet.cadetNo + '\')" style="background: #dc3545; color: white; padding: 0.25rem 0.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.75rem;">Remove Admin</button>'
-              : '<button onclick="toggleAdmin(\'' + cadet.cadetNo + '\')" style="background: var(--accent); color: #0a2540; padding: 0.25rem 0.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600;">Make Admin</button>';
-            return '<div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border);">' +
-              '<div><strong>' + cadet.name + '</strong><div style="color: var(--text-muted); font-size: 0.8rem;">' + cadet.cadetNo + ' | ' + cadet.rank + '</div></div>' +
-              '<div>' + adminBtn + '</div>' +
+              ? '<button onclick="toggleAdmin(\'' + cadet.cadetNo + '\')" class="cadet-demote-btn">Remove Admin</button>'
+              : '<button onclick="toggleAdmin(\'' + cadet.cadetNo + '\')" class="cadet-promote-btn">Make Admin</button>';
+            return '<div class="cadet-row">' +
+              '<div><strong>' + cadet.name + '</strong><div class="cadet-row-meta">' + cadet.cadetNo + ' | ' + cadet.rank + '</div></div>' +
+              '<div class="cadet-row-actions">' + adminTag + adminBtn + '</div>' +
               '</div>';
           }).join('');
         } else {
-          container.innerHTML = '<p style="color: var(--text-muted);">No cadets found.</p>';
+          container.innerHTML = '<p class="cadet-mgmt-empty">No cadets found.</p>';
         }
       } catch (e) {
-        container.innerHTML = '<p style="color: #dc3545;">Error loading cadets.</p>';
+        container.innerHTML = '<p class="cadet-mgmt-error">Error loading cadets.</p>';
       }
     }
 
@@ -843,22 +1051,40 @@
 
     function renderProfile(cadet) {
       document.getElementById('profileBadge').innerHTML = '<i class="fas fa-star"></i> ' + (cadet.rank || 'Cadet');
-      document.getElementById('profileName').textContent = cadet.name || '-';
-      document.getElementById('profileCadetNo').textContent = cadet.cadetNo || '-';
-      document.getElementById('profileRollSec').textContent = cadet.rollSec || '-';
-      document.getElementById('profileBatch').textContent = cadet.batch || '-';
-      document.getElementById('profileShift').textContent = cadet.shift || '-';
+      document.getElementById('profileName').textContent = cadet.name || '—';
+      document.getElementById('profileCadetNo').textContent = cadet.cadetNo || '—';
+      document.getElementById('profileRollSec').textContent = cadet.rollSec || '—';
+      document.getElementById('profileBatch').textContent = cadet.batch || '—';
+      document.getElementById('profileShift').textContent = cadet.shift || '—';
       document.getElementById('profileNationality').textContent = cadet.nationality || 'Bangladeshi';
-      document.getElementById('profileSex').textContent = cadet.sex || '-';
-      document.getElementById('profileDateOfBirth').textContent = cadet.date_of_birth ? (new Date(cadet.date_of_birth).toLocaleDateString()) : '-';
-      document.getElementById('profileBirthRegistrationNumber').textContent = cadet.birth_registration_number || '-';
-      document.getElementById('profileBloodGroup').textContent = cadet.blood_group || '-';
-      document.getElementById('profileRank').textContent = cadet.rank || '-';
+      document.getElementById('profileSex').textContent = cadet.sex || '—';
+      document.getElementById('profileDateOfBirth').textContent = cadet.date_of_birth ? (new Date(cadet.date_of_birth).toLocaleDateString()) : '—';
+      document.getElementById('profileBirthRegistrationNumber').textContent = cadet.birth_registration_number || '—';
+      document.getElementById('profileBloodGroup').textContent = cadet.blood_group || '—';
+      document.getElementById('profileRank').textContent = cadet.rank || '—';
       document.getElementById('lastUpdated').innerHTML = '<p>Last updated: ' + new Date().toLocaleString() + '</p>';
-      if (cadet.is_admin) {
-        document.getElementById('admin-controls').style.display = 'block';
-        loadCadets();
-      }
+
+      // Banner meta
+      document.getElementById('profileMetaCadetNo').textContent = cadet.cadetNo || '—';
+      document.getElementById('profileMetaBatch').textContent = cadet.batch || '—';
+      document.getElementById('profileMetaRollSec').textContent = cadet.rollSec || '—';
+      document.getElementById('profileMetaShift').textContent = cadet.shift || '—';
+
+      // Personal tab — new ids
+      const dash = function(v) { return v ? v : '—'; };
+      document.getElementById('profileFullNameBn').textContent = dash(cadet.full_name_bn || cadet.fullNameBn);
+      document.getElementById('profileFatherName').textContent = dash(cadet.fathers_name || cadet.fathersName);
+      document.getElementById('profileMotherName').textContent = dash(cadet.mothers_name || cadet.mothersName);
+      document.getElementById('profileFatherMobile').textContent = dash(cadet.father_mobile);
+      document.getElementById('profileMotherMobile').textContent = dash(cadet.mother_mobile);
+      document.getElementById('profilePersonalMobile').textContent = dash(cadet.mobile_whatsapp || cadet.mobileWhatsapp);
+      document.getElementById('profilePersonalEmail').textContent = dash(cadet.personal_email);
+      document.getElementById('profilePresentAddress').textContent = dash(cadet.present_address || cadet.presentAddress);
+      document.getElementById('profilePermanentAddress').textContent = dash(cadet.permanent_address || cadet.permanentAddress);
+
+      // Admin tabs
+      setAdminTabsVisible(!!cadet.is_admin);
+
       if (cadet.attendance && cadet.attendance.length > 0) {
         const latest = cadet.attendance[cadet.attendance.length - 1];
         document.getElementById('attendance-status').innerHTML = '<i class="fas fa-user-' + (latest.status === 'Present' ? 'check-circle' : 'times-circle') + '"></i> ' + latest.status;
@@ -870,7 +1096,8 @@
         photoEl.src = cadet.photoUrl;
         photoEl.style.display = 'block';
       } else {
-        document.getElementById('profilePhotoSection').innerHTML = '<div style="width:140px; height:140px; border:4px solid var(--accent); border-radius:50%; background:linear-gradient(135deg, var(--accent), var(--accent-dark)); display:flex; align-items:center; justify-content:center; margin:0 auto;"><i class="fas fa-user" style="font-size:60px; color:var(--white); opacity:0.8;"></i></div>';
+        document.getElementById('profilePhotoSection').innerHTML =
+          '<div class="avatar-fallback"><i class="fas fa-user"></i></div>';
       }
       loadAttendance(cadet.id || cadet.cadetNo);
     }
@@ -893,7 +1120,7 @@
         // Fallback to localStorage data if fetch fails
         const cadet = tokenData.cadet || tokenData;
         if (!cadet || (!cadet.name && !cadet.cadetNo)) {
-          document.getElementById('lastUpdated').innerHTML = '<p style="color:#c82333;">Error loading profile. Please log in again.</p>';
+          document.getElementById('lastUpdated').innerHTML = '<p style="color:#dc2626;">Error loading profile. Please log in again.</p>';
           return;
         }
         renderProfile(cadet);
@@ -905,10 +1132,10 @@
       const cf  = document.getElementById('confirmPw').value;
       const msg = document.getElementById('pwMsg');
 
-      if (!nw) { msg.textContent = 'New password is required.'; msg.style.color = '#c82333'; return; }
-      if (nw !== cf) { msg.textContent = 'New passwords do not match.'; msg.style.color = '#c82333'; return; }
+      if (!nw) { msg.textContent = 'New password is required.'; msg.style.color = '#dc2626'; return; }
+      if (nw !== cf) { msg.textContent = 'New passwords do not match.'; msg.style.color = '#dc2626'; return; }
 
-      msg.textContent = 'Updating…'; msg.style.color = '#666';
+      msg.textContent = 'Updating…'; msg.style.color = '#64748b';
       try {
         const res = await fetch(API_URL + '/api/cadets/' + cadetId + '/change-password', {
           method: 'POST',
@@ -917,25 +1144,115 @@
         });
         const data = await res.json();
         if (res.ok) {
-          msg.textContent = 'Password updated successfully.'; msg.style.color = '#2e7d32';
+          msg.textContent = 'Password updated successfully.'; msg.style.color = '#16a34a';
           document.getElementById('curPw').value = '';
           document.getElementById('newPw').value = '';
           document.getElementById('confirmPw').value = '';
         } else {
-          msg.textContent = data.error || 'Failed to update password.'; msg.style.color = '#c82333';
+          msg.textContent = data.error || 'Failed to update password.'; msg.style.color = '#dc2626';
         }
       } catch (e) {
-        msg.textContent = 'Server unavailable. Please try again.'; msg.style.color = '#c82333';
+        msg.textContent = 'Server unavailable. Please try again.'; msg.style.color = '#dc2626';
+      }
+    }
+
+    // === Skills & Readiness (read-only) ===
+    const SKILLS_DEF = [
+      { key: 'drill_bearing', label: 'Drill & Bearing' },
+      { key: 'aviation_knowledge', label: 'Aviation Knowledge' },
+      { key: 'physical_fitness', label: 'Physical Fitness' },
+      { key: 'marksmanship', label: 'Marksmanship' },
+      { key: 'fieldcraft_navigation', label: 'Fieldcraft & Navigation' },
+      { key: 'leadership_command', label: 'Leadership & Command' },
+      { key: 'discipline_conduct', label: 'Discipline & Conduct' },
+      { key: 'first_aid_service', label: 'First Aid & Service' }
+    ];
+
+    function renderCadetSkillsRadar(container, scores) {
+      if (!container) return;
+      const cx = 280, cy = 235, R = 122;
+      const angleFor = i => -Math.PI / 2 + i * (Math.PI / 4);
+      const pt = (i, r) => [cx + r * Math.cos(angleFor(i)), cy + r * Math.sin(angleFor(i))];
+      const poly = radii => radii.map((r, i) => pt(i, r).map(n => n.toFixed(2)).join(',')).join(' ');
+
+      let svg = '<svg viewBox="0 0 560 480" xmlns="http://www.w3.org/2000/svg" aria-label="Cadet skills competency radar" role="img">';
+      [0.2, 0.4, 0.6, 0.8, 1.0].forEach((f, idx) => {
+        svg += '<polygon points="' + poly(SKILLS_DEF.map(() => R * f)) + '" fill="none" stroke="' +
+          (idx % 2 === 0 ? '#c9a227' : '#d4a64a') + '" stroke-opacity="0.22" stroke-width="1"/>';
+      });
+      for (let i = 0; i < 8; i++) {
+        const p = pt(i, R);
+        svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(2) + '" y2="' + p[1].toFixed(2) + '" stroke="#c9a227" stroke-opacity="0.18" stroke-width="1"/>';
+      }
+      const dataRadii = SKILLS_DEF.map(d => (Math.max(0, Math.min(100, Number(scores[d.key]) || 0))) / 100 * R);
+      svg += '<polygon points="' + poly(dataRadii) + '" fill="rgba(201,162,39,0.18)" stroke="#c9a227" stroke-width="2" stroke-linejoin="round"/>';
+      dataRadii.forEach((r, i) => {
+        const p = pt(i, r);
+        svg += '<circle cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="3.5" fill="#d4a64a"/>';
+      });
+      const RADAR_LABELS = [
+        ['DRILL &amp;', 'BEARING'],
+        ['AVIATION', 'KNOWLEDGE'],
+        ['PHYSICAL', 'FITNESS'],
+        ['MARKSMANSHIP'],
+        ['FIELDCRAFT &amp;', 'NAVIGATION'],
+        ['LEADERSHIP', '&amp; COMMAND'],
+        ['DISCIPLINE', '&amp; CONDUCT'],
+        ['FIRST AID', '&amp; SERVICE']
+      ];
+      for (let i = 0; i < 8; i++) {
+        const a = angleFor(i);
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const score = Math.round(Number(scores[SKILLS_DEF[i].key]) || 0);
+        const lx = cx + 148 * cos, ly = cy + 148 * sin;
+        const anchor = Math.abs(cos) < 0.35 ? 'middle' : (cos > 0 ? 'start' : 'end');
+        const yAdj = sin < -0.85 ? -8 : (sin > 0.85 ? 10 : -10);
+        const x2 = lx + (anchor === 'start' ? 12 : (anchor === 'end' ? -12 : 0));
+        const nameTspans = RADAR_LABELS[i].map((line, li) =>
+          '<tspan x="' + x2.toFixed(1) + '" dy="' + (li === 0 ? 0 : 13) + '" fill="#e2e8f0" font-size="10.5" font-weight="600">' + line + '</tspan>'
+        ).join('');
+        svg += '<text x="' + x2.toFixed(1) + '" y="' + (ly + yAdj).toFixed(1) + '" text-anchor="' + anchor + '">' +
+          nameTspans +
+          '<tspan x="' + x2.toFixed(1) + '" dy="15" fill="#d4a64a" font-size="11" font-weight="700">' + String(score).padStart(2, '0') + '</tspan>' +
+          '</text>';
+      }
+      svg += '</svg>';
+      container.innerHTML = '<div class="skills-radar-svg-wrap">' + svg + '</div>';
+    }
+
+    async function loadProfileSkills() {
+      const msg = document.getElementById('profileSkillsMsg');
+      const container = document.getElementById('profileSkillsRadar');
+      if (!cadetId) {
+        if (msg) msg.textContent = 'No skills assessment recorded yet.';
+        renderCadetSkillsRadar(container, {});
+        return;
+      }
+      try {
+        const res = await fetch(API_URL + '/api/cadets/' + cadetId + '/skills', { headers: authHeaders() });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load skills');
+        if (data.skills) {
+          if (msg) msg.textContent = '';
+          renderCadetSkillsRadar(container, data.skills);
+        } else {
+          if (msg) msg.textContent = 'No skills assessment recorded yet.';
+          renderCadetSkillsRadar(container, {});
+        }
+      } catch (e) {
+        if (msg) msg.textContent = 'No skills assessment recorded yet.';
+        renderCadetSkillsRadar(container, {});
       }
     }
 
     loadProfile();
+    loadProfileSkills();
 
     // Search cadets in profile
     document.getElementById('searchCadetsProfile')?.addEventListener('input', function(e) {
       loadCadets(e.target.value);
     });
   </script>
-<script src="badge-suppressor.js"></script>
+  <script src="badge-suppressor.js"></script>
 </body>
 </html>

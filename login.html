@@ -12,28 +12,41 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
+    /* Light Air Wing design system — aligned with profile.html */
     :root {
-      --primary: #2c3e50;
-      --primary-light: #34495e;
-      --primary-dark: #1a2530;
-      --accent: #3498db;
-      --accent-hover: #2980b9;
-      --accent-dark: #16a085;
-      --bg: #f8f9fa;
-      --bg-light: #e9ecef;
-      --white: #ffffff;
-      --text: #2c3e50;
-      --text-muted: #6c757d;
-      --border: #dee2e6;
+      --bg-0: #eaf4fb;
+      --bg-1: #f8fafc;
+      --bg-2: #eef6fc;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --well: #f1f5f9;
+      --line: #dbe7f1;
+      --line-soft: #e4edf5;
+      --text: #0f2a47;
+      --text-2: #475569;
+      --muted: #64748b;
+      --af-blue: #1b4f8a;
+      --gold: #c9a227;
+      --gold-2: #d4a64a;
+      --orange: #f97316;
+      --sky: #0ea5e9;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 2px 8px rgba(15, 42, 71, 0.06);
       --radius: 12px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Open Sans', sans-serif;
       min-height: 100vh;
-      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.3)),
-                  url('images/hero-jets.jpeg') center center no-repeat;
+      color: var(--text);
+      background-color: #2b5c9e;
+      background-image:
+        linear-gradient(180deg, rgba(24, 58, 112, 0.48) 0%, rgba(18, 48, 96, 0.58) 100%),
+        url('images/hero-jets.jpeg');
+      background-position: center center;
       background-size: cover;
+      background-repeat: no-repeat;
       background-attachment: fixed;
       display: flex;
       align-items: center;
@@ -43,22 +56,21 @@
       overflow: hidden;
     }
     .login-page {
-      background: var(--white);
-      border-radius: var(--radius);
-      box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+      background: transparent;
+      border-radius: 18px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.28);
       max-width: 900px;
       width: 100%;
       display: flex;
       align-items: stretch;
-      justify-content: center;
       position: relative;
+      overflow: hidden;
       animation: loginReveal 0.5s ease both;
     }
+    /* — Left: navy Air Wing hero panel — */
     .login-image {
       flex: 1;
       align-self: stretch;
-      background: url('images/hero-jets.jpeg') center center no-repeat;
-      background-size: cover;
       min-height: 400px;
       display: flex;
       align-items: center;
@@ -67,75 +79,81 @@
       padding: 2rem;
       position: relative;
       overflow: hidden;
-    }
-    .login-image::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.2) 100%);
+      background-color: #2f62a4;
+      background-image:
+        linear-gradient(180deg, rgba(22, 60, 118, 0.34) 0%, rgba(16, 48, 100, 0.46) 100%),
+        url('images/hero-jets.jpeg');
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 1;
+      filter: none;
     }
     .logo-container {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.5rem;
+      gap: 1.4rem;
       position: relative;
       z-index: 2;
     }
     .logo-container img {
-      width: 140px;
-      height: 140px;
-      object-fit: contain;
+      width: 104px;
+      height: 104px;
+      object-fit: cover;
+      overflow: hidden;
       cursor: pointer;
-      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.15));
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      border: 3px solid rgba(255, 255, 255, 0.4);
+      background: transparent;
+      border: 2px solid rgba(212,166,74,0.85);
       border-radius: 50%;
-      background: var(--white);
-      padding: 0.5rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+      transform: scale(1.04);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
     .logo-container img:hover {
-      transform: scale(1.05);
-      filter: drop-shadow(0 6px 25px rgba(0,0,0,0.2));
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6);
+      transform: scale(1.09);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.34);
     }
     .logo-container h2 {
       font-family: 'Montserrat', sans-serif;
-      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-size: clamp(1.4rem, 4vw, 2.1rem);
       font-weight: 700;
       margin: 0;
       letter-spacing: 0.5px;
-      color: var(--white);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      color: var(--surface);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
     .logo-container p {
       font-family: 'Montserrat', sans-serif;
-      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
-      opacity: 0.95;
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      opacity: 0.92;
       max-width: 400px;
       margin: 0 auto;
       line-height: 1.6;
-      color: var(--white);
-      text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+      color: #dbe9f7;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.35);
     }
     .badge {
-      background: var(--accent);
-      color: var(--white);
+      background: rgba(201, 162, 39, 0.16);
+      color: var(--gold-2);
+      border: 1px solid rgba(212, 166, 74, 0.55);
       padding: 0.5rem 1.25rem;
       border-radius: 50px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+      letter-spacing: 1.5px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+      font-family: 'Montserrat', sans-serif;
     }
+    /* — Right: clean light form panel — */
     .login-form-container {
       flex: 1;
-      padding: 2rem 3.5rem;
+      padding: 2.25rem 2.75rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background: var(--white);
+      background: var(--surface);
     }
     .login-header {
       text-align: center;
@@ -143,174 +161,190 @@
     }
     .login-header h1 {
       font-family: 'Montserrat', sans-serif;
-      font-size: 2.2rem;
-      color: var(--primary);
+      font-size: 1.9rem;
+      color: var(--text);
       font-weight: 700;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.75rem;
+      gap: 0.6rem;
     }
+    .login-header h1 i { color: var(--gold); }
     .login-header p {
-      color: var(--text-muted);
-      font-size: 1.1rem;
-    }
-    .form-group {
-      margin-bottom: 1.1rem;
-    }
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .form-group input {
-      width: 100%;
-      padding: 0.9rem 1.1rem;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
+      color: var(--muted);
       font-size: 1rem;
-      transition: all 0.3s ease;
-      outline: none;
-      background: var(--white);
-      color: var(--text);
-    }
-    .form-group input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.25);
-      transform: translateY(-2px);
-    }
-    .form-group input::placeholder {
-      color: var(--text-muted);
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 1.1rem;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-size: 1.05rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border: none;
-      color: var(--white);
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
-    }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--accent-hover), var(--accent));
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
-    }
-    .btn-primary:active {
-      transform: translateY(0);
+      margin-bottom: 1rem;
     }
     .create-account-btn {
       display: inline-block;
-      margin-top: 0.75rem;
       padding: 0.55rem 1.2rem;
-      background: var(--accent);
-      color: var(--white);
+      min-height: 38px;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid var(--orange);
       text-decoration: none;
       font-weight: 600;
       font-size: 0.85rem;
       border-radius: 50px;
       transition: all 0.2s ease;
     }
+    .create-account-btn i { margin-right: 0.2rem; color: var(--orange); }
     .create-account-btn:hover {
-      background: var(--accent-hover);
+      background: var(--orange);
+      color: #ffffff;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.35);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
     }
-    /* "Forgot Password?" — accent blue to match the login button */
+    .create-account-btn:hover i { color: #ffffff; }
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    .form-group label {
+      margin-bottom: 0.45rem;
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .form-group label i {
+      color: var(--sky);
+      width: 1.1rem;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Open Sans', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      outline: none;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .form-group input:focus {
+      border-color: var(--sky);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+    }
+    .form-group input::placeholder {
+      color: var(--muted);
+    }
+    /* Password show/hide toggle */
+    .pw-field { position: relative; }
+    .pw-field input { padding-right: 3rem; }
+    .pw-toggle {
+      position: absolute;
+      top: 50%;
+      right: 0.4rem;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .pw-toggle:hover { color: var(--af-blue); background: var(--well); }
+    .pw-toggle.is-on { color: var(--af-blue); }
+    .pw-toggle:focus-visible { outline: 2px solid var(--sky); outline-offset: 1px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      min-height: 48px;
+      border-radius: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      border: none;
+      color: var(--surface);
+      background: var(--orange);
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+      margin-top: 0.25rem;
+    }
+    .btn-primary { background: var(--orange); }
+    .btn-primary:hover {
+      background: #ea580c;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+    .create-account-btn:focus-visible,
+    .forgot-password a:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+    /* "Forgot Password?" — Air Wing navy link */
     .forgot-password {
       text-align: center;
       margin-top: 1rem;
     }
     .forgot-password a {
-      color: var(--accent);
+      color: var(--af-blue);
       text-decoration: none;
       font-weight: 600;
       font-size: 0.9rem;
       transition: color 0.2s ease;
     }
     .forgot-password a:hover {
-      color: var(--accent-hover);
+      color: var(--sky);
       text-decoration: underline;
-    }
-    .create-account {
-      text-align: center;
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-    .create-account p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin: 0;
-    }
-    .create-account a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      transition: color 0.2s ease;
-    }
-    .create-account a:hover {
-      color: var(--accent-hover);
-      text-decoration: underline;
-    }
-    .btn-register {
-      display: inline-block;
-      margin-top: 0.5rem;
-      padding: 0.75rem 1.5rem;
-      background: var(--accent);
-      color: var(--white);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.95rem;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-      border: none;
-    }
-    .btn-register:hover {
-      background: var(--accent-hover);
-      text-decoration: none;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.35);
     }
     .response {
+      display: none;
       text-align: center;
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
       font-weight: 600;
-      padding: 0.75rem 1.5rem;
-      border-radius: var(--radius);
-      animation: fadeInUp 0.5s ease;
-      border: 1px solid;
+      font-size: 0.95rem;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      animation: fadeInUp 0.45s ease;
     }
     .response.error {
-      background: #f8d7da;
-      color: #721c24;
-      border-color: #f5c6cb;
+      display: block;
+      background: #fdecea;
+      color: #7f1d1d;
+      border: 1px solid #f5c6c6;
     }
     .response.success {
-      background: #d4edda;
-      color: #155724;
-      border-color: #c3e6cb;
+      display: block;
+      background: #e6f6ee;
+      color: #115a33;
+      border: 1px solid #bfe6d1;
     }
     @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes loginReveal {
       from { opacity: 0; transform: translateY(25px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .login-page,
+      .response { animation: none; }
+      .login-page *,
+      .btn,
+      .create-account-btn { transition: none; }
     }
     @media (max-width: 768px) {
       html {
@@ -321,31 +355,37 @@
         overflow-x: hidden;
         overflow-y: auto;
         min-height: auto;
-        padding: 10px;
+        padding: 0;
+        background-attachment: scroll;
       }
       .login-page {
         flex-direction: column;
         max-width: 100%;
         width: 100%;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
       }
       .login-image {
-        min-height: 200px;
+        min-height: 210px;
         padding: 1.5rem;
         width: 100%;
+        background-attachment: scroll;
       }
       .logo-container {
         gap: 1rem;
       }
       .logo-container img {
-        width: 100px;
-        height: 100px;
+        width: 90px;
+        height: 90px;
       }
       .logo-container h2 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
       }
       .login-form-container {
         width: 100%;
-        padding: 1rem 0.9rem;
+        padding: 1.5rem 1.25rem;
         overflow: visible;
       }
       .login-header h1 {
@@ -355,7 +395,7 @@
         font-size: 0.95rem;
       }
       .form-group input {
-        padding: 1rem 1.2rem;
+        padding: 0.9rem 1rem;
         font-size: 16px;
       }
       .btn {
@@ -366,38 +406,27 @@
     }
 
     @media (max-width: 480px) {
-      .login-page {
-        max-width: 480px;
-        padding: 0;
-        border-radius: 12px;
-      }
-      body {
-        padding: 0;
-      }
       .login-form-container {
-        padding: 1rem 0.9rem;
+        padding: 1.25rem 1rem;
         overflow: visible;
       }
       .logo-container {
         gap: 0.75rem;
       }
       .logo-container img {
-        width: 100px;
-        height: 100px;
+        width: 84px;
+        height: 84px;
       }
       .logo-container h2 {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
       }
       .logo-container p {
-        font-size: 0.9rem;
-        max-width: 220px;
+        font-size: 0.85rem;
+        max-width: 240px;
       }
       .badge {
         padding: 0.4rem 1rem;
-        font-size: 0.78rem;
-      }
-      .header-h1 {
-        font-size: 1.6rem;
+        font-size: 0.75rem;
       }
       .btn {
         padding: 0.95rem;
@@ -408,14 +437,13 @@
     @media (max-width: 360px) {
       .login-page {
         max-width: 100%;
-        border-radius: 10px;
       }
       .login-form-container {
-        padding: 0.9rem;
+        padding: 1.2rem 1rem;
         overflow: visible;
       }
       .form-group input {
-        padding: 1rem 1.2rem;
+        padding: 0.85rem 0.9rem;
       }
       .btn {
         padding: 0.9rem;
@@ -428,7 +456,7 @@
   <div class="login-page">
     <div class="login-image">
       <div class="logo-container">
-        <img src="images/bncc-logo.jpg" alt="BNCC Logo" id="logoImg">
+        <img src="images/bncc-logo.jpg" alt="Bangladesh National Cadet Corps (BNCC) emblem" id="logoImg">
         <h2>BMARPC BNCC Air Wing</h2>
         <p>Soaring Higher, Reaching New Heights – Train, Lead, Soar!</p>
         <span class="badge">Cadet Portal</span>
@@ -443,7 +471,7 @@
       <form id="loginForm">
         <div class="form-group">
           <label for="name"><i class="fas fa-user-check"></i> Full Name</label>
-          <input type="text" id="name" placeholder="Enter your full name" required>
+          <input type="text" id="name" placeholder="Enter your full name" required autocomplete="name">
         </div>
         <div class="form-group">
           <label for="cadetNo"><i class="fas fa-id-badge"></i> Cadet No.</label>
@@ -451,7 +479,10 @@
         </div>
         <div class="form-group">
           <label for="password"><i class="fas fa-lock"></i> Password</label>
-          <input type="password" id="password" placeholder="Enter your password" required>
+          <div class="pw-field">
+            <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" id="pwToggle" class="pw-toggle" aria-label="Show password"><i class="fas fa-eye"></i></button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
@@ -467,15 +498,26 @@
     const API_URL = window.ENV?.API_URL || 'https://bncc-s1ml.onrender.com';
 
     logoImg.addEventListener('mouseenter', function() {
-      this.style.transform = 'scale(1.08) rotate(3deg)';
+      this.style.transform = 'scale(1.09) rotate(3deg)';
     });
     logoImg.addEventListener('mouseleave', function() {
-      this.style.transform = 'scale(1)';
+      this.style.transform = 'scale(1.04)';
+    });
+
+    const pwToggle = document.getElementById('pwToggle');
+    const pwInput = document.getElementById('password');
+    pwToggle.addEventListener('click', function() {
+      const show = pwInput.type === 'password';
+      pwInput.type = show ? 'text' : 'password';
+      pwToggle.classList.toggle('is-on', show);
+      pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      pwToggle.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+      pwInput.focus();
     });
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = loginForm.querySelector('button');
+      const btn = loginForm.querySelector('button[type="submit"]');
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
       btn.disabled = true;
 

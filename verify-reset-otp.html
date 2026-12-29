@@ -13,30 +13,39 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #2c3e50;
-      --primary-light: #34495e;
-      --primary-dark: #1a2530;
-      --accent: #3498db;
-      --accent-hover: #2980b9;
-      --accent-dark: #16a085;
-      --bg: #f8f9fa;
+      --primary: #0a2540;
+      --primary-light: #183b56;
+      --primary-dark: #05182a;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --accent-dark: #0284c7;
+      --bg: linear-gradient(160deg, #eaf4fb 0%, #f8fafc 55%, #eef6fc 100%);
       --bg-light: #e9ecef;
       --white: #ffffff;
-      --text: #2c3e50;
-      --text-muted: #6c757d;
-      --border: #dee2e6;
-      --radius: 12px;
-      --success: #28a745;
-      --error: #dc3545;
-      --warning: #ffc107;
+      --text: #0a2540;
+      --text-muted: #627d98;
+      --border: #dbe7f1;
+      --radius: 14px;
+      --success: #059669;
+      --error: #dc2626;
+      --warning: #d97706;
+      --gunmetal: #475569;
+      --aviation-orange: #f97316;
+      --sky-accent: #0ea5e9;
+      --border-light: #dbe7f1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Open Sans', sans-serif;
       min-height: 100vh;
-      background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.3)),
-                  url('images/hero-jets.jpeg') center center no-repeat;
+      color: var(--text);
+      background-color: #2b5c9e;
+      background-image:
+        linear-gradient(180deg, rgba(24, 58, 112, 0.48) 0%, rgba(18, 48, 96, 0.58) 100%),
+        url('images/hero-jets.jpeg');
+      background-position: center center;
       background-size: cover;
+      background-repeat: no-repeat;
       background-attachment: fixed;
       display: flex;
       align-items: center;
@@ -46,22 +55,20 @@
       overflow: hidden;
     }
     .verify-page {
-      background: var(--white);
-      border-radius: var(--radius);
-      box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+      background: transparent;
+      border-radius: 18px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.28);
       max-width: 900px;
       width: 100%;
       display: flex;
       align-items: stretch;
-      justify-content: center;
       position: relative;
+      overflow: hidden;
       animation: loginReveal 0.5s ease both;
     }
     .verify-image {
       flex: 1;
       align-self: stretch;
-      background: url('images/hero-jets.jpeg') center center no-repeat;
-      background-size: cover;
       min-height: 400px;
       display: flex;
       align-items: center;
@@ -70,12 +77,13 @@
       padding: 2rem;
       position: relative;
       overflow: hidden;
-    }
-    .verify-image::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.2) 100%);
+      background-color: #2f62a4;
+      background-image:
+        linear-gradient(180deg, rgba(22, 60, 118, 0.34) 0%, rgba(16, 48, 100, 0.46) 100%),
+        url('images/hero-jets.jpeg');
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
     }
     .logo-container {
       display: flex;
@@ -86,21 +94,21 @@
       z-index: 2;
     }
     .logo-container img {
-      width: 140px;
-      height: 140px;
-      object-fit: contain;
+      width: 104px;
+      height: 104px;
+      object-fit: cover;
+      overflow: hidden;
       cursor: pointer;
-      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.15));
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      border: 3px solid rgba(255, 255, 255, 0.4);
+      background: transparent;
+      border: 2px solid rgba(212, 166, 74, 0.85);
       border-radius: 50%;
-      background: var(--white);
-      padding: 0.5rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      transform: scale(1.04);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
     .logo-container img:hover {
-      transform: scale(1.05);
-      filter: drop-shadow(0 6px 25px rgba(0,0,0,0.2));
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6);
+      transform: scale(1.09);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
     }
     .logo-container h2 {
       font-family: 'Montserrat', sans-serif;
@@ -122,15 +130,17 @@
       text-shadow: 0 1px 4px rgba(0,0,0,0.2);
     }
     .badge {
-      background: var(--accent);
-      color: var(--white);
+      background: rgba(201, 162, 39, 0.16);
+      color: #d4a64a;
+      border: 1px solid rgba(212, 166, 74, 0.55);
       padding: 0.5rem 1.25rem;
       border-radius: 50px;
       font-size: 0.85rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+      letter-spacing: 1.5px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      font-family: 'Montserrat', sans-serif;
     }
     .verify-form-container {
       flex: 1;
@@ -154,6 +164,9 @@
       align-items: center;
       justify-content: center;
       gap: 0.75rem;
+    }
+    .verify-header h1 i {
+      color: #c9a227;
     }
     .verify-header p {
       color: var(--text-muted);
@@ -205,7 +218,7 @@
     .step.active .step-circle {
       background: var(--accent);
       color: var(--white);
-      box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.25);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25);
     }
     .step.completed .step-circle {
       background: var(--success);
@@ -248,19 +261,21 @@
     }
     .form-group input {
       width: 100%;
-      padding: 0.9rem 1.1rem;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      min-height: 48px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
       font-size: 1rem;
-      transition: all 0.3s ease;
+      font-family: 'Open Sans', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       outline: none;
-      background: var(--white);
+      background: #f8fafc;
       color: var(--text);
     }
     .form-group input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.25);
-      transform: translateY(-2px);
+      border-color: #0ea5e9;
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
     }
     .form-group input::placeholder {
       color: var(--text-muted);
@@ -291,23 +306,26 @@
     .btn {
       display: block;
       width: 100%;
-      padding: 1.1rem;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-size: 1.05rem;
+      padding: 1rem;
+      min-height: 48px;
+      border-radius: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.3px;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       border: none;
       color: var(--white);
     }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-      box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+      background: var(--aviation-orange);
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
     }
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+      background: #ea580c;
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
     }
     .btn-primary:active:not(:disabled) {
       transform: translateY(0);
@@ -319,13 +337,13 @@
       box-shadow: none;
     }
     .btn-secondary {
-      background: linear-gradient(135deg, #6c757d, #5a6268);
-      box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+      background: var(--gunmetal);
+      box-shadow: 0 4px 14px rgba(71, 85, 105, 0.3);
     }
     .btn-secondary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #5a6268, #4e545a);
+      background: #334155;
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(108, 117, 125, 0.5);
+      box-shadow: 0 8px 20px rgba(71, 85, 105, 0.4);
     }
     .resend-timer {
       text-align: center;
@@ -368,19 +386,19 @@
       display: block;
     }
     .message.error {
-      background: #f8d7da;
-      color: #721c24;
-      border: 1px solid #f5c6cb;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #f87171;
     }
     .message.success {
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
     }
     .message.info {
-      background: #d1ecf1;
-      color: #0c5460;
-      border: 1px solid #bee5eb;
+      background: #f0f9ff;
+      color: #075985;
+      border: 1px solid #bae6fd;
     }
     .back-login {
       text-align: center;
@@ -406,8 +424,9 @@
       text-align: center;
       margin-top: 1.5rem;
       padding: 1rem;
-      background: rgba(0,0,0,0.03);
-      border-radius: var(--radius);
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm, 8px);
     }
     .contact-support p {
       margin: 0;
@@ -423,6 +442,69 @@
       from { opacity: 0; transform: translateY(25px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* Desktop auth-card — compact proportions matched to login.html */
+    @media (min-width: 769px) {
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 24px 16px;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .verify-page {
+        margin: auto 0;
+        max-width: 900px;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        border-radius: 18px;
+        overflow: hidden;
+        animation: none !important;
+        transform: none !important;
+      }
+      .verify-image {
+        flex: 0 0 46%;
+        align-self: stretch;
+        min-height: 0;
+        height: auto;
+        padding: 2rem;
+        animation: none !important;
+        transform: none !important;
+      }
+      .logo-container { gap: 1.4rem; }
+      .logo-container img { width: 104px; height: 104px; }
+      .logo-container h2 { font-size: clamp(1.4rem, 4vw, 2.1rem); }
+      .logo-container p { font-size: clamp(0.85rem, 2.5vw, 1.1rem); color: #dbe9f7; text-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+      .badge { padding: 0.5rem 1.25rem; font-size: 0.8rem; }
+      .verify-form-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 2.25rem 2.75rem;
+        justify-content: center;
+        animation: none !important;
+        transform: none !important;
+      }
+      .verify-header { margin-bottom: 1rem; }
+      .verify-header h1 { font-size: 1.9rem; margin-bottom: 0.5rem; gap: 0.6rem; }
+      .verify-header p { font-size: 0.95rem; }
+      .step-indicator { margin-bottom: 1rem; gap: 0.4rem; padding: 0 0.5rem; }
+      .step { gap: 0.3rem; max-width: 96px; }
+      .step-label { font-size: 0.7rem; }
+      .form-step {
+        animation: none !important;
+        transform: none !important;
+      }
+      .form-group { margin-bottom: 0.9rem; }
+      .form-group label { font-size: 0.88rem; margin-bottom: 0.45rem; }
+      .otp-inputs { gap: 0.6rem; }
+      .message { animation: none !important; }
+      .btn { padding: 0.9rem; min-height: 48px; font-size: 1.02rem; }
+      .back-login { margin-top: 1rem; padding-top: 0.75rem; }
+      .contact-support { margin-top: 1rem; padding: 0.7rem 0.9rem; }
+    }
     @media (max-width: 768px) {
       html {
         overflow-x: hidden;
@@ -432,17 +514,23 @@
         overflow-x: hidden;
         overflow-y: auto;
         min-height: auto;
-        padding: 10px;
+        padding: 0;
+        background-attachment: scroll;
       }
       .verify-page {
         flex-direction: column;
         max-width: 100%;
         width: 100%;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
       }
       .verify-image {
-        min-height: 200px;
+        min-height: 210px;
         padding: 1.5rem;
         width: 100%;
+        background-attachment: scroll;
       }
       .logo-container {
         gap: 1rem;
@@ -492,9 +580,9 @@
     }
     @media (max-width: 480px) {
       .verify-page {
-        max-width: 480px;
-        padding: 0;
-        border-radius: 12px;
+        max-width: 100%;
+        border-radius: 0;
+        box-shadow: none;
       }
       body {
         padding: 0;
@@ -554,7 +642,8 @@
     @media (max-width: 360px) {
       .verify-page {
         max-width: 100%;
-        border-radius: 10px;
+        border-radius: 0;
+        box-shadow: none;
       }
       .verify-form-container {
         padding: 0.9rem;
@@ -568,21 +657,16 @@
         font-size: 0.95rem;
       }
     }
-    @media (max-width: 360px) {
-      .verify-page {
-        max-width: 100%;
-        border-radius: 10px;
+    @media (prefers-reduced-motion: reduce) {
+      .verify-page,
+      .form-step,
+      .message {
+        animation: none;
       }
-      .verify-form-container {
-        padding: 0.9rem;
-        overflow: visible;
-      }
-      .form-group input {
-        padding: 1rem 1.2rem;
-      }
-      .btn {
-        padding: 0.9rem;
-        font-size: 0.95rem;
+      .verify-page *,
+      .btn,
+      .resend-link {
+        transition: none;
       }
     }
   </style>
