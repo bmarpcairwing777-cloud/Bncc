@@ -1525,17 +1525,6 @@
     }
     .status-in-progress { background: rgba(59, 130, 246, 0.12); color: #2563eb; }
     .status-graded { background: rgba(34, 197, 94, 0.12); color: #16a34a; }
-    .active-pill {
-      display: inline-block;
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      background: rgba(34, 197, 94, 0.14);
-      color: #15803d;
-    }
     .practical-note {
       padding: 0.7rem 0.9rem;
       border-radius: 8px;
@@ -1546,13 +1535,6 @@
       border: 1px solid rgba(249, 115, 22, 0.3);
       margin: 0.75rem 0;
     }
-    .paper-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border, #dbe2ea); }
-    .paper-row:last-child { border-bottom: none; }
-    .paper-row-meta { flex: 1 1 20rem; min-width: 14rem; }
-    .paper-row-title { font-weight: 700; font-size: 0.9rem; color: var(--text, #1f2937); }
-    .paper-row-sub { color: var(--text-muted); font-size: 0.78rem; margin-top: 0.15rem; }
-    .paper-row-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .paper-row-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
     .q-card { border: 1px solid var(--border, #dbe2ea); border-radius: 10px; padding: 0.9rem; margin-bottom: 0.75rem; background: var(--card-bg); }
     .q-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
     .q-num { font-weight: 800; color: var(--sky-accent, #0ea5e9); }
@@ -1570,6 +1552,55 @@
     .attempt-opt.correct { color: #16a34a; font-weight: 700; }
     .attempt-opt.wrong { color: #dc2626; text-decoration: line-through; }
     .attempt-answer-read { font-size: 0.85rem; white-space: pre-wrap; background: #f8fafc; border: 1px solid var(--border, #dbe2ea); border-radius: 8px; padding: 0.6rem; }
+    .status-approved { background: rgba(34, 197, 94, 0.12); color: #16a34a; }
+
+    /* --- Exam Papers: settings + question manager --- */
+    .paper-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group-full { grid-column: 1 / -1; }
+    .exam-question-manager-head { margin-bottom: 0.9rem; }
+    .exam-qm-head-left { display: flex; flex-direction: column; gap: 0.2rem; }
+    .exam-qm-head-left h2 { margin: 0; }
+
+    /* --- Exams Management: request + attempt cards --- */
+    .exam-req-card { border: 1px solid var(--border, #dbe2ea); border-radius: var(--radius, 10px); background: var(--card-bg); padding: 1rem; margin-top: 0.75rem; }
+    .exam-req-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .exam-req-title-row h2 { margin: 0; font-size: 1rem; }
+    .exam-req-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; font-size: 0.88rem; color: var(--text-muted); }
+    .exam-req-meta strong { color: var(--text); }
+    .exam-req-admin-msg { margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: rgba(66, 89, 144, 0.08); border-radius: var(--radius-sm, 8px); font-size: 0.85rem; }
+    .exam-req-note { margin-top: 0.5rem; font-size: 0.88rem; }
+    .exam-req-decided { margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted); }
+    .exam-req-actions { margin-top: 0.75rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .exam-req-actions .btn { padding: 0.5rem 0.9rem; font-size: 0.85rem; min-height: 40px; }
+    .exam-att-card { border: 1px solid var(--border, #dbe2ea); border-radius: var(--radius, 10px); background: var(--card-bg); padding: 1rem; margin-top: 0.75rem; }
+    .exam-att-card:first-child { margin-top: 0; }
+    .exam-att-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+    .exam-att-top h2 { margin: 0; font-size: 1rem; }
+    .exam-att-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; margin: 0.5rem 0; font-size: 0.82rem; color: var(--text-muted); }
+    .exam-att-meta .exam-att-part { font-weight: 700; }
+    .exam-att-reason { font-size: 0.75rem; color: var(--aviation-orange, #ff6b35); }
+    .exam-att-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .exam-att-score { font-weight: 800; font-size: 0.9rem; color: var(--primary-air, #3b5bdb); }
+    .exam-att-score.none { color: var(--text-muted); font-weight: 600; }
+    .exam-att-time { font-size: 0.82rem; color: var(--text-muted); }
+    .exam-att-foot .btn { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+    #examAttemptModal .modal-box { max-width: 720px; }
+    #examAttemptModal .modal-body { overflow-x: auto; }
+    #examAttemptModal .attempt-q-block, #examAttemptModal .attempt-opt, #examAttemptModal .attempt-answer-read { overflow-wrap: anywhere; word-break: break-word; }
+
+    /* --- Exam views: mobile --- */
+    @media (max-width: 600px) {
+      .exam-chips { gap: 0.4rem; }
+      .exam-chip { padding: 0.35rem 0.8rem; font-size: 0.75rem; }
+      .paper-settings-grid { grid-template-columns: 1fr; }
+      .exam-question-manager-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+      .exam-req-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .exam-att-top { flex-direction: column; align-items: flex-start; }
+      .exam-att-foot { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 480px) {
+      #examPaperSaveBtn { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1976,38 +2007,63 @@
             <div class="card-header">
               <h2><i class="fa-solid fa-filter"></i> Select Exam &amp; Part</h2>
             </div>
-              <div class="form-grid">
-                <div class="form-group">
-                  <label>Exam</label>
-                  <select id="examPaperExamSelect" onchange="onExamPaperExamChange()">
-                    <option value="first_aid_service">First Aid &amp; Service</option>
-                    <option value="fieldcraft_navigation">Fieldcraft &amp; Navigation</option>
-                    <option value="drill">Drill Exam</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Part</label>
-                  <select id="examPaperPartSelect" onchange="onExamPaperPartChange()">
-                    <option value="mcq">MCQ</option>
-                    <option value="written">Written</option>
-                  </select>
-                </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Exam</label>
+                <select id="examPaperExamSelect" onchange="onExamPaperExamChange()">
+                  <option value="first_aid_service">First Aid &amp; Service</option>
+                  <option value="fieldcraft_navigation">Fieldcraft &amp; Navigation</option>
+                  <option value="drill">Drill Exam</option>
+                </select>
               </div>
-              <div id="examPaperPracticalNote" class="practical-note" style="display:none;">
-                <i class="fa-solid fa-circle-info"></i> Drill Exam is practical-only and has no online paper. Select a different exam to manage papers.
+              <div class="form-group">
+                <label>Part</label>
+                <select id="examPaperPartSelect" onchange="onExamPaperPartChange()">
+                  <option value="mcq">MCQ</option>
+                  <option value="written">Written</option>
+                </select>
               </div>
-              <p id="examPapersMsg" class="msg"></p>
-              <div id="examPapersList" style="margin-top: 0.75rem;"></div>
+            </div>
+            <div id="examPaperPracticalNote" class="practical-note" style="display:none;">
+              <i class="fa-solid fa-circle-info"></i> Drill Exam is practical-only and has no online paper. Select a different exam to manage papers.
+            </div>
+            <p id="examPapersMsg" class="msg"></p>
+            <div id="examPapersList" style="margin-top: 0.75rem;"></div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2><i class="fa-solid fa-list-ol"></i> Question Manager</h2>
-              <span id="examPaperQuestionMeta" style="color: var(--text-muted); font-size: 0.82rem;"></span>
+          <div id="examPaperManageWrap">
+            <div class="card">
+              <div class="card-header">
+                <h2><i class="fa-solid fa-clipboard-list"></i> Paper Settings</h2>
+                <button id="examPaperSaveBtn" class="btn btn-primary" onclick="saveExamPaperFromSettings()" style="white-space: nowrap;"><i class="fa-solid fa-floppy-disk"></i> Save Paper</button>
+              </div>
+              <div class="paper-settings-grid">
+                <div class="form-group">
+                  <label>Title</label>
+                  <input type="text" id="examPaperSettingsTitle" placeholder="e.g. First Aid MCQ Paper">
+                </div>
+                <div class="form-group">
+                  <label>Time Limit (minutes)</label>
+                  <input type="number" id="examPaperSettingsTime" min="1" max="240" value="15">
+                </div>
+                <div class="form-group form-group-full">
+                  <label>Instructions (shown to cadets before the exam)</label>
+                  <textarea id="examPaperSettingsInstructions" rows="3" placeholder="Optional instructions or rules for this paper"></textarea>
+                </div>
+              </div>
             </div>
-            <p id="examPaperQuestionsMsg" class="msg"></p>
-            <div id="examPaperQuestionPicker" style="margin-bottom: 0.75rem;"></div>
-            <div id="examPaperQuestionList"></div>
+
+            <div class="card">
+              <div class="card-header exam-question-manager-head">
+                <div class="exam-qm-head-left">
+                  <h2><i class="fa-solid fa-list-ol"></i> Question Manager</h2>
+                  <span id="examPaperQuestionMeta" style="color: var(--text-muted); font-size: 0.82rem;"></span>
+                </div>
+                <button id="examPaperQuestionPicker" class="btn btn-accent" onclick="onExamPaperQuestionPickerClick()" style="white-space: nowrap;"><i class="fa-solid fa-plus"></i> Add Question</button>
+              </div>
+              <p id="examPaperQuestionsMsg" class="msg"></p>
+              <div id="examPaperQuestionList"></div>
+            </div>
           </div>
         </div>
 
@@ -2607,7 +2663,7 @@
       if (viewName === 'cadets') loadCadets(document.getElementById('searchCadets').value);
       if (viewName === 'skills') loadCadetSkills();
       if (viewName === 'exams-management') loadExamsManagement();
-      if (viewName === 'exam-papers') loadExamPapers();
+      if (viewName === 'exam-papers') loadExamPaperForSelection();
       if (viewName === 'notices') loadNotices();
       if (viewName === 'attendance') { loadFlightDays(); loadSummary(); }
       if (viewName === 'registration') loadCadetRegistrationRequests();
@@ -4647,29 +4703,28 @@
         return;
       }
       list.innerHTML = items.map(r => {
-        const actions = [];
+        let actionsHtml = '';
         if (r.status === 'pending') {
-          actions.push('<button class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" onclick="openExamApproveModal(' + r.id + ')"><i class="fa-solid fa-check"></i> Approve</button>');
-          actions.push('<button class="btn btn-danger" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" onclick="openExamRejectModal(' + r.id + ')"><i class="fa-solid fa-xmark"></i> Reject</button>');
+          actionsHtml = '<div class="exam-req-actions">' +
+            '<button class="btn btn-primary" onclick="openExamApproveModal(' + r.id + ')"><i class="fa-solid fa-check"></i> Approve</button>' +
+            '<button class="btn btn-danger" onclick="openExamRejectModal(' + r.id + ')"><i class="fa-solid fa-xmark"></i> Reject</button>' +
+            '</div>';
         }
         let adminMsgHtml = '';
         if (r.admin_message) {
-          adminMsgHtml = '<div style="margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: rgba(66, 89, 144, 0.08); border-radius: var(--radius-sm, 8px); font-size: 0.85rem;"><strong>Admin message:</strong> ' + examEsc(r.admin_message) + '</div>';
+          adminMsgHtml = '<div class="exam-req-admin-msg"><strong>Admin message:</strong> ' + examEsc(r.admin_message) + '</div>';
         }
         let decidedHtml = '';
         if (r.decided_at || r.decided_by) {
-          decidedHtml = '<div style="margin-top: 0.4rem; font-size: 0.78rem; color: var(--text-muted);">Decided ' + examEsc(examFormatDate(r.decided_at)) + (r.decided_by ? ' by <strong>' + examEsc(r.decided_by) + '</strong>' : '') + '</div>';
+          decidedHtml = '<div class="exam-req-decided">Decided ' + examEsc(examFormatDate(r.decided_at)) + (r.decided_by ? ' by <strong>' + examEsc(r.decided_by) + '</strong>' : '') + '</div>';
         }
-        return '<div class="card" style="margin-top: 0.75rem;">' +
-          '<div class="card-header">' +
-            '<h2>' + examEsc(r.cadet_no) + ' &mdash; ' + examNameForCode(r.exam_code) + '</h2>' +
-            examStatusBadge(r.status) +
-          '</div>' +
-          '<div style="font-size: 0.9rem; color: var(--text-muted);">Cadet: <strong style="color: var(--text);">' + examEsc(r.cadet_name || '&mdash;') + '</strong> &middot; Requested: ' + examEsc(examFormatDate(r.requested_at)) + '</div>' +
-          (r.cadet_note ? '<div style="margin-top: 0.5rem; font-size: 0.9rem;"><strong>Cadet note:</strong> ' + examEsc(r.cadet_note) + '</div>' : '') +
+        return '<div class="exam-req-card">' +
+          '<div class="exam-req-title-row"><h2>' + examEsc(r.cadet_no) + ' &mdash; ' + examNameForCode(r.exam_code) + '</h2>' + examStatusBadge(r.status) + '</div>' +
+          '<div class="exam-req-meta"><span>Cadet: <strong>' + (r.cadet_name ? examEsc(r.cadet_name) : '&mdash;') + '</strong></span><span>Requested: ' + examEsc(examFormatDate(r.requested_at)) + '</span></div>' +
+          (r.cadet_note ? '<div class="exam-req-note"><strong>Cadet note:</strong> ' + examEsc(r.cadet_note) + '</div>' : '') +
           adminMsgHtml +
           decidedHtml +
-          (actions.length ? '<div style="margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">' + actions.join('') + '</div>' : '') +
+          actionsHtml +
         '</div>';
       }).join('');
     }
@@ -4759,25 +4814,18 @@
           list.innerHTML = '<p style="color: var(--text-muted);">No exam attempts yet.</p>';
           return;
         }
-        list.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr>' +
-          '<th>Cadet</th><th>Exam</th><th>Part</th><th>Status</th><th>MCQ Score</th><th>Submitted</th><th></th>' +
-          '</tr></thead><tbody>' +
-          attempts.map(a => {
-            const score = (a.part === 'mcq' && a.status !== 'in_progress')
-              ? '<span style="font-weight: 700; color: var(--primary-air, #3b5bdb);">' + examEsc(a.mcq_score != null ? a.mcq_score : '&mdash;') + ' / ' + examEsc(a.mcq_total != null ? a.mcq_total : '&mdash;') + '</span>'
-              : '<span style="color: var(--text-muted);">&mdash;</span>';
-            const reason = a.auto_submit_reason ? '<div style="font-size: 0.75rem; color: var(--aviation-orange, #ff6b35);">Auto: ' + examEsc(a.auto_submit_reason) + '</div>' : '';
-            return '<tr>' +
-              '<td><strong>' + examEsc(a.cadet_no) + '</strong></td>' +
-              '<td>' + examNameForCode(a.exam_code) + '</td>' +
-              '<td>' + examEsc(a.part || '&mdash;') + '</td>' +
-              '<td>' + examStatusBadge(a.status) + (reason ? '<div style="font-size: 0.72rem; color: var(--aviation-orange, #ff6b35); margin-top: 0.25rem;">' + examEsc(a.auto_submit_reason) + '</div>' : '') + '</td>' +
-              '<td>' + score + '</td>' +
-              '<td style="font-size: 0.82rem; color: var(--text-muted);">' + examEsc(examFormatDate(a.submitted_at || a.started_at)) + '</td>' +
-              '<td><button class="btn btn-outline" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" onclick="openExamAttemptModal(' + a.id + ')"><i class="fa-solid fa-magnifying-glass"></i> View</button></td>' +
-            '</tr>';
-          }).join('') +
-          '</tbody></table></div>';
+        list.innerHTML = attempts.map(a => {
+          const score = (a.part === 'mcq' && a.status !== 'in_progress')
+            ? '<span class="exam-att-score">' + (a.mcq_score != null ? examEsc(a.mcq_score) : '&mdash;') + ' / ' + (a.mcq_total != null ? examEsc(a.mcq_total) : '&mdash;') + '</span>'
+            : '<span class="exam-att-score none">&mdash;</span>';
+          const reason = a.auto_submit_reason ? '<span class="exam-att-reason">Auto: ' + examEsc(a.auto_submit_reason) + '</span>' : '';
+          return '<div class="exam-att-card">' +
+            '<div class="exam-att-top"><h2><strong>' + examEsc(a.cadet_no) + '</strong> &mdash; ' + examNameForCode(a.exam_code) + '</h2>' + examStatusBadge(a.status) + '</div>' +
+            '<div class="exam-att-meta"><span class="exam-att-part">' + (a.part ? examEsc(a.part) : '&mdash;') + '</span>' + reason + '</div>' +
+            '<div class="exam-att-foot"><div>' + score + '<div class="exam-att-time">' + examEsc(examFormatDate(a.submitted_at || a.started_at)) + '</div></div>' +
+            '<button class="btn btn-outline" onclick="openExamAttemptModal(' + a.id + ')"><i class="fa-solid fa-magnifying-glass"></i> View</button></div>' +
+          '</div>';
+        }).join('');
       } catch (e) {
         examShowMsg('examAttemptsMsg', 'error', e.message);
         list.innerHTML = '';
@@ -4894,79 +4942,197 @@
       const exam = document.getElementById('examPaperExamSelect').value;
       const note = document.getElementById('examPaperPracticalNote');
       const partSelect = document.getElementById('examPaperPartSelect');
+      const wrap = document.getElementById('examPaperManageWrap');
       if (exam === 'drill') {
         note.style.display = 'block';
         partSelect.disabled = true;
+        wrap.style.display = 'none';
       } else {
         note.style.display = 'none';
         partSelect.disabled = false;
+        wrap.style.display = 'block';
       }
-      loadExamPapers();
+      loadExamPaperForSelection();
     }
 
     function onExamPaperPartChange() {
-      loadExamPapers();
+      loadExamPaperForSelection();
     }
 
-    async function loadExamPapers() {
-      const list = document.getElementById('examPapersList');
-      examClearMsg('examPapersMsg');
+    async function loadExamPaperForSelection() {
       const sel = currentExamPaperSel();
+      examClearMsg('examPapersMsg');
       examPapersCache = [];
+      examPaperCurrentPaperId = null;
+      examPaperQuestionCache = [];
       if (sel.exam === 'drill') {
-        examPaperCurrentPaperId = null;
-        list.innerHTML = '';
-        document.getElementById('examPaperQuestionPicker').innerHTML = '';
+        document.getElementById('examPaperManageWrap').style.display = 'none';
+        document.getElementById('examPaperPracticalNote').style.display = 'block';
+        document.getElementById('examPaperPartSelect').disabled = true;
+        document.getElementById('examPapersList').innerHTML = '';
         document.getElementById('examPaperQuestionList').innerHTML = '<p style="color: var(--text-muted);">Drill is a practical exam and has no online paper.</p>';
         document.getElementById('examPaperQuestionMeta').textContent = '';
         return;
       }
-      list.innerHTML = '<p style="color: var(--text-muted);">Loading papers&hellip;</p>';
+      document.getElementById('examPaperManageWrap').style.display = 'block';
+      document.getElementById('examPaperPracticalNote').style.display = 'none';
+      document.getElementById('examPaperPartSelect').disabled = false;
+      document.getElementById('examPapersList').innerHTML = '<p style="color: var(--text-muted);">Loading paper&hellip;</p>';
       try {
         const res = await fetch(API_URL + '/api/admin/exams/papers?exam_code=' + encodeURIComponent(sel.exam) + '&part=' + encodeURIComponent(sel.part), { headers: authHeaders() });
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Failed to load papers');
         examPapersCache = result.papers || [];
-        renderExamPapers(sel);
-        if (examPaperCurrentPaperId && examPapersCache.some(p => p.id === examPaperCurrentPaperId)) {
-          loadExamPaperQuestions(examPaperCurrentPaperId);
+        const paper = examPapersCache.find(p => p.is_active) || examPapersCache[0];
+        if (paper) {
+          examPaperCurrentPaperId = paper.id;
+          fillExamPaperSettings(paper);
+          updateExamPaperStatusHint(!!paper.is_active);
+          loadExamPaperQuestions(paper.id);
         } else {
-          examPaperCurrentPaperId = null;
-          document.getElementById('examPaperQuestionPicker').innerHTML = '';
-          document.getElementById('examPaperQuestionList').innerHTML = '<p style="color: var(--text-muted);">' + (examPapersCache.length ? 'Select a paper above and click Manage Questions to edit its questions.' : 'Create a paper above to manage questions.') + '</p>';
-          document.getElementById('examPaperQuestionMeta').textContent = '';
+          fillExamPaperSettings(null);
+          updateExamPaperStatusHint(false);
+          clearExamPaperQuestionArea();
         }
       } catch (e) {
         examShowMsg('examPapersMsg', 'error', e.message);
-        list.innerHTML = '';
+        document.getElementById('examPapersList').innerHTML = '';
       }
     }
 
-    function renderExamPapers(sel) {
+    // Compatibility wrappers: the multi-paper row UI is replaced by the inline Paper Settings card.
+    function loadExamPapers() {
+      return loadExamPaperForSelection();
+    }
+    function renderExamPapers() {
+      // no-op; kept so any legacy callers stay safe
+    }
+
+    function fillExamPaperSettings(paper) {
+      document.getElementById('examPaperSettingsTitle').value = paper ? (paper.title || '') : '';
+      document.getElementById('examPaperSettingsTime').value = paper ? paper.time_limit_minutes : 15;
+      document.getElementById('examPaperSettingsInstructions').value = paper ? (paper.instructions || '') : '';
+      updateExamPaperSettingsUI(!!paper);
+    }
+
+    function updateExamPaperSettingsUI(hasPaper) {
+      document.getElementById('examPaperSaveBtn').innerHTML = '<i class="fa-solid fa-' + (hasPaper ? 'floppy-disk' : 'plus') + '"></i> ' + (hasPaper ? 'Save Paper' : 'Create Paper');
+    }
+
+    function updateExamPaperStatusHint(isActive) {
+      const sel = currentExamPaperSel();
       const list = document.getElementById('examPapersList');
       if (!examPapersCache.length) {
-        list.innerHTML = '<p style="color: var(--text-muted);">No ' + examEsc(sel.part) + ' paper for ' + examEsc(examNameForCode(sel.exam)) + ' yet.</p>' +
-          '<div style="margin-top: 0.75rem;"><button class="btn btn-primary" onclick="openExamPaperModal(null)"><i class="fa-solid fa-plus"></i> Create Paper</button></div>';
+        list.innerHTML = '<p style="color: var(--text-muted);">No ' + examEsc(sel.part === 'mcq' ? 'MCQ' : 'Written') + ' paper for ' + examEsc(examNameForCode(sel.exam)) + ' yet. Fill in the settings above and click Create Paper, or just add your first question and the paper is created automatically.</p>';
         return;
       }
-      list.innerHTML = examPapersCache.map(p => {
-        const actions = [];
-        actions.push('<button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="openExamPaperModal(' + p.id + ')"><i class="fa-solid fa-pen"></i> Edit</button>');
-        if (!p.is_active) {
-          actions.push('<button class="btn btn-accent" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="setActiveExamPaper(' + p.id + ')"><i class="fa-solid fa-toggle-on"></i> Set Active</button>');
+      list.innerHTML = '<p style="color: var(--text-muted);">' + (isActive ? 'Active paper' : 'Draft paper') + ' is shown &middot; ' + examPapersCache.length + (examPapersCache.length === 1 ? ' paper exists' : ' papers exist') + ' for this part.</p>';
+    }
+
+    function clearExamPaperQuestionArea() {
+      examPaperQuestionCache = [];
+      examPaperQuestionPart = null;
+      setExamPaperPickerLabel(null);
+      document.getElementById('examPaperQuestionList').innerHTML = '<p style="color: var(--text-muted);">No paper yet for this exam &amp; part. Click Add Question to create the paper, then build its questions here.</p>';
+      document.getElementById('examPaperQuestionMeta').textContent = '';
+    }
+
+    function setExamPaperPickerLabel(isMcq) {
+      const picker = document.getElementById('examPaperQuestionPicker');
+      picker.innerHTML = '<i class="fa-solid fa-plus"></i> ' + (isMcq === null ? 'Add Question' : (isMcq ? 'Add MCQ Question' : 'Add Written Question'));
+    }
+
+    async function saveExamPaperFromSettings() {
+      const sel = currentExamPaperSel();
+      if (sel.exam === 'drill') { alert('Drill Exam is practical-only; online papers are not available.'); return; }
+      const title = document.getElementById('examPaperSettingsTitle').value.trim();
+      const time = parseInt(document.getElementById('examPaperSettingsTime').value, 10);
+      const instructions = document.getElementById('examPaperSettingsInstructions').value.trim();
+      if (!title) { alert('Paper title is required.'); return; }
+      if (!time || time < 1 || time > 240) { alert('Time limit must be between 1 and 240 minutes.'); return; }
+      try {
+        let res, result;
+        if (examPaperCurrentPaperId) {
+          res = await fetch(API_URL + '/api/admin/exams/papers/' + examPaperCurrentPaperId, {
+            method: 'PUT',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ title: title, time_limit_minutes: time, instructions: instructions || null, is_active: true })
+          });
+        } else {
+          res = await fetch(API_URL + '/api/admin/exams/papers', {
+            method: 'POST',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ exam_code: sel.exam, part: sel.part, title: title, time_limit_minutes: time, instructions: instructions || null, is_active: true })
+          });
         }
-        actions.push('<button class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="deleteExamPaper(' + p.id + ')"><i class="fa-solid fa-trash"></i> Delete</button>');
-        actions.push('<button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="loadExamPaperQuestions(' + p.id + ')"><i class="fa-solid fa-list-check"></i> Manage Questions</button>');
-        return '<div class="paper-row">' +
-          '<div class="paper-row-meta">' +
-            (p.is_active ? '<span class="active-pill"><i class="fa-solid fa-circle-check"></i> Active</span>' : '') +
-            '<span class="paper-row-title">' + examEsc(p.title) + '</span>' +
-            '<span class="paper-row-sub">' + examEsc(p.time_limit_minutes + ' min') + ' &middot; ' + examEsc(p.question_count + ' questions') + (p.instructions ? ' &middot; Has instructions' : '') + '</span>' +
-          '</div>' +
-          '<div class="paper-row-actions">' + actions.join('') + '</div>' +
-        '</div>';
-      }).join('') +
-      '<div style="margin-top: 0.75rem;"><button class="btn btn-primary" onclick="openExamPaperModal(null)"><i class="fa-solid fa-plus"></i> Create Paper</button></div>';
+        result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to save paper');
+        examShowMsg('examPapersMsg', 'success', result.message);
+        loadExamPaperForSelection();
+      } catch (e) {
+        examShowMsg('examPapersMsg', 'error', e.message);
+      }
+    }
+
+    function onExamPaperQuestionPickerClick() {
+      if (examPaperCurrentPaperId) {
+        openExamQuestionModal(null, examPaperCurrentPaperId, examPaperQuestionPart === 'mcq');
+      } else {
+        ensureExamPaperExists().then(paperId => {
+          if (paperId) openExamQuestionModal(null, paperId, examPaperQuestionPart === 'mcq');
+        });
+      }
+    }
+
+    let examPaperEnsureInProgress = null;
+    function ensureExamPaperExists() {
+      if (examPaperEnsureInProgress) return examPaperEnsureInProgress;
+      examPaperEnsureInProgress = (async () => {
+        try {
+          if (currentExamPaperSel().exam === 'drill') return null;
+          if (!examPaperCurrentPaperId && !examPapersCache.length) await loadExamPaperForSelection();
+          let paperId = examPaperCurrentPaperId;
+          if (!paperId) {
+            const title = document.getElementById('examPaperSettingsTitle').value.trim();
+            if (!title) {
+              examShowMsg('examPapersMsg', 'error', 'Enter a paper title first &mdash; the paper is created automatically when you add your first question.');
+              return null;
+            }
+            const time = parseInt(document.getElementById('examPaperSettingsTime').value, 10);
+            if (!time || time < 1 || time > 240) {
+              examShowMsg('examPapersMsg', 'error', 'Set a time limit (1&ndash;240 minutes) before adding questions.');
+              return null;
+            }
+            const instructions = document.getElementById('examPaperSettingsInstructions').value.trim();
+            const sel = currentExamPaperSel();
+            const res = await fetch(API_URL + '/api/admin/exams/papers', {
+              method: 'POST',
+              headers: authHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ exam_code: sel.exam, part: sel.part, title: title, time_limit_minutes: time, instructions: instructions || null, is_active: true })
+            });
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.error || 'Failed to create paper');
+            paperId = result.paper.id;
+            examPapersCache = examPapersCache.concat(result.paper);
+            examPaperCurrentPaperId = paperId;
+            examPaperQuestionCache = [];
+            examPaperQuestionPart = sel.part;
+            fillExamPaperSettings(result.paper);
+            updateExamPaperStatusHint(true);
+            document.getElementById('examPaperQuestionMeta').textContent = result.paper.title + ' · ' + (sel.part === 'mcq' ? 'MCQ' : 'Written') + ' · 0 questions';
+            setExamPaperPickerLabel(sel.part === 'mcq');
+            document.getElementById('examPaperQuestionList').innerHTML = '<p style="color: var(--text-muted);">No questions yet. Add the first question.</p>';
+            examShowMsg('examPapersMsg', 'success', result.message + ' You can now add questions.');
+          }
+          return paperId;
+        } catch (e) {
+          examShowMsg('examPapersMsg', 'error', e.message);
+          return null;
+        } finally {
+          examPaperEnsureInProgress = null;
+        }
+      })();
+      return examPaperEnsureInProgress;
     }
 
     function openExamPaperModal(paperId) {
@@ -5062,7 +5228,6 @@
     async function loadExamPaperQuestions(paperId) {
       examPaperCurrentPaperId = paperId;
       const list = document.getElementById('examPaperQuestionList');
-      const picker = document.getElementById('examPaperQuestionPicker');
       examClearMsg('examPaperQuestionsMsg');
       list.innerHTML = '<p style="color: var(--text-muted);">Loading questions&hellip;</p>';
       try {
@@ -5072,9 +5237,8 @@
         examPaperQuestionCache = result.questions || [];
         const p = result.paper;
         examPaperQuestionPart = p ? p.part : null;
-        const isMcq = p && p.part === 'mcq';
-        document.getElementById('examPaperQuestionMeta').textContent = (p ? (p.title || ('Paper #' + paperId)) : ('Paper #' + paperId)) + ' • ' + (examPaperQuestionPart === 'mcq' ? 'MCQ' : 'Written') + ' • ' + examPaperQuestionCache.length + ' questions';
-        picker.innerHTML = '<button class="btn btn-primary" onclick="openExamQuestionModal(null, ' + paperId + ', ' + isMcq + ')"><i class="fa-solid fa-plus"></i> ' + (isMcq ? 'Add MCQ Question' : 'Add Written Question') + '</button>';
+        document.getElementById('examPaperQuestionMeta').textContent = (p ? (p.title || ('Paper #' + paperId)) : ('Paper #' + paperId)) + ' · ' + (examPaperQuestionPart === 'mcq' ? 'MCQ' : 'Written') + ' · ' + examPaperQuestionCache.length + ' questions';
+        setExamPaperPickerLabel(p && p.part === 'mcq');
         renderExamPaperQuestions();
       } catch (e) {
         examShowMsg('examPaperQuestionsMsg', 'error', e.message);
@@ -5232,7 +5396,7 @@
         }
         closeExamQuestionModal();
         examShowMsg('examPaperQuestionsMsg', 'success', result.message);
-        loadExamPapers();
+        loadExamPaperForSelection();
       } catch (e) {
         examShowMsg('examPaperQuestionsMsg', 'error', e.message);
       }
@@ -5248,7 +5412,7 @@
         const result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Failed to delete question');
         examShowMsg('examPaperQuestionsMsg', 'success', result.message);
-        loadExamPapers();
+        loadExamPaperForSelection();
       } catch (e) {
         examShowMsg('examPaperQuestionsMsg', 'error', e.message);
       }
