@@ -3028,13 +3028,14 @@ app.get('/api/admin/exams/attempts/:id', verifyAdmin, async (req, res) => {
   const answers = attempt.answers && typeof attempt.answers === 'object' ? attempt.answers : {};
   const graded = (qRes.data || []).map(q => {
     const answer = answers[q.id];
+    const isMcq = q.options && Array.isArray(q.options) && q.options.length > 0;
     let isCorrect = null;
-    if (paper && paper.part === 'mcq') {
+    if (isMcq && paper && paper.part === 'mcq') {
       isCorrect = answer !== undefined && answer !== null && answer !== '' &&
         q.correct_option !== null && q.correct_option !== undefined &&
         Number(answer) === Number(q.correct_option);
     }
-    return Object.assign({}, q, { answer, is_correct: isCorrect });
+    return Object.assign({}, q, { answer, is_correct: isCorrect, type: isMcq ? 'mcq' : 'written' });
   });
 
   let cadet = null;

@@ -4761,6 +4761,9 @@
         openExamApproveModal(requestId);
       } else if (action === 'reject') {
         openExamRejectModal(requestId);
+      } else if (action === 'view-attempt') {
+        const attemptId = button.getAttribute('data-attempt-id');
+        openExamAttemptModal(attemptId);
       }
     });
 
@@ -4917,7 +4920,7 @@
             '<div class="exam-att-top"><h2><strong>' + examEsc(a.cadet_no) + '</strong> &mdash; ' + examNameForCode(a.exam_code) + '</h2>' + examStatusBadge(a.status) + '</div>' +
             '<div class="exam-att-meta"><span class="exam-att-part">' + (a.part ? examEsc(a.part) : '&mdash;') + '</span>' + reason + '</div>' +
             '<div class="exam-att-foot"><div>' + score + '<div class="exam-att-time">' + examEsc(examFormatDate(a.submitted_at || a.started_at)) + '</div></div>' +
-            '<button class="btn btn-outline" onclick="openExamAttemptModal(' + a.id + ')"><i class="fa-solid fa-magnifying-glass"></i> View</button></div>' +
+            '<button class="btn btn-outline" data-action="view-attempt" data-attempt-id="' + examEsc(a.id) + '"><i class="fa-solid fa-magnifying-glass"></i> View</button></div>' +
           '</div>';
         }).join('');
       } catch (e) {
@@ -4964,7 +4967,8 @@
       }
       const qs = result.questions || [];
       document.getElementById('examAttemptQuestions').innerHTML = qs.length ? qs.map(q => {
-        if (q.type === 'mcq') {
+        const isMcq = q.type === 'mcq' || (q.type === undefined && q.options && Array.isArray(q.options) && q.options.length > 0);
+        if (isMcq) {
           const sel = q.answer;
           const correct = q.correct_option;
           const opts = q.options || [];
@@ -4988,7 +4992,7 @@
           '</div>';
         }
         // written
-        const ans = (q.answer != null && q.answer !== '') ? q.answer : '<em style="color: var(--text-muted);">No answer provided</em>';
+        const ans = (q.answer != null && q.answer !== '') ? examEsc(q.answer) : '<em style="color: var(--text-muted);">No answer provided</em>';
         return '<div class="attempt-q-block">' +
           '<div class="attempt-q-head"><span class="q-num">' + examEsc(q.order_index != null ? (q.order_index + 1) : '') + '</span> ' + examEsc(q.question_text) + ' <span style="color: var(--text-muted); font-size: 0.75rem; font-weight: normal;">(written)</span></div>' +
           '<div class="attempt-answer-read">' + ans + '</div>' +
