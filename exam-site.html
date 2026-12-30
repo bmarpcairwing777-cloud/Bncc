@@ -425,7 +425,7 @@
 
     // === URL params ===
     var params = new URLSearchParams(window.location.search);
-    var requestId = params.get('request_id');
+    var requestId = params.get('request_id') || '';
     var part = params.get('part');
     var PARTS = ['mcq', 'written'];
 
@@ -796,7 +796,7 @@
       }
       document.getElementById('loadingMsg').textContent = 'Starting exam…';
       showView('loading');
-      fetch(API_URL + '/api/exams/attempts/start', {
+      fetch(API_URL + '/api/exams/attempts/start?request_id=' + encodeURIComponent(requestId) + '&part=' + encodeURIComponent(part), {
         method: 'POST',
         headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ request_id: requestId, part: part })

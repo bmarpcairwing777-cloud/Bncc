@@ -2347,7 +2347,7 @@ async function fetchPaperForPart(examCode, part, res) {
 async function validateExamRequestForAttempt(req, res) {
   const user = requireCadet(req, res);
   if (!user) return null;
-  const requestId = req.query ? req.query.request_id : (req.body || {}).request_id;
+  const requestId = (req.query && req.query.request_id) || (req.body && req.body.request_id);
   const part = req.query ? req.query.part : (req.body || {}).part;
   if (!requestId || !part) {
     res.status(400).json({ error: 'request_id and part are required.' });
