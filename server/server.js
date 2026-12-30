@@ -2678,30 +2678,51 @@ app.get('/api/admin/exams/requests', verifyAdmin, async (req, res) => {
 
 async function decideExamRequest(req, res, targetStatus) {
   const { admin_message: adminMessage } = req.body || {};
-  if (!adminMessage || !String(adminMessage).trim()) {
+  const messageText = String(adminMessage || '').trim();
+  if (!messageText) {
     return res.status(400).json({
       error: targetStatus === 'approved'
         ? 'admin_message (schedule/instructions) is required.'
         : 'admin_message (rejection reason) is required.',
     });
   }
+  if (messageText.length > 1000) {
+    return res.status(400).json({ error: 'admin_message must be 1000 characters or fewer.' });
+  }
   const { data: found, error: findErr } = await supabase
-    .from('exam_requests').select('*').eq('id', req.params.id).limit(1);
+    .from('exam_requests').select('id, status, decided_at').eq('id', req.params.id).limit(1);
   if (findErr) return res.status(500).json({ error: findErr.message });
   if (!found || found.length === 0) return res.status(404).json({ error: 'Request not found.' });
+  if (found[0].status !== 'pending') {
+    return res.status(409).json({
+      error: 'Request has already been ' + found[0].status + '. A pending request can only be decided once.',
+      status: found[0].status,
+      decided_at: found[0].decided_at,
+    });
+  }
 
+  // status guard makes the decision atomic: only a still-pending row matches,
+  // so two concurrent approvals/rejections cannot both succeed.
   const { data, error } = await supabase
     .from('exam_requests')
     .update({
       status: targetStatus,
-      admin_message: String(adminMessage),
+      admin_message: messageText,
       decided_at: new Date().toISOString(),
       decided_by: req.user.name,
     })
     .eq('id', req.params.id)
+    .eq('status', 'pending')
     .select()
     .single();
-  if (error) return res.status(500).json({ error: error.message });
+  if (error) {
+    if (error.code === 'PGRST116') {
+      return res.status(409).json({
+        error: 'Request was already decided by another administrator. Refresh and try again.',
+      });
+    }
+    return res.status(500).json({ error: error.message });
+  }
 
   res.json({
     message: targetStatus === 'approved' ? 'Request approved' : 'Request rejected',
