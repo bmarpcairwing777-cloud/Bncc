@@ -2273,7 +2273,7 @@
                 <textarea id="examApproveMessage" rows="4" placeholder="Exam schedule: date, time, venue, and any instructions for the cadet"></textarea>
               </div>
               <div class="form-actions">
-                <button class="btn btn-primary" onclick="submitExamApprove()"><i class="fa-solid fa-check"></i> Approve</button>
+                <button id="examApproveConfirmBtn" class="btn btn-primary" onclick="submitExamApprove()"><i class="fa-solid fa-check"></i> Approve</button>
                 <button class="btn btn-outline" onclick="closeExamApproveModal()">Cancel</button>
               </div>
             </div>
@@ -2294,7 +2294,7 @@
                 <textarea id="examRejectMessage" rows="4" placeholder="Reason the cadet will see"></textarea>
               </div>
               <div class="form-actions">
-                <button class="btn btn-danger" onclick="submitExamReject()"><i class="fa-solid fa-xmark"></i> Reject</button>
+                <button id="examRejectConfirmBtn" class="btn btn-danger" onclick="submitExamReject()"><i class="fa-solid fa-xmark"></i> Reject</button>
                 <button class="btn btn-outline" onclick="closeExamRejectModal()">Cancel</button>
               </div>
             </div>
@@ -4706,8 +4706,8 @@
         let actionsHtml = '';
         if (r.status === 'pending') {
           actionsHtml = '<div class="exam-req-actions">' +
-            '<button class="btn btn-primary" onclick="openExamApproveModal(' + r.id + ')"><i class="fa-solid fa-check"></i> Approve</button>' +
-            '<button class="btn btn-danger" onclick="openExamRejectModal(' + r.id + ')"><i class="fa-solid fa-xmark"></i> Reject</button>' +
+            '<button class="btn btn-primary" onclick="openExamApproveModal(' + JSON.stringify(r.id) + ')"><i class="fa-solid fa-check"></i> Approve</button>' +
+            '<button class="btn btn-danger" onclick="openExamRejectModal(' + JSON.stringify(r.id) + ')"><i class="fa-solid fa-xmark"></i> Reject</button>' +
             '</div>';
         }
         let adminMsgHtml = '';
@@ -4738,7 +4738,7 @@
     }
 
     function openExamApproveModal(id) {
-      examCurrentRequest = examRequestsCache.find(r => r.id === id) || null;
+      examCurrentRequest = examRequestsCache.find(r => String(r.id) === String(id)) || null;
       document.getElementById('examApproveMessage').value = '';
       document.getElementById('examApproveMeta').innerHTML = examCurrentRequest
         ? '<strong>' + examEsc(examCurrentRequest.cadet_no) + '</strong> &mdash; ' + examNameForCode(examCurrentRequest.exam_code)
@@ -4751,26 +4751,41 @@
     }
     async function submitExamApprove() {
       if (!examCurrentRequest) return;
-      const message = document.getElementById('examApproveMessage').value.trim();
-      if (!message) { alert('Schedule / instructions are required to approve this request.'); return; }
+      const confirmBtn = document.getElementById('examApproveConfirmBtn');
+      confirmBtn.disabled = true;
+      const inputMsg = document.getElementById('examApproveMessage').value.trim();
+      const message = inputMsg || 'Approved by admin';
       try {
         const res = await fetch(API_URL + '/api/admin/exams/requests/' + examCurrentRequest.id + '/approve', {
           method: 'POST',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ admin_message: message })
         });
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.error || 'Failed to approve request');
+        let result = {};
+        if (res.ok && (res.headers.get('Content-Type') || '').includes('application/json')) {
+          result = await res.json();
+        } else if (!res.ok) {
+          let serverError = '';
+          try {
+            const body = await res.json();
+            serverError = body.error || '';
+          } catch (parseErr) {
+            serverError = 'Server responded with status ' + res.status;
+          }
+          throw new Error(serverError || 'Failed to approve request (' + res.status + ')');
+        }
         closeExamApproveModal();
-        examShowMsg('examRequestsMsg', 'success', result.message);
+        examShowMsg('examRequestsMsg', 'success', result.message || 'Request approved');
         setTimeout(loadExamRequests, 400);
       } catch (e) {
+        console.error('submitExamApprove failed:', e);
         examShowMsg('examRequestsMsg', 'error', e.message);
+        confirmBtn.disabled = false;
       }
     }
 
     function openExamRejectModal(id) {
-      examCurrentRequest = examRequestsCache.find(r => r.id === id) || null;
+      examCurrentRequest = examRequestsCache.find(r => String(r.id) === String(id)) || null;
       document.getElementById('examRejectMessage').value = '';
       document.getElementById('examRejectMeta').innerHTML = examCurrentRequest
         ? '<strong>' + examEsc(examCurrentRequest.cadet_no) + '</strong> &mdash; ' + examNameForCode(examCurrentRequest.exam_code)
@@ -4783,21 +4798,36 @@
     }
     async function submitExamReject() {
       if (!examCurrentRequest) return;
-      const message = document.getElementById('examRejectMessage').value.trim();
-      if (!message) { alert('A reason is required to reject this request.'); return; }
+      const confirmBtn = document.getElementById('examRejectConfirmBtn');
+      confirmBtn.disabled = true;
+      const inputMsg = document.getElementById('examRejectMessage').value.trim();
+      const message = inputMsg || 'Rejected by admin';
       try {
         const res = await fetch(API_URL + '/api/admin/exams/requests/' + examCurrentRequest.id + '/reject', {
           method: 'POST',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ admin_message: message })
         });
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.error || 'Failed to reject request');
+        let result = {};
+        if (res.ok && (res.headers.get('Content-Type') || '').includes('application/json')) {
+          result = await res.json();
+        } else if (!res.ok) {
+          let serverError = '';
+          try {
+            const body = await res.json();
+            serverError = body.error || '';
+          } catch (parseErr) {
+            serverError = 'Server responded with status ' + res.status;
+          }
+          throw new Error(serverError || 'Failed to reject request (' + res.status + ')');
+        }
         closeExamRejectModal();
-        examShowMsg('examRequestsMsg', 'success', result.message);
+        examShowMsg('examRequestsMsg', 'success', result.message || 'Request rejected');
         setTimeout(loadExamRequests, 400);
       } catch (e) {
+        console.error('submitExamReject failed:', e);
         examShowMsg('examRequestsMsg', 'error', e.message);
+        confirmBtn.disabled = false;
       }
     }
 
