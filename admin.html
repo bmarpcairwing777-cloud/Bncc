@@ -4726,8 +4726,8 @@
         let actionsHtml = '';
         if (r.status === 'pending') {
           actionsHtml = '<div class="exam-req-actions">' +
-            '<button class="btn btn-primary" onclick="openExamApproveModal(' + JSON.stringify(r.id) + ')"><i class="fa-solid fa-check"></i> Approve</button>' +
-            '<button class="btn btn-danger" onclick="openExamRejectModal(' + JSON.stringify(r.id) + ')"><i class="fa-solid fa-xmark"></i> Reject</button>' +
+            '<button class="btn btn-primary" data-action="approve" data-request-id="' + examEsc(r.id) + '"><i class="fa-solid fa-check"></i> Approve</button>' +
+            '<button class="btn btn-danger" data-action="reject" data-request-id="' + examEsc(r.id) + '"><i class="fa-solid fa-xmark"></i> Reject</button>' +
             '</div>';
         }
         let adminMsgHtml = '';
@@ -4748,6 +4748,21 @@
         '</div>';
       }).join('');
     }
+
+    // Event delegation for exam request buttons
+    document.addEventListener('click', function(e) {
+      const button = e.target.closest('button[data-action]');
+      if (!button) return;
+
+      const action = button.getAttribute('data-action');
+      const requestId = button.getAttribute('data-request-id');
+
+      if (action === 'approve') {
+        openExamApproveModal(requestId);
+      } else if (action === 'reject') {
+        openExamRejectModal(requestId);
+      }
+    });
 
     function setExamRequestFilter(filter, el) {
       examRequestFilter = filter;
