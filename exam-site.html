@@ -246,6 +246,7 @@
       display: flex; align-items: center; justify-content: center;
       padding: 16px;
     }
+    .es-modal-backdrop[hidden] { display: none; }
     .es-modal {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -721,21 +722,21 @@
       listenersInstalled = true;
 
       document.addEventListener('visibilitychange', function () {
-        if (active() && document.hidden && examStarted) autoSubmit('tab_hidden');
+        if (active() && document.hidden) autoSubmit('tab_hidden');
       });
 
       window.addEventListener('blur', function () {
-        if (active() && examStarted) autoSubmit('window_blur');
+        if (active()) autoSubmit('window_blur');
       });
 
       document.addEventListener('fullscreenchange', function () {
         document.getElementById('esFullscreenLabel').textContent = document.fullscreenElement ? 'Exit' : 'Fullscreen';
         if (document.fullscreenElement) hadFullscreen = true;
-        if (active() && hadFullscreen && !document.fullscreenElement && examStarted) autoSubmit('fullscreen_exit');
+        if (active() && hadFullscreen && !document.fullscreenElement) autoSubmit('fullscreen_exit');
       });
 
       document.addEventListener('keydown', function (e) {
-        if (!active() || !examStarted) return;
+        if (!active()) return;
         if (e.key === 'Escape') closeSubmitModal();
         if (e.key === 'PrintScreen') {
           e.preventDefault();
@@ -749,20 +750,20 @@
       }, true);
 
       document.addEventListener('contextmenu', function (e) {
-        if (!active() || !examStarted) return;
+        if (!active()) return;
         if (e.target.closest && e.target.closest('input, textarea')) return;
         e.preventDefault();
       });
 
       document.addEventListener('copy', function (e) {
-        if (!active() || !examStarted) return;
+        if (!active()) return;
         if (e.target.closest && e.target.closest('input, textarea')) return;
         e.preventDefault();
         autoSubmit('copy_attempt');
       });
 
       window.addEventListener('beforeunload', function (e) {
-        if (active() && examStarted) {
+        if (active()) {
           e.preventDefault();
           e.returnValue = '';
         }
