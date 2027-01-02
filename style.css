@@ -798,6 +798,29 @@ img {
   box-shadow: var(--shadow-lg);
 }
 
+/* Hide carousel navigation on desktop - only visible on mobile */
+.carousel-nav {
+  display: none;
+}
+
+/* Carousel wrapper for mobile swipe sections */
+.carousel-wrap {
+  position: relative;
+}
+
+/* Mobile carousel button side rails */
+@media (max-width: 768px) {
+  .carousel-wrap {
+    padding-left: 46px;
+    padding-right: 46px;
+  }
+}
+
+/* Key Activities carousel on mobile */
+#activities .carousel-wrap {
+  padding-bottom: 0.75rem;
+}
+
 /* ===== Leader Cards ===== */
 .leader-card {
   background: var(--bg-card);
@@ -1548,20 +1571,60 @@ img {
     font-size: 0.68rem;
   }
   .grid-3 {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.85rem;
+    padding: 0.5rem 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    overflow-y: hidden;
+  }
+  .grid-3::-webkit-scrollbar {
+    display: none;
   }
   .goals-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.85rem;
+    padding: 0.5rem 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    overflow-y: hidden;
+  }
+  .goals-grid::-webkit-scrollbar {
+    display: none;
   }
   .benefits-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.85rem;
+    padding: 0.5rem 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    overflow-y: hidden;
+  }
+  .benefits-grid::-webkit-scrollbar {
+    display: none;
   }
   .activities-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 0.85rem;
+    padding: 0.5rem 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    overflow-y: hidden;
+  }
+  .activities-grid::-webkit-scrollbar {
+    display: none;
   }
   .ranks-grid {
     grid-template-columns: 1fr;
@@ -1575,6 +1638,7 @@ img {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     scroll-behavior: smooth;
+    overflow-y: hidden;
   }
 
   .gallery-grid::-webkit-scrollbar {
@@ -1584,6 +1648,119 @@ img {
   .gallery-item {
     flex: 0 0 100%;
     scroll-snap-align: start;
+  }
+
+  /* Cards in mobile carousels - one card at a time */
+  .grid-3 > .card.image-card,
+  .goals-grid > .goal-card,
+  .benefits-grid > .benefit-card,
+  .activities-grid > .activity-card {
+    flex: 0 0 100%;
+    max-width: 100%;
+    scroll-snap-align: center;
+    margin: 0;
+  }
+
+  /* Carousel navigation buttons */
+  .carousel-nav {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    transform: translateY(-50%);
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    pointer-events: none;
+    z-index: 6;
+    margin: 0;
+    gap: 0;
+  }
+
+  .carousel-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--aviation-orange);
+    color: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+    pointer-events: auto;
+  }
+
+  .carousel-btn:hover {
+    background: var(--aviation-orange-dark);
+    transform: scale(1.05);
+  }
+
+  .carousel-btn:active {
+    transform: scale(0.95);
+  }
+
+  .carousel-btn.disabled,
+  .carousel-btn:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+    transform: none;
+    background: #f1f5f9;
+    color: #94a3b8;
+    border: 1px solid #e2e8f0;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .carousel-btn:focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+  }
+
+  /* Remove padding that causes extra vertical space in activities sections */
+  #activities .section-header {
+    margin-bottom: 1.5rem;
+  }
+
+  #activities .goals-grid,
+  #activities .benefits-grid,
+  #activities .grid-3,
+  #activities .activities-grid {
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  /* Ensure image cards don't cause vertical overflow */
+  #activities .card.image-card {
+    height: auto;
+    min-height: auto;
+    padding: 0;
+    margin: 0;
+  }
+
+  #activities .card.image-card img {
+    height: 160px;
+  }
+
+  #activities .card.image-card .card-body {
+    padding: 16px;
+  }
+
+  /* Very narrow phones (≤380px) - maintain readability */
+  @media (max-width: 380px) {
+    .carousel-wrap {
+      padding-left: 40px;
+      padding-right: 40px;
+    }
+    .carousel-btn {
+      width: 34px;
+      height: 34px;
+    }
   }
 
   /* Right-slide drawer */
@@ -1752,6 +1929,51 @@ img {
   .top-bar .contact-info span:has(.fa-user-shield),
   .top-bar .contact-info span:has(.fa-plane) {
     display: none !important;
+  }
+
+  /* Features-list: 2-column compact checklist on mobile
+     "Social Services & Blood Drives" (28 chars) at ~170px per col, ~14 chars/lin
+     → wraps to 2 lines max, acceptable for 2-column layout */
+  .features-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    margin-top: 1rem !important;
+    padding: 0 !important;
+  }
+  .feature-item {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0.25rem 0 !important;
+    margin: 0 !important;
+    font-size: 0.8rem !important;
+    line-height: 1.35;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 0.4rem;
+    color: #0f2a47;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .feature-item i,
+  .feature-item .fa-check-circle {
+    font-size: 0.85rem !important;
+    color: #0ea5e9 !important;
+    margin-top: 0.15rem !important;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  /* Very narrow phones (≤380px): maintain 2-column, tighten spacing */
+  @media (max-width: 380px) {
+    .features-list {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+    .feature-item {
+      font-size: 0.82rem !important;
+    }
   }
 }
 
