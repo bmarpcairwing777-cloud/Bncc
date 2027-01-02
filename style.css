@@ -1965,14 +1965,11 @@ img {
     flex-shrink: 0;
     line-height: 1;
   }
-  /* Very narrow phones (≤380px): maintain 2-column, tighten spacing */
+  /* Very narrow phones (≤380px): increase button size for tap targets */
   @media (max-width: 380px) {
-    .features-list {
-      grid-template-columns: 1fr;
-      gap: 0.35rem;
-    }
-    .feature-item {
-      font-size: 0.82rem !important;
+    .carousel-btn {
+      width: 40px;
+      height: 40px;
     }
   }
 }
