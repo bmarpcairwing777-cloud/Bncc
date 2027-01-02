@@ -275,6 +275,34 @@
       background: #fee2e2;
       color: #991b1b;
     }
+    .cf-turnstile {
+  display: block !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0.85rem auto !important;
+  padding: 0 !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  clear: both !important;
+}
+.cf-turnstile > div,
+.cf-turnstile iframe {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: 100% !important;
+}
+@media (max-width: 480px) {
+  .cf-turnstile {
+    max-width: 100% !important;
+    margin: 0.75rem auto !important;
+  }
+  .cf-turnstile > div,
+  .cf-turnstile iframe {
+    max-width: 100% !important;
+  }
+}
 
     @media (max-width: 768px) {
       body {
@@ -517,6 +545,8 @@
         </div>
       </div>
 
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAHMZSlEHu_6P7a9b" data-size="flexible" data-theme="light"></div>
+
       <button type="submit" class="submit-btn" id="submitBtn">Submit Registration Request</button>
       <div class="success-msg" id="successMsg"></div>
       <div class="error-msg" id="errorMsg"></div>
@@ -527,6 +557,7 @@
     </form>
   </div>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="config.js"></script>
   <script>
     const API_URL = window.ENV?.API_URL || 'https://bncc-s1ml.onrender.com';
@@ -614,7 +645,16 @@
         return;
       }
 
-      const payload = {
+      const turnstileToken = document.querySelector('input[name="cf-turnstile-response"]')?.value;
+        if (!turnstileToken) {
+          errorMsg.textContent = 'Please complete the CAPTCHA verification.';
+          errorMsg.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Registration Request';
+          return;
+        }
+
+        const payload = {
         full_name_en: document.getElementById('full_name_en').value.trim(),
         full_name_bn: document.getElementById('full_name_bn').value.trim(),
         cadet_no: document.getElementById('cadet_no').value.trim() || null,
@@ -635,7 +675,9 @@
         personal_email: document.getElementById('personal_email').value.trim(),
         present_address: document.getElementById('present_address').value.trim(),
         permanent_address: document.getElementById('permanent_address').value.trim(),
-        password: document.getElementById('password').value
+        password: document.getElementById('password').value,
+        confirm_password: document.getElementById('confirm_password').value,
+        turnstileToken
       };
 
       submitBtn.disabled = true;
@@ -655,10 +697,12 @@
           document.getElementById('rank').value = 'Cadet';
           document.getElementById('nationality').value = 'Bangladesh';
         } else {
+          if (window.turnstile) window.turnstile.reset();
           errorMsg.textContent = data.error || 'Submission failed. Please try again.';
           errorMsg.style.display = 'block';
         }
       } catch (err) {
+        if (window.turnstile) window.turnstile.reset();
         errorMsg.textContent = 'Server unavailable. Please try again later.';
         errorMsg.style.display = 'block';
       }

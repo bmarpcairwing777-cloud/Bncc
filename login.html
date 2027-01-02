@@ -325,6 +325,35 @@
       color: #7f1d1d;
       border: 1px solid #f5c6c6;
     }
+    .cf-turnstile {
+  display: block !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0.85rem auto !important;
+  padding: 0 !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  clear: both !important;
+}
+.cf-turnstile > div,
+.cf-turnstile iframe {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: 100% !important;
+}
+@media (max-width: 480px) {
+  .cf-turnstile {
+    max-width: 100% !important;
+    margin: 0.75rem auto !important;
+  }
+  .cf-turnstile > div,
+  .cf-turnstile iframe {
+    max-width: 100% !important;
+  }
+}
+
     .response.success {
       display: block;
       background: #e6f6ee;
@@ -484,12 +513,14 @@
             <button type="button" id="pwToggle" class="pw-toggle" aria-label="Show password"><i class="fas fa-eye"></i></button>
           </div>
         </div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAHMZSlEHu_6P7a9b" data-size="flexible" data-theme="light"></div>
         <button type="submit" class="btn btn-primary">Login to Dashboard</button>
         <div class="forgot-password"><a href="forgot-password.html">Forgot Password?</a></div>
         <p id="response" class="response"></p>
       </form>
     </div>
   </div>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="config.js"></script>
 <script>
     const loginForm = document.getElementById('loginForm');
@@ -521,6 +552,15 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
       btn.disabled = true;
 
+      const turnstileToken = document.querySelector('input[name="cf-turnstile-response"]')?.value;
+      if (!turnstileToken) {
+        response.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please complete the CAPTCHA verification.';
+        response.className = 'response error';
+        btn.innerHTML = '<i class="fas fa-arrow-right"></i> Login to Dashboard';
+        btn.disabled = false;
+        return;
+      }
+
       const name = document.getElementById('name').value;
       const cadetNo = document.getElementById('cadetNo').value;
       const password = document.getElementById('password').value;
@@ -529,7 +569,7 @@
         const res = await fetch(API_URL + '/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, cadetNo, password })
+          body: JSON.stringify({ name, cadetNo, password, turnstileToken })
         });
         const data = await res.json();
 
@@ -542,6 +582,7 @@
           response.className = 'response success';
           setTimeout(() => window.location.href = 'profile.html', 1500);
         } else {
+          if (window.turnstile) window.turnstile.reset();
           response.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.error;
           response.className = 'response error';
         }

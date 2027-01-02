@@ -99,6 +99,35 @@
         overflow-x: hidden !important;
       }
     }
+
+    .cf-turnstile {
+  display: block !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0.85rem auto !important;
+  padding: 0 !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  clear: both !important;
+}
+.cf-turnstile > div,
+.cf-turnstile iframe {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: 100% !important;
+}
+@media (max-width: 480px) {
+  .cf-turnstile {
+    max-width: 100% !important;
+    margin: 0.75rem auto !important;
+  }
+  .cf-turnstile > div,
+  .cf-turnstile iframe {
+    max-width: 100% !important;
+  }
+}
   </style>
 </head>
 <body>
@@ -214,25 +243,30 @@
         <div class="underline"></div>
         <p>The core objectives that drive every cadet's journey in the Air Wing.</p>
       </div>
-      <div class="goals-grid">
-        <div class="goal-card scroll-reveal-up stagger-1">
-          <i class="fas fa-bullseye"></i>
-          <h3>Cultivate Leadership</h3>
-          <p>To develop confident, disciplined, and capable leaders who can guide others in challenging situations.</p>
+      <div class="carousel-wrap">
+        <div class="goals-grid">
+          <div class="goal-card scroll-reveal-up stagger-1">
+            <i class="fas fa-bullseye"></i>
+            <h3>Cultivate Leadership</h3>
+            <p>To develop confident, disciplined, and capable leaders who can guide others in challenging situations.</p>
+          </div>
+          <div class="goal-card scroll-reveal-up stagger-2">
+            <i class="fas fa-flag"></i>
+            <h3>Instill Patriotism</h3>
+            <p>To foster a deep sense of loyalty, duty, and unwavering love for the nation and its people.</p>
+          </div>
+          <div class="goal-card scroll-reveal-up stagger-3">
+            <i class="fas fa-star"></i>
+            <h3>Promote Excellence</h3>
+            <p>To encourage physical fitness, mental resilience, and high academic standards among all cadets.</p>
+          </div>
         </div>
-        <div class="goal-card scroll-reveal-up stagger-2">
-          <i class="fas fa-flag"></i>
-          <h3>Instill Patriotism</h3>
-          <p>To foster a deep sense of loyalty, duty, and unwavering love for the nation and its people.</p>
-        </div>
-        <div class="goal-card scroll-reveal-up stagger-3">
-          <i class="fas fa-star"></i>
-          <h3>Promote Excellence</h3>
-          <p>To encourage physical fitness, mental resilience, and high academic standards among all cadets.</p>
+        <div class="carousel-nav">
+          <button id="prevGoals" class="carousel-btn" aria-label="Previous goals"><i class="fas fa-chevron-left"></i></button>
+          <button id="nextGoals" class="carousel-btn" aria-label="Next goals"><i class="fas fa-chevron-right"></i></button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
   <!-- Benefits Section -->
   <section class="section bg-white">
@@ -242,30 +276,35 @@
         <div class="underline"></div>
         <p>What the Air Wing offers to its cadets</p>
       </div>
-      <div class="benefits-grid">
-        <div class="benefit-card scroll-reveal-up stagger-1">
-          <i class="fas fa-user-shield"></i>
-          <h3>Leadership Development</h3>
-          <p>Train in command structures and earn ranks through merit-based promotion.</p>
+      <div class="carousel-wrap">
+        <div class="benefits-grid">
+          <div class="benefit-card scroll-reveal-up stagger-1">
+            <i class="fas fa-user-shield"></i>
+            <h3>Leadership Development</h3>
+            <p>Train in command structures and earn ranks through merit-based promotion.</p>
+          </div>
+          <div class="benefit-card scroll-reveal-up stagger-2">
+            <i class="fas fa-plane"></i>
+            <h3>Aviation Exposure</h3>
+            <p>Learn aeromodelling, flight dynamics, and meet real aviation professionals.</p>
+          </div>
+          <div class="benefit-card scroll-reveal-up stagger-3">
+            <i class="fas fa-dumbbell"></i>
+            <h3>Physical Fitness</h3>
+            <p>Stay in peak condition with structured drills, PT, and outdoor training.</p>
+          </div>
+          <div class="benefit-card scroll-reveal-up stagger-4">
+            <i class="fas fa-hand-holding-heart"></i>
+            <h3>Community Service</h3>
+            <p>Contribute to society through disaster relief, blood drives, and civic programs.</p>
+          </div>
         </div>
-        <div class="benefit-card scroll-reveal-up stagger-2">
-          <i class="fas fa-plane"></i>
-          <h3>Aviation Exposure</h3>
-          <p>Learn aeromodelling, flight dynamics, and meet real aviation professionals.</p>
-        </div>
-        <div class="benefit-card scroll-reveal-up stagger-3">
-          <i class="fas fa-dumbbell"></i>
-          <h3>Physical Fitness</h3>
-          <p>Stay in peak condition with structured drills, PT, and outdoor training.</p>
-        </div>
-        <div class="benefit-card scroll-reveal-up stagger-4">
-          <i class="fas fa-hand-holding-heart"></i>
-          <h3>Community Service</h3>
-          <p>Contribute to society through disaster relief, blood drives, and civic programs.</p>
+        <div class="carousel-nav">
+          <button id="prevBenefits" class="carousel-btn" aria-label="Previous benefits"><i class="fas fa-chevron-left"></i></button>
+          <button id="nextBenefits" class="carousel-btn" aria-label="Next benefits"><i class="fas fa-chevron-right"></i></button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
   <!-- Leadership / Command Structure -->
   <section id="structure" class="section bg-light">
@@ -313,31 +352,36 @@
         <p>Core pillars of cadet development throughout the training year.</p>
       </div>
 
-      <div class="grid-3">
-        <div class="card image-card">
-          <img src="images/jets-smoke.jpeg" alt="Aeromodelling and aviation workshop with a jet display">
-          <div class="card-body">
-            <h3>Aviation &amp; Aeromodelling</h3>
-            <p>Study of flight dynamics, meteorology, radio communication, aircraft structures, and model aircraft building workshops.</p>
+      <div class="carousel-wrap">
+        <div class="grid-3">
+          <div class="card image-card">
+            <img src="images/jets-smoke.jpeg" alt="Aeromodelling and aviation workshop with a jet display">
+            <div class="card-body">
+              <h3>Aviation &amp; Aeromodelling</h3>
+              <p>Study of flight dynamics, meteorology, radio communication, aircraft structures, and model aircraft building workshops.</p>
+            </div>
+          </div>
+          <div class="card image-card">
+            <img src="images/rifle-range.jpeg" alt="Cadets practising at a rifle range during an annual training camp">
+            <div class="card-body">
+              <h3>Annual Training Camps</h3>
+              <p>Rigorous centralized training camps alongside Air Wing cadets from across Bangladesh, emphasizing tactical endurance and teamwork.</p>
+            </div>
+          </div>
+          <div class="card image-card">
+            <img src="images/parade-formation.jpg" alt="Air Wing cadets marching in a ceremonial parade formation">
+            <div class="card-body">
+              <h3>Parades &amp; Ceremonies</h3>
+              <p>Representing BMARPC with pride during Independence Day, Victory Day parades, and prestigious institutional guard of honour events.</p>
+            </div>
           </div>
         </div>
-        <div class="card image-card">
-          <img src="images/rifle-range.jpeg" alt="Cadets practising at a rifle range during an annual training camp">
-          <div class="card-body">
-            <h3>Annual Training Camps</h3>
-            <p>Rigorous centralized training camps alongside Air Wing cadets from across Bangladesh, emphasizing tactical endurance and teamwork.</p>
-          </div>
-        </div>
-        <div class="card image-card">
-          <img src="images/parade-formation.jpg" alt="Air Wing cadets marching in a ceremonial parade formation">
-          <div class="card-body">
-            <h3>Parades &amp; Ceremonies</h3>
-            <p>Representing BMARPC with pride during Independence Day, Victory Day parades, and prestigious institutional guard of honour events.</p>
-          </div>
+        <div class="carousel-nav">
+          <button id="prevGrid3" class="carousel-btn" aria-label="Previous activities"><i class="fas fa-chevron-left"></i></button>
+          <button id="nextGrid3" class="carousel-btn" aria-label="Next activities"><i class="fas fa-chevron-right"></i></button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
   <!-- Ranks & Uniforms Section -->
   <section id="ranks" class="section bg-light">
@@ -386,31 +430,36 @@
         <div class="underline"></div>
         <p>Signature programs that define our training year</p>
       </div>
-      <div class="activities-grid">
-        <div class="activity-card scroll-reveal-up stagger-1">
-          <img src="images/aerial-drill.jpg" alt="Cadets performing aerial drill during an annual training camp" class="activity-image">
-          <div class="activity-body">
-            <h3>Annual Training Camps</h3>
-            <p>Centralized military training camps where cadets sharpen tactical skills, drill precision, and build lasting bonds.</p>
+      <div class="carousel-wrap">
+        <div class="activities-grid">
+          <div class="activity-card scroll-reveal-up stagger-1">
+            <img src="images/aerial-drill.jpg" alt="Cadets performing aerial drill during an annual training camp" class="activity-image">
+            <div class="activity-body">
+              <h3>Annual Training Camps</h3>
+              <p>Centralized military training camps where cadets sharpen tactical skills, drill precision, and build lasting bonds.</p>
+            </div>
+          </div>
+          <div class="activity-card scroll-reveal-up stagger-2">
+            <img src="images/Weapon Training & Drill.jpeg" alt="Cadets during weapon handling training and drill practice" class="activity-image">
+            <div class="activity-body">
+              <h3>Weapon Training & Drill</h3>
+              <p>Hands-on experience with small arms handling, target practice, and tactical fieldcraft under the strict supervision of military instructors.</p>
+            </div>
+          </div>
+          <div class="activity-card scroll-reveal-up stagger-3">
+            <img src="images/parade-salute.jpeg" alt="Air Wing cadets performing a ceremonial salute at a National Day parade" class="activity-image">
+            <div class="activity-body">
+              <h3>National Day Parades</h3>
+              <p>Represent the Air Wing with pride during Independence Day and Victory Day ceremonial salutes.</p>
+            </div>
           </div>
         </div>
-        <div class="activity-card scroll-reveal-up stagger-2">
-          <img src="images/Weapon Training & Drill.jpeg" alt="Cadets during weapon handling training and drill practice" class="activity-image">
-          <div class="activity-body">
-            <h3>Weapon Training & Drill</h3>
-            <p>Hands-on experience with small arms handling, target practice, and tactical fieldcraft under the strict supervision of military instructors.</p>
-          </div>
-        </div>
-        <div class="activity-card scroll-reveal-up stagger-3">
-          <img src="images/parade-salute.jpeg" alt="Air Wing cadets performing a ceremonial salute at a National Day parade" class="activity-image">
-          <div class="activity-body">
-            <h3>National Day Parades</h3>
-            <p>Represent the Air Wing with pride during Independence Day and Victory Day ceremonial salutes.</p>
-          </div>
+        <div class="carousel-nav">
+          <button id="prevActivities" class="carousel-btn" aria-label="Previous key activities"><i class="fas fa-chevron-left"></i></button>
+          <button id="nextActivities" class="carousel-btn" aria-label="Next key activities"><i class="fas fa-chevron-right"></i></button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
   <!-- Gallery Section -->
   <section id="gallery" class="section">
@@ -503,6 +552,7 @@
           <div class="form-group">
             <textarea id="message" name="motivation" rows="4" placeholder="Why do you want to join BMARPC BNCC Air Wing?" required style="resize:none;"></textarea>
           </div>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHMZSlEHu_6P7a9b" data-size="flexible" data-theme="light"></div>
           <button type="submit" class="btn btn-primary btn-full">Submit Application</button>
           <p id="formResponse" class="form-response"></p>
         </form>
@@ -520,8 +570,9 @@
     </div>
   </footer>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="config.js"></script>
-<script src="script.js"></script>
-<script src="badge-suppressor.js"></script>
+  <script src="script.js"></script>
+  <script src="badge-suppressor.js"></script>
 </body>
 </html>

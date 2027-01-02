@@ -504,7 +504,35 @@
       .btn { padding: 0.9rem; min-height: 48px; font-size: 1.02rem; }
       .back-login { margin-top: 1rem; padding-top: 0.75rem; }
       .contact-support { margin-top: 1rem; padding: 0.7rem 0.9rem; }
-    }
+    .cf-turnstile {
+  display: block !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  margin: 0.85rem auto !important;
+  padding: 0 !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  clear: both !important;
+}
+.cf-turnstile > div,
+.cf-turnstile iframe {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: 100% !important;
+}
+@media (max-width: 480px) {
+  .cf-turnstile {
+    max-width: 100% !important;
+    margin: 0.75rem auto !important;
+  }
+  .cf-turnstile > div,
+  .cf-turnstile iframe {
+    max-width: 100% !important;
+  }
+}
+
     @media (max-width: 768px) {
       html {
         overflow-x: hidden;
@@ -713,6 +741,7 @@
             <label for="email"><i class="fas fa-envelope"></i> Personal Email</label>
             <input type="email" id="email" placeholder="Enter your registered email" required autocomplete="email">
           </div>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHMZSlEHu_6P7a9b" data-size="flexible" data-theme="light"></div>
           <div id="step1Message" class="message"></div>
           <button type="submit" class="btn btn-primary" id="step1Btn"><i class="fas fa-arrow-right"></i> Continue</button>
         </form>
@@ -891,13 +920,19 @@
         return;
       }
 
+      const turnstileToken = document.querySelector('input[name="cf-turnstile-response"]')?.value;
+      if (!turnstileToken) {
+        showMessage(step1Message, 'Please complete the CAPTCHA verification.');
+        return;
+      }
+
       setLoading(step1Btn, true, '<i class="fas fa-arrow-right"></i> Continue');
 
       try {
         const res = await fetch(API_URL + '/api/password-reset/email/check', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cadet_no: cadetNo, personal_email: email })
+          body: JSON.stringify({ cadet_no: cadetNo, personal_email: email, turnstileToken })
         });
         const data = await res.json();
 
@@ -909,7 +944,7 @@
           displayEmail.textContent = email;
           showMessage(step2Message, 'Ready to send the verification code to your email.', 'info');
         } else {
-          // Generic error to prevent enumeration
+          if (window.turnstile) window.turnstile.reset();
           showMessage(step1Message, data.error || 'Cadet No. or registered email does not match our records.');
         }
       } catch (err) {
@@ -1072,6 +1107,7 @@
       if (cooldownInterval) clearInterval(cooldownInterval);
     });
   </script>
-<script src="badge-suppressor.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="badge-suppressor.js"></script>
 </body>
 </html>

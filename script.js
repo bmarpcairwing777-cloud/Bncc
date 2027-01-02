@@ -154,6 +154,15 @@ enrollForm?.addEventListener('submit', async (e) => {
   submitBtn.textContent = 'Submitting Application...';
   submitBtn.disabled = true;
 
+  // Turnstile verification
+  const turnstileToken = document.querySelector('input[name="cf-turnstile-response"]')?.value;
+  if (!turnstileToken) {
+    formResponse.innerHTML = '<span style="color:#c62828;">⚠️ Please complete the CAPTCHA verification.</span>';
+    submitBtn.textContent = originalText;
+    submitBtn.disabled = false;
+    return;
+  }
+
   // Get form data
   const fullName = document.getElementById('fullName').value.trim();
   const classSection = document.getElementById('cadetClass').value.trim();
@@ -179,12 +188,13 @@ enrollForm?.addEventListener('submit', async (e) => {
     const res = await fetch(API_URL + '/api/enlistment-inquiries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ full_name: fullName, class_section: classSection, email, whatsapp, motivation }),
+      body: JSON.stringify({ full_name: fullName, class_section: classSection, email, whatsapp, motivation, turnstileToken }),
     });
 
     const data = await res.json();
 
     if (!res.ok) {
+      if (window.turnstile) window.turnstile.reset();
       throw new Error(data.error || 'Submission failed');
     }
 
@@ -469,4 +479,54 @@ window.addEventListener('load', () => {
 
   // Start auto-play
   startAutoPlay();
+})();
+
+// Mobile carousel navigation for Goals, Benefits, Training & Activities, Key Activities
+(function () {
+  const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
+  function setupCarousel(container, itemSelector, prevBtnId, nextBtnId) {
+    if (!container) return;
+    const prevBtn = document.getElementById(prevBtnId);
+    const nextBtn = document.getElementById(nextBtnId);
+    if (!prevBtn || !nextBtn) return;
+
+    const getItems = () => Array.from(container.querySelectorAll(itemSelector));
+
+    function updateButtons() {
+      const items = getItems();
+      if (!items.length) {
+        prevBtn.classList.add('disabled');
+        nextBtn.classList.add('disabled');
+        return;
+      }
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      const atStart = container.scrollLeft <= 2;
+      const atEnd = container.scrollLeft >= maxScroll - 2;
+      prevBtn.classList.toggle('disabled', atStart);
+      nextBtn.classList.toggle('disabled', atEnd);
+    }
+
+    function step(direction) {
+      if (!isMobile()) return;
+      const items = getItems();
+      if (!items.length) return;
+      const cardWidth = items[0].offsetWidth || container.clientWidth;
+      const gap = 14;
+      const amount = cardWidth + gap;
+      container.scrollBy({ left: direction * amount, behavior: 'smooth' });
+    }
+
+    prevBtn.addEventListener('click', (e) => { e.preventDefault(); step(-1); });
+    nextBtn.addEventListener('click', (e) => { e.preventDefault(); step(1); });
+
+    container.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    updateButtons();
+  }
+
+  setupCarousel(document.querySelector('.goals-grid'), '.goal-card', 'prevGoals', 'nextGoals');
+  setupCarousel(document.querySelector('.benefits-grid'), '.benefit-card', 'prevBenefits', 'nextBenefits');
+  setupCarousel(document.querySelector('.grid-3'), '.card.image-card', 'prevGrid3', 'nextGrid3');
+  setupCarousel(document.querySelector('.activities-grid'), '.activity-card', 'prevActivities', 'nextActivities');
 })();

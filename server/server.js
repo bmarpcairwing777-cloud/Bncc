@@ -44,6 +44,21 @@ const BCRYPT_SALT_ROUNDS = 10;
 const DEFAULT_PASSWORD = 'password';
 const JWT_SECRET = process.env.JWT_SECRET || 'bmarpc-dev-secret-change-in-production';
 
+async function verifyTurnstile(token, remoteip) {
+  const secret = process.env.TURNSTILE_SECRET;
+  if (!token || !secret) return false;
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    if (remoteip) body.set('remoteip', remoteip);
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST', body, signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data && data.success === true;
+  } catch (e) { console.error('Turnstile verify error:', e.message); return false; }
+}
+
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SECRET_KEY;
 
@@ -313,6 +328,10 @@ function verifyAdmin(req, res, next) {
 app.use(attachUser);
 
 app.post('/login', async (req, res) => {
+  const tsToken = req.body['cf-turnstile-response'] || req.body.turnstileToken;
+  const tsOk = await verifyTurnstile(tsToken, req.ip);
+  if (!tsOk) return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+
   const { name, cadetNo, password } = req.body;
 
   if (!name || !cadetNo || !password) {
@@ -787,6 +806,10 @@ app.delete('/api/cadets/:cadet_no', verifyAdmin, async (req, res) => {
 // ---------- Password Reset Requests ----------
 
 app.post('/api/password-reset-requests', async (req, res) => {
+  const tsToken = req.body['cf-turnstile-response'] || req.body.turnstileToken;
+  const tsOk = await verifyTurnstile(tsToken, req.ip);
+  if (!tsOk) return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+
   const { full_name, contact_email, cadet_no, description } = req.body;
 
   if (!full_name || !contact_email || !cadet_no || !description) {
@@ -957,6 +980,10 @@ app.post('/api/password-reset-requests/:id/send-confirmation-email', verifyAdmin
 
 // Public: Submit an enlistment inquiry
 app.post('/api/enlistment-inquiries', async (req, res) => {
+  const tsToken = req.body['cf-turnstile-response'] || req.body.turnstileToken;
+  const tsOk = await verifyTurnstile(tsToken, req.ip);
+  if (!tsOk) return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+
   const { full_name, class_section, email, whatsapp, motivation } = req.body;
 
   if (!full_name || !class_section || !email || !whatsapp || !motivation) {
@@ -1090,6 +1117,10 @@ app.post('/api/enlistment-inquiries/:id/send-selection-email', verifyAdmin, asyn
 
 // Public: Submit a cadet registration request
 app.post('/api/cadet-registration-requests', async (req, res) => {
+  const tsToken = req.body['cf-turnstile-response'] || req.body.turnstileToken;
+  const tsOk = await verifyTurnstile(tsToken, req.ip);
+  if (!tsOk) return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+
   const {
     full_name_en,
     full_name_bn,
@@ -1848,6 +1879,10 @@ function checkRateLimited(key, limit = CHECK_RATE_LIMIT) {
 // A. POST /api/password-reset/email/check
 // Verify cadet exists and personal_email matches
 app.post('/api/password-reset/email/check', async (req, res) => {
+  const tsToken = req.body['cf-turnstile-response'] || req.body.turnstileToken;
+  const tsOk = await verifyTurnstile(tsToken, req.ip);
+  if (!tsOk) return res.status(400).json({ error: 'Captcha verification failed. Please refresh and try again.' });
+
   const { cadet_no, personal_email } = req.body;
 
   if (!cadet_no || !personal_email) {
